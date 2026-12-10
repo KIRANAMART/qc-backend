@@ -1,0 +1,61 @@
+# qc-backend
+
+KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as three images: `api` (Octane/FrankenPHP), `realtime` (Reverb, later) and `worker` (Horizon queues). PostgreSQL is the database, Redis is cache/queue.
+
+## Commands
+| Task | Command |
+|---|---|
+| Install | `composer install` then `cp .env.example .env && php artisan key:generate` |
+| Run (dev) | `php artisan serve` (needs PostgreSQL `qc_backend` and Redis; Docker Compose comes in KAN-44) |
+| Migrate | `php artisan migrate` |
+| **Tests** | `php artisan test` (Pest; uses PostgreSQL database `qc_test`, see `phpunit.xml`) |
+| One test file | `php artisan test tests/Feature/ExampleTest.php` |
+| Code style | `vendor/bin/pint` (CI runs `vendor/bin/pint --test`) |
+| Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
+| Queues | `php artisan horizon` |
+
+CI (`.github/workflows/pr-checks.yml`, job "Backend quality") runs Pint, Larastan and Pest on PHP 8.4 with PostgreSQL 17. Run all three before pushing.
+
+## Architecture rules (modular monolith, doc 04)
+- Business code lives in modules: Identity/Auth, Catalog, Inventory, Stores, Pricing and Offers, Cart and Checkout, Orders, Payments and Wallet, Delivery, Partners, Notifications, Support, Reporting. Module folder layout and architecture tests come in KAN-42; follow them once they land.
+- A module owns its tables. **No cross-module joins or Eloquent relations across modules.** Talk to another module only through its public interface (service/contract) or internal events.
+- API groups per app with URL versioning: `/customer/v1`, `/vendor/v1`, `/admin/v1`, later `/rider/v1`, `/store/v1`, `/partner/v1`. Every endpoint is described in OpenAPI.
+- Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
+- Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
+
+## Coding standards
+- PSR-12 via Pint (Laravel preset). Strict types in new files. Typed properties and return types everywhere (Larastan must pass).
+- Tests: Pest. Feature tests for every endpoint, unit tests for business rules.
+- Config through `config/*.php` and env vars only; never read `env()` outside config files.
+
+## How we work (all KiranaMart repos)
+- Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).
+- Branch: `KAN-123-short-name` from `main`. Commits and PR title start with `KAN-123: `.
+- Never push to `main`. Open a PR and fill the template: paste the Jira acceptance criteria the bot posts, tick only what is really done, tick the Definition of Done.
+- PR checks that must be green: Jira key in branch/title, Jira acceptance criteria ticked, Definition of Done ticked, secret scan (gitleaks), plus this repo's own quality job.
+- Rules: [CONTRIBUTING.md](CONTRIBUTING.md) and the [working agreement](https://github.com/KIRANAMART/qc-ci-templates/blob/main/WORKING_AGREEMENT.md).
+
+## Design docs (source of truth for requirements)
+| Doc | Link |
+|---|---|
+| 01 BRD | https://claude.ai/artifact/JTCgwKczSLmZze9zcMJ43w |
+| 02 Questionnaire and decision register | https://claude.ai/artifact/R8cbQzzZYrVgCoAWe9CrpC |
+| 03 SRS | https://claude.ai/artifact/6rgPpw854w5VnDjYR7HTc4 |
+| 04 Solution architecture HLD/LLD | https://claude.ai/artifact/1MQMzWm4Z4xTzq8EPTjha4 |
+| 05 App architecture web and mobile | https://claude.ai/artifact/HMGKFegPAH3rUNrb1WpBnM |
+| 06 DB design and ERD | https://claude.ai/artifact/79VxMBMY1ZtptHvjjP1XgG |
+| 07 API and integration contracts | https://claude.ai/artifact/SrZXjdhHknnDG26tfYYETu |
+| 08 Business workflows and state machines | https://claude.ai/artifact/NW66Hq5jYQi6ZNrWCbZSsp |
+| 09 Security and privacy | https://claude.ai/artifact/9VoP5hiviHzfj2SzLc8iim |
+| 10 DevOps and deployment | https://claude.ai/artifact/Hf4o6Vg9S92mU7pN2972Nd |
+| 11 Roadmap and milestones | https://claude.ai/artifact/PvrnXChC1ZoqnMXayCXooi |
+| 12 Claude Code skills and plugins | https://claude.ai/artifact/Jgd5AU6LWepc7fUMK91z93 |
+| 13 Admin web modules and theme | https://claude.ai/artifact/7Y8944sJj8UgRVEte1MGqF |
+| 14 Sprint 0 kickoff plan | https://claude.ai/artifact/Bq1ZFCtqpp8H64za8uCxFi |
+
+## Never do
+- **This repo is public.** Never commit secrets, API keys, tokens, passwords, `.env` files or customer data. Secrets live in AWS Secrets Manager; local values go in `.env` (git-ignored).
+- Never push to `main`, force-push shared branches, or merge without green checks and a review.
+- Never edit generated code by hand (generated API clients, lockfiles except through the package manager).
+- Never disable, skip or delete a test or check to make CI pass. Fix the cause.
+- Never add a dependency without saying why in the PR.
