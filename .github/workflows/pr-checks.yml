@@ -1,5 +1,4 @@
-# PR checks for this repo. Governance rules live in KIRANAMART/qc-ci-templates.
-# Governance jobs come from qc-ci-templates; backend quality jobs are below.
+# PR checks for this repo. Shared workflows live in KIRANAMART/qc-ci-templates.
 name: pr-checks
 
 on:
@@ -21,68 +20,8 @@ jobs:
       JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
 
-  # Backend quality gates (KAN-41). Will move into a reusable qc-ci-templates workflow in CI-1 (KAN-27).
-  backend:
-    name: Backend quality (Pint, Larastan, Pest)
+  quality:
     if: github.event.action != 'edited'
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: qc_test
-          POSTGRES_USER: qc
-          POSTGRES_PASSWORD: qc
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U qc" --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DB_CONNECTION: pgsql
-      DB_HOST: 127.0.0.1
-      DB_PORT: 5432
-      DB_DATABASE: qc_test
-      DB_USERNAME: qc
-      DB_PASSWORD: qc
-    steps:
-      - uses: actions/checkout@v5
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.4"
-          extensions: pdo_pgsql, pgsql, redis, pcntl, intl, mbstring, zip
-          coverage: none
-          tools: composer:v2
-      - name: Cache Composer packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.composer/cache
-          key: composer-${{ hashFiles('composer.lock') }}
-      - run: composer install --no-interaction --prefer-dist --no-progress
-      - run: cp .env.example .env && php artisan key:generate
-      - name: Pint (code style)
-        run: vendor/bin/pint --test
-      - name: Larastan (static analysis)
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-      - name: Tests (Pest)
-        run: php artisan test
-      - name: Export OpenAPI (one file per API group)
-        run: |
-          mkdir -p build/openapi
-          for g in admin customer vendor; do
-            php artisan scramble:export --api=${g}-v1 --path=build/openapi/${g}-v1.json
-          done
-      - name: Upload OpenAPI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: openapi
-          path: build/openapi/
-      - name: Export OpenAPI (one file per API group)
-        run: |
-          mkdir -p build/openapi
-          for g in admin customer vendor; do
-            php artisan scramble:export --api=${g}-v1 --path=build/openapi/${g}-v1.json
-          done
-      - name: Upload OpenAPI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: openapi
-          path: build/openapi/
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/php-quality.yml@v1
+    with:
+      openapi-apis: "admin-v1 customer-v1 vendor-v1"
