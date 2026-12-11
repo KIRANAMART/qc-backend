@@ -22,6 +22,6 @@ jobs:
 
   quality:
     if: github.event.action != 'edited'
-    uses: KIRANAMART/qc-ci-templates/.github/workflows/php-quality.yml@KAN-27-reusable-quality
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/php-quality.yml@v1
     with:
       openapi-apis: "admin-v1 customer-v1 vendor-v1"
