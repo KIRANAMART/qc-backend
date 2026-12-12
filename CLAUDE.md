@@ -14,7 +14,7 @@ KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as 
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
 | Queues | `php artisan horizon` |
 
-CI (`.github/workflows/pr-checks.yml`, job "Backend quality") runs Pint, Larastan and Pest on PHP 8.4 with PostgreSQL 17. Run all three before pushing.
+CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` from qc-ci-templates (required check "quality / PHP quality (Pint, Larastan, Pest)"): Pint, Larastan and Pest with coverage on PHP 8.4 + PostGIS 17, then exports OpenAPI per API group as the `openapi` artifact. Run all three before pushing.
 
 ## Architecture rules (modular monolith, doc 04)
 - Business code lives in modules: Identity/Auth, Catalog, Inventory, Stores, Pricing and Offers, Cart and Checkout, Orders, Payments and Wallet, Delivery, Partners, Notifications, Support, Reporting. Module folder layout and architecture tests come in KAN-42; follow them once they land.
