@@ -134,3 +134,10 @@ API errors are RFC 9457 `application/problem+json` (`App\Http\Api\ProblemRendere
 | others | HTTP name in UPPER_SNAKE, e.g. `METHOD_NOT_ALLOWED`, `INTERNAL_SERVER_ERROR` |
 
 Business errors (`STOCK_UNAVAILABLE`, `INVALID_STATE`, ...) come with their modules. A 500 never shows the exception message unless `APP_DEBUG=true`.
+
+## 7. API contract and typed clients (KAN-46)
+
+- `openapi/{app}-v1.json` is the contract, generated from the code with `php artisan api:openapi` and committed, so every API change shows up in the PR diff. `OpenApiContractTest` fails when the files are out of date.
+- The documents are the same on every machine: fixed title, version `v1`, relative server `/{app}/v1`.
+- `clients/` builds `@kiranamart/api-admin`, `@kiranamart/api-customer` and `@kiranamart/api-vendor` from those files and publishes them on merge. Breaking change = new major version. Details: `clients/README.md`.
+- Frontends never write API types or fetch calls by hand; they use these clients.
