@@ -20,6 +20,7 @@ CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` fro
 - Business code lives in modules: Identity/Auth, Catalog, Inventory, Stores, Pricing and Offers, Cart and Checkout, Orders, Payments and Wallet, Delivery, Partners, Notifications, Support, Reporting. Module folder layout and architecture tests come in KAN-42; follow them once they land.
 - A module owns its tables. **No cross-module joins or Eloquent relations across modules.** Talk to another module only through its public interface (service/contract) or internal events.
 - API groups per app with URL versioning: `/customer/v1`, `/vendor/v1`, `/admin/v1`, later `/rider/v1`, `/store/v1`, `/partner/v1`. Every endpoint is described in OpenAPI.
+- Routes, middleware, rate limits and error format: [docs/api-conventions.md](docs/api-conventions.md) (KAN-72). URL shape `/{app}/v1/{module-prefix}/{resource}`; module endpoints live in `app/Modules/<Module>/Http/routes/{app}_v1.php` with a prefix from `config/api.php`; `RouteConventionTest` enforces it. Errors are problem+json from `App\Http\Api\ProblemRenderer`. Rate limit counters need Redis (`CACHE_LIMITER_STORE`).
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
 

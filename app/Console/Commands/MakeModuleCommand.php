@@ -79,6 +79,7 @@ return new class extends Migration
 STUB, $vars));
 
         $this->info("Module {$name} created in app/Modules/{$name} (schema: {$schema}).");
+        $this->line("Next: add '{$name}' => ['".Str::kebab($name)."'] to config/api.php (modules) before adding routes in Http/routes/{app}_v1.php. See docs/api-conventions.md.");
 
         return self::SUCCESS;
     }
