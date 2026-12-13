@@ -18,6 +18,12 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+    | Store for rate limiter counters (KAN-72). Redis so all API pods share the same counters.
+    */
+
+    'limiter' => env('CACHE_LIMITER_STORE', 'redis'),
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * API conventions and limits (KAN-72). Rules: docs/api-conventions.md
+ */
+return [
+
+    /*
+     * First URL segment(s) each module may own inside an API group: /{app}/v1/{prefix}/...
+     * A prefix belongs to exactly one module. "health" is reserved for the group health check.
+     */
+    'modules' => [
+        'Identity' => ['auth', 'access'],
+        'Catalog' => ['catalog'],
+        'Inventory' => ['inventory'],
+        'Stores' => ['stores'],
+        'Pricing' => ['pricing'],
+        'Cart' => ['cart', 'checkout'],
+        'Orders' => ['orders'],
+        'Payments' => ['payments', 'wallet'],
+        'Delivery' => ['delivery'],
+        'Partners' => ['partners'],
+        'Notifications' => ['notifications'],
+        'Support' => ['support'],
+        'Reporting' => ['reports'],
+    ],
+
+    'reserved_prefixes' => ['health'],
+
+    /*
+     * Rate limits. Counters live in the cache store "cache.limiter" (Redis outside tests),
+     * so every API pod shares them.
+     */
+    'rate_limits' => [
+        // Requests per minute per signed-in user, or per IP for guests.
+        'admin_per_minute' => (int) env('RATE_LIMIT_ADMIN_PER_MINUTE', 120),
+        'customer_per_minute' => (int) env('RATE_LIMIT_CUSTOMER_PER_MINUTE', 60),
+        'vendor_per_minute' => (int) env('RATE_LIMIT_VENDOR_PER_MINUTE', 120),
+
+        // Login with password (staff, vendors): route middleware throttle:auth.login
+        'login_per_ip_per_minute' => (int) env('RATE_LIMIT_LOGIN_PER_IP', 20),
+        'login_per_identifier_per_minute' => (int) env('RATE_LIMIT_LOGIN_PER_IDENTIFIER', 5),
+
+        // OTP send (SMS/WhatsApp cost money): route middleware throttle:auth.otp
+        'otp_per_phone_per_hour' => (int) env('RATE_LIMIT_OTP_PER_PHONE', 5),
+        'otp_per_ip_per_hour' => (int) env('RATE_LIMIT_OTP_PER_IP', 20),
+    ],
+
+];
