@@ -9,7 +9,12 @@ it('finds each module route file for its own API group only', function (): void 
     $base = sys_get_temp_dir().'/kan72-modules-'.bin2hex(random_bytes(4));
 
     foreach (['Orders/Http/routes/admin_v1.php', 'Orders/Http/routes/customer_v1.php', 'Catalog/Http/routes/admin_v1.php', 'Stores/Http/.gitkeep'] as $file) {
-        @mkdir(dirname("{$base}/{$file}"), 0777, true);
+        $dir = dirname("{$base}/{$file}");
+
+        if (! is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+
         file_put_contents("{$base}/{$file}", '<?php');
     }
 
