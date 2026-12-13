@@ -1,0 +1,54 @@
+# KAN-46: after a merge to main that changes the API contract (openapi/*.json) or the clients,
+# publish each changed client to GitHub Packages. The version is decided from the API change
+# against the last published version: breaking -> major, other change -> minor, docs -> patch,
+# unchanged -> not published. First release is 1.0.0. Nothing is committed back to main.
+name: release-api-clients
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "openapi/**"
+      - "clients/**"
+      - ".github/workflows/release-api-clients.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: release-api-clients
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write   # publish @kiranamart/api-* to GitHub Packages
+
+jobs:
+  publish:
+    name: Publish API clients
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: clients
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: clients/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: clients/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: "@kiranamart"
+      - name: Install oasdiff (pinned, checksum verified)
+        run: ./scripts/install-oasdiff.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm generate
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Publish changed clients
+        run: node scripts/release.mjs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,4 @@
+node_modules/
+api-*/dist/
+api-*/openapi.json
+api-*/src/schema.ts

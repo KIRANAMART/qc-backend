@@ -1,0 +1,21 @@
+{
+  "name": "@kiranamart/api-clients-workspace",
+  "private": true,
+  "description": "Typed TypeScript clients generated from qc-backend's OpenAPI files (KAN-46).",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "version-plan": "node scripts/version-plan.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3"
+  }
+}

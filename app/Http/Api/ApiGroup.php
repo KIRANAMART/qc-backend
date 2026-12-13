@@ -31,6 +31,12 @@ enum ApiGroup: string
         return "{$this->value}.v1";
     }
 
+    /** Scramble API name and OpenAPI file name, e.g. "admin-v1" (openapi/admin-v1.json, /docs/admin-v1). */
+    public function docsName(): string
+    {
+        return "{$this->value}-v1";
+    }
+
     /** Route name prefix, e.g. "admin.v1." (route: admin.v1.orders.cancel). */
     public function routeName(): string
     {

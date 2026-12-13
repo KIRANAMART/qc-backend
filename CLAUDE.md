@@ -13,8 +13,10 @@ KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as 
 | Code style | `vendor/bin/pint` (CI runs `vendor/bin/pint --test`) |
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
 | Queues | `php artisan horizon` |
+| OpenAPI contract | `php artisan api:openapi` (writes `openapi/*.json`; commit them when an endpoint changes) |
+| API clients | `cd clients && pnpm install && pnpm generate && pnpm build && pnpm test` (see `clients/README.md`) |
 
-CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` from qc-ci-templates (required check "quality / PHP quality (Pint, Larastan, Pest)"): Pint, Larastan and Pest with coverage on PHP 8.4 + PostGIS 17, then exports OpenAPI per API group as the `openapi` artifact. Run all three before pushing.
+CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` from qc-ci-templates (required check "quality / PHP quality (Pint, Larastan, Pest)"): Pint, Larastan and Pest with coverage on PHP 8.4 + PostGIS 17, then exports OpenAPI per API group as the `openapi` artifact. Run all three before pushing. The job "API clients (generate, build, version check)" builds the typed clients; `release-api-clients.yml` publishes `@kiranamart/api-*` after merge (KAN-46).
 
 ## Architecture rules (modular monolith, doc 04)
 - Business code lives in modules: Identity/Auth, Catalog, Inventory, Stores, Pricing and Offers, Cart and Checkout, Orders, Payments and Wallet, Delivery, Partners, Notifications, Support, Reporting. Module folder layout and architecture tests come in KAN-42; follow them once they land.
