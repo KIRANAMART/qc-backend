@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HorizonBasicAuth;
 use Illuminate\Support\Str;
 
 return [
@@ -83,7 +84,18 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    'middleware' => ['web', HorizonBasicAuth::class],
+
+    /*
+    | Admin login for the dashboard outside "local" (KAN-45). Password hash:
+    |   php -r "echo password_hash('your-password', PASSWORD_BCRYPT), PHP_EOL;"
+    | Values come from AWS Secrets Manager in the cluster. Unset = dashboard closed.
+    */
+
+    'admin' => [
+        'user' => env('HORIZON_ADMIN_USER'),
+        'password_hash' => env('HORIZON_ADMIN_PASSWORD_HASH'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -199,7 +211,7 @@ return [
     'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
-            'queue' => ['default'],
+            'queue' => ['default', 'outbox'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,

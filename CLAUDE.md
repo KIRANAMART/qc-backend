@@ -12,7 +12,8 @@ KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as 
 | One test file | `php artisan test tests/Feature/ExampleTest.php` |
 | Code style | `vendor/bin/pint` (CI runs `vendor/bin/pint --test`) |
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
-| Queues | `php artisan horizon` |
+| Queues | `php artisan horizon` (queues `default`, `outbox`); scheduler `php artisan schedule:work` |
+| Outbox | `php artisan outbox:dispatch` (send pending events now); see [docs/outbox-and-queues.md](docs/outbox-and-queues.md) |
 | OpenAPI contract | `php artisan api:openapi` (writes `openapi/*.json`; commit them when an endpoint changes) |
 | API clients | `cd clients && pnpm install && pnpm generate && pnpm build && pnpm test` (see `clients/README.md`) |
 
@@ -23,6 +24,7 @@ CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` fro
 - A module owns its tables. **No cross-module joins or Eloquent relations across modules.** Talk to another module only through its public interface (service/contract) or internal events.
 - API groups per app with URL versioning: `/customer/v1`, `/vendor/v1`, `/admin/v1`, later `/rider/v1`, `/store/v1`, `/partner/v1`. Every endpoint is described in OpenAPI.
 - Routes, middleware, rate limits and error format: [docs/api-conventions.md](docs/api-conventions.md) (KAN-72). URL shape `/{app}/v1/{module-prefix}/{resource}`; module endpoints live in `app/Modules/<Module>/Http/routes/{app}_v1.php` with a prefix from `config/api.php`; `RouteConventionTest` enforces it. Errors are problem+json from `App\Http\Api\ProblemRenderer`. Rate limit counters need Redis (`CACHE_LIMITER_STORE`).
+- Events between modules go through the transactional outbox (KAN-45): `RecordOutboxEvent` inside the DB transaction, consumers extend `IdempotentConsumer`. Never call SQS or another module's listener directly after a write.
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
 
