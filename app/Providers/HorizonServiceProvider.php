@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\HorizonBasicAuth;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
@@ -21,16 +22,12 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     }
 
     /**
-     * Register the Horizon gate.
-     *
-     * This gate determines who can access Horizon in non-local environments.
+     * Who may open Horizon outside "local". HorizonBasicAuth (config horizon.middleware) asks the
+     * browser for the admin login; this gate checks it again so the dashboard never opens without it.
+     * Replace with an admin role check once backend admin auth exists (Identity module).
      */
     protected function gate(): void
     {
-        Gate::define('viewHorizon', function ($user = null) {
-            return in_array(optional($user)->email, [
-                //
-            ]);
-        });
+        Gate::define('viewHorizon', fn ($user = null): bool => HorizonBasicAuth::allows(request()));
     }
 }
