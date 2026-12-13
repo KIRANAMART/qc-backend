@@ -1,4 +1,4 @@
-<!-- PR title must be:  KAN-123: Short title   (same key as your branch KAN-123-short-name) -->
+<!-- PR title must be:  feat(KAN-123): short title   (type: feat, fix, perf, refactor, docs, test, build, ci, chore, revert, style; same key as your branch KAN-123-short-name) -->
 
 ## What and why
 <!-- One or two lines: what this PR changes and why. -->

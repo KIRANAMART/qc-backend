@@ -1,0 +1,24 @@
+# Release (KAN-21): on every push to main, release-please (shared workflow in qc-ci-templates)
+# opens or updates the release PR "chore(main): release X.Y.Z" from conventional commit
+# PR titles (feat/fix/perf). Merging that PR creates the tag vX.Y.Z, a GitHub Release and the
+# CHANGELOG.md entry. Config: release-please-config.json, current version: .release-please-manifest.json.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+permissions:
+  contents: write       # tags, GitHub Releases, release branch
+  pull-requests: write  # open/update the release PR
+  issues: write         # labels on the release PR (autorelease: pending/tagged)
+
+jobs:
+  release-please:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/release-please.yml@v1
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
