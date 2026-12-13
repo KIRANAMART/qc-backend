@@ -33,7 +33,8 @@ CI (`.github/workflows/pr-checks.yml`) calls the shared `php-quality.yml@v1` fro
 
 ## How we work (all KiranaMart repos)
 - Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).
-- Branch: `KAN-123-short-name` from `main`. Commits and PR title start with `KAN-123: `.
+- Branch: `KAN-123-short-name` from `main`. PR title (= squash commit) is a conventional commit with the key as scope: `feat(KAN-123): ...`, `fix(KAN-123): ...` (KAN-21).
+- Releases (KAN-21): after a feat/fix merge, release-please opens `chore(main): release X.Y.Z`; merging it tags `vX.Y.Z` and updates `CHANGELOG.md`. Never edit versions or tags by hand.
 - Never push to `main`. Open a PR and fill the template: paste the Jira acceptance criteria the bot posts, tick only what is really done, tick the Definition of Done.
 - PR checks that must be green: Jira key in branch/title, Jira acceptance criteria ticked, Definition of Done ticked, secret scan (gitleaks), plus this repo's own quality job.
 - Rules: [CONTRIBUTING.md](CONTRIBUTING.md) and the [working agreement](https://github.com/KIRANAMART/qc-ci-templates/blob/main/WORKING_AGREEMENT.md).

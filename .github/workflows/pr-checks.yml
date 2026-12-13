@@ -16,6 +16,8 @@ permissions:
 jobs:
   governance:
     uses: KIRANAMART/qc-ci-templates/.github/workflows/pr-governance.yml@main
+    with:
+      conventional-commits: true   # PR title: feat(KAN-123): ... (release-please, KAN-21)
     secrets:
       JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
