@@ -1,0 +1,29 @@
+# Publish the container image (KAN-28): on every push to main and every release tag vX.Y.Z, the
+# shared pipeline in qc-ci-templates builds the image, fails on CRITICAL vulnerabilities, pushes it to
+# ghcr.io/kiranamart/qc-backend (tags: commit SHA, plus vX.Y.Z on a tag), signs it with cosign keyless
+# (GitHub OIDC, no stored keys) and attaches the CycloneDX SBOM as a signed attestation.
+# Verify: see the header of qc-ci-templates/.github/workflows/container-image.yml.
+name: image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/container-image.yml@v1
+    permissions:
+      contents: read
+      packages: write   # push to GHCR with the workflow token (also reads @kiranamart/* packages)
+      id-token: write   # cosign keyless signing
+    with:
+      push: true
