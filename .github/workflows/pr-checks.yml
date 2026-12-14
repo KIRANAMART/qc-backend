@@ -57,4 +57,16 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - name: Planned client versions
-        run: node scripts/version-plan.mjs --against=git:origin/${{ github.base_ref }}
+        env:
+          BASE_REF: ${{ github.base_ref }}   # via env, not inline in the script (KAN-70, shell injection)
+        run: node scripts/version-plan.mjs --against="git:origin/$BASE_REF"
+
+  # KAN-70: SAST (Semgrep + CodeQL) and dependency audit, shared from qc-ci-templates.
+  security:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/security-scan.yml@v1
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    with:
+      codeql-languages: '["actions", "javascript-typescript"]'
