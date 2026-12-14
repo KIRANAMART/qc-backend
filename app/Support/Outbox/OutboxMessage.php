@@ -31,7 +31,13 @@ final class OutboxMessage extends Model
 
     protected $table = 'outbox_messages';
 
-    protected $guarded = [];
+    /**
+     * Only what RecordOutboxEvent writes. Dispatch state (attempts, last_error, dispatched_at)
+     * is set attribute by attribute (KAN-70: no open mass assignment).
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['type', 'payload', 'occurred_at', 'available_at'];
 
     protected function casts(): array
     {

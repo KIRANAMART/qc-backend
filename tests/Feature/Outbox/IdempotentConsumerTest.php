@@ -75,11 +75,11 @@ it('tracks duplicates per consumer and per message', function (): void {
 
 it('reads the envelope written by the outbox', function (): void {
     $message = new OutboxMessage([
-        'id' => '0193d1a0-0000-7000-8000-000000000003',
         'type' => 'orders.order_placed.v1',
         'payload' => ['order_id' => 7],
         'occurred_at' => now(),
     ]);
+    $message->id = '0193d1a0-0000-7000-8000-000000000003';
 
     $inbound = InboundMessage::fromJson($message->toEnvelope());
 
