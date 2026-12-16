@@ -61,6 +61,15 @@ jobs:
           BASE_REF: ${{ github.base_ref }}   # via env, not inline in the script (KAN-70, shell injection)
         run: node scripts/version-plan.mjs --against="git:origin/$BASE_REF"
 
+  # KAN-28: build the production image, fail on CRITICAL vulnerabilities (image + lockfiles), keep the
+  # SBOM as an artifact. Nothing is pushed from a PR; image.yml pushes and signs after merge.
+  image:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/container-image.yml@v1
+    permissions:
+      contents: read
+    with:
+      push: false
+
   # KAN-70: SAST (Semgrep + CodeQL) and dependency audit, shared from qc-ci-templates.
   security:
     uses: KIRANAMART/qc-ci-templates/.github/workflows/security-scan.yml@v1
