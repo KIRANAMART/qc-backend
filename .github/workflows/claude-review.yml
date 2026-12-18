@@ -19,9 +19,10 @@ permissions:
 jobs:
   review:
     name: Claude review (comment only)
-    # Skip drafts, forks (no secrets there) and release-please PRs.
+    # Skip drafts, forks and Dependabot (no secrets there) and release-please PRs.
     if: >-
       !github.event.pull_request.draft &&
+      github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-latest
