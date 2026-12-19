@@ -15,7 +15,8 @@
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.52",
         "laravel/octane": "^2.27",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "sentry/sentry-laravel": "^4.32"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -91,7 +92,7 @@
             "php-http/discovery": true
         },
         "platform": {
-            "php": "8.4.0"
+            "php": "8.4.1"
         }
     },
     "minimum-stability": "stable",
