@@ -27,3 +27,12 @@ jobs:
       id-token: write   # cosign keyless signing
     with:
       push: true
+
+  # KAN-29: after the image is pushed and signed on main, set it as the dev tag in qc-gitops
+  # (one commit that links back here). Argo CD then deploys it to dev. Tags (vX.Y.Z) are not promoted.
+  promote-dev:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/promote-dev.yml@v1
+    secrets:
+      GITOPS_DEPLOY_KEY: ${{ secrets.GITOPS_DEPLOY_KEY }}
