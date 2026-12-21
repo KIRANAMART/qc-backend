@@ -47,6 +47,7 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 | POST | `/access/users` | `access.users.create` | status `invited`, emails a set-password link (48 h, single use); optional `role_ids` + `scope` (default: your scope) |
 | PATCH | `/access/users/{id}` | `access.users.edit` | name, email, phone |
 | POST | `/access/users/{id}/deactivate` | `access.users.delete` | reason required, revokes all sessions, cancels open links; not yourself (409) |
+| POST | `/access/users/{id}/resend-invite` | `access.users.create` | only for `invited` users (else 409 `STAFF_USER_NOT_INVITED`): new 48 h link, the old one stops working (KAN-171) |
 | POST | `/access/users/{id}/reactivate` | `access.users.delete` | back to active (or invited + new link if no password was ever set) |
 | PUT | `/access/users/{id}/access` | `access.scope.edit` | `{role_ids: [], scope: {level, city_ids, store_ids}}` (KAN-160) |
 
