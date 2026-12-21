@@ -51,7 +51,7 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 | PUT | `/access/users/{id}/access` | `access.scope.edit` | `{role_ids: [], scope: {level, city_ids, store_ids}}` (KAN-160) |
 
 - The invite link is a reset token: the admin web finishes it with `POST /auth/password/reset`, which turns `invited` into `active`. Link URL: `STAFF_INVITE_URL` (admin web `/set-password?token=`).
-- No hard delete. Every write adds a row to `identity.audit_entries` (actor, action, changes, reason, IP, request id); the audit log API is IAM-B4.
+- No hard delete. Every write adds a row to `identity.audit_entries` (actor, action, changes, reason, IP, request id); the audit log API is below (KAN-161).
 - The last active super admin can't be deactivated or lose the role (409 `LAST_SUPER_ADMIN`).
 
 ## Roles, permissions and scope (KAN-160, IAM-B3)
@@ -73,3 +73,12 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 | DELETE | `/access/roles/{id}` | `access.roles.delete` | system 409; in use 409 `ROLE_IN_USE` |
 
 First super admin: `php artisan identity:create-staff you@example.com "Your Name" --role=super_admin`.
+
+## Audit log (KAN-161, IAM-B4)
+- One shared, append-only table `identity.audit_entries` for every module: actor (null = System), module, action, subject type/id, changes `{field: {from, to}}`, reason, city/store, IP, user agent, request id.
+- Other modules write through the contract `App\Modules\Identity\Contracts\RecordAudit::record($module, $action, $entityType, $entityId, before: [...], after: [...], reason:, cityId:, storeId:)`, inside the same DB transaction as the change. Only changed fields are kept.
+- Secrets never stored: any field named like password, token, secret, otp, pin, api key, cookie, card number becomes `[redacted]` (`AuditRedactor`).
+- Identity writes it for: `auth.login`, `auth.login_failed` (known accounts only, with reason), `auth.logout`, `auth.password_reset`, `staff_user.*`, `role.*`.
+- `GET /admin/v1/access/audit-log` (permission `access.audit.view`): newest first, cursor paging 50 (max 100), last 7 days by default, max 90 days per query; filters `from`, `to`, `actor_id` (`system`), `module`, `action` (`auth.*` prefix), `subject_type`, `subject_id`, `city_id`, `store_id`.
+- `GET /admin/v1/access/audit-log/{id}`: one entry; outside your scope = 404.
+- Scope: entries without a city are platform-only; a city head sees entries of their cities, a store manager of their stores. Email and mobile are masked unless you are a super admin.

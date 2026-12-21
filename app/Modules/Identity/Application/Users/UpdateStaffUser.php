@@ -28,7 +28,7 @@ final class UpdateStaffUser
             }
 
             $user->fill($data->toArray())->save();
-            $this->audit->record($actor, 'staff_user.updated', 'staff_user', $user->id, $changes);
+            $this->audit->change($actor, 'staff_user.updated', 'staff_user', $user->id, $changes);
 
             return $user;
         });
