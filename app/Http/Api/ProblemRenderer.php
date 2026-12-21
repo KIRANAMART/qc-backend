@@ -49,7 +49,9 @@ final class ProblemRenderer
             'type' => 'about:blank',
             'title' => Response::$statusTexts[$status] ?? 'Error',
             'status' => $status,
-            'code' => self::CODES[$status] ?? Str::upper(Str::snake(Str::camel(Response::$statusTexts[$status] ?? 'Error'))),
+            'code' => $e instanceof ProblemException
+                ? $e->problemCode()
+                : (self::CODES[$status] ?? Str::upper(Str::snake(Str::camel(Response::$statusTexts[$status] ?? 'Error')))),
             'detail' => $detail,
             'request_id' => AssignRequestId::current($request),
         ];

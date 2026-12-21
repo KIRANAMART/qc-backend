@@ -43,6 +43,10 @@ return [
         'login_per_ip_per_minute' => (int) env('RATE_LIMIT_LOGIN_PER_IP', 20),
         'login_per_identifier_per_minute' => (int) env('RATE_LIMIT_LOGIN_PER_IDENTIFIER', 5),
 
+        // Forgot password (staff, vendors): route middleware throttle:auth.password
+        'password_reset_per_identifier_per_hour' => (int) env('RATE_LIMIT_PASSWORD_RESET_PER_IDENTIFIER', 3),
+        'password_reset_per_ip_per_hour' => (int) env('RATE_LIMIT_PASSWORD_RESET_PER_IP', 20),
+
         // OTP send (SMS/WhatsApp cost money): route middleware throttle:auth.otp
         'otp_per_phone_per_hour' => (int) env('RATE_LIMIT_OTP_PER_PHONE', 5),
         'otp_per_ip_per_hour' => (int) env('RATE_LIMIT_OTP_PER_IP', 20),
