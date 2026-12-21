@@ -33,4 +33,40 @@ return [
         'password_history' => 3,
     ],
 
+    /*
+     * Customers (customer web + app), KAN-162. Defaults from wireframe IAM-W5 (KAN-156).
+     * The verified mobile number is the identity key; email and Google are linked to the same account.
+     */
+    'customer' => [
+        // Opaque bearer tokens (SHA-256 hashes only). The session is rolling: each refresh extends it.
+        'access_token_minutes' => (int) env('CUSTOMER_ACCESS_TOKEN_MINUTES', 15),
+        'session_days' => (int) env('CUSTOMER_SESSION_DAYS', 30),
+
+        // OTP: 6 digits, valid 5 minutes, resend after 30 s, at most 3 resends per 15 minutes,
+        // 5 wrong codes lock the number for 15 minutes. Sends per hour: config/api.php auth.otp limiter.
+        'otp_length' => 6,
+        'otp_minutes' => (int) env('CUSTOMER_OTP_MINUTES', 5),
+        'otp_resend_seconds' => (int) env('CUSTOMER_OTP_RESEND_SECONDS', 30),
+        'otp_max_resends' => (int) env('CUSTOMER_OTP_MAX_RESENDS', 3),
+        'otp_resend_window_minutes' => 15,
+        'otp_max_attempts' => (int) env('CUSTOMER_OTP_MAX_ATTEMPTS', 5),
+        'otp_lockout_minutes' => (int) env('CUSTOMER_OTP_LOCKOUT_MINUTES', 15),
+
+        // Email + password: 5 wrong passwords lock the account for 15 minutes.
+        'max_failed_logins' => (int) env('CUSTOMER_MAX_FAILED_LOGINS', 5),
+        'lockout_minutes' => (int) env('CUSTOMER_LOCKOUT_MINUTES', 15),
+
+        // Links sent by email (single use): verify email before the first email login, reset password.
+        'email_verify_hours' => (int) env('CUSTOMER_EMAIL_VERIFY_HOURS', 24),
+        'email_verify_url' => env('CUSTOMER_EMAIL_VERIFY_URL', 'http://localhost:3000/verify-email'),
+        'password_reset_minutes' => (int) env('CUSTOMER_PASSWORD_RESET_MINUTES', 30),
+        'password_reset_url' => env('CUSTOMER_PASSWORD_RESET_URL', 'http://localhost:3000/reset-password'),
+
+        // Google sign-in for an unknown Google account: the app verifies a mobile number (OTP) within this time.
+        'google_link_minutes' => 15,
+        // Google ID token check: "none" (sign-in off) until the integration ticket adds the real verifier.
+        'google_driver' => env('CUSTOMER_GOOGLE_DRIVER', 'none'),
+        'google_client_ids' => array_values(array_filter(explode(',', (string) env('CUSTOMER_GOOGLE_CLIENT_IDS', '')))),
+    ],
+
 ];

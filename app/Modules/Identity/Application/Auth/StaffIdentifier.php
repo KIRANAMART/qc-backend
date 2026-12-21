@@ -14,13 +14,7 @@ final class StaffIdentifier
 {
     public static function normalisePhone(string $value): ?string
     {
-        $digits = preg_replace('/\D+/', '', $value) ?? '';
-
-        if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
-            $digits = substr($digits, 2);
-        }
-
-        return preg_match('/\A[6-9]\d{9}\z/', $digits) === 1 ? '+91'.$digits : null;
+        return IndianMobile::normalise($value);
     }
 
     public static function findUser(string $identifier): ?StaffUser
