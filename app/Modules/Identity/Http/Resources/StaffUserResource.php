@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http\Resources;
 
+use App\Modules\Identity\Domain\Models\Role;
 use App\Modules\Identity\Domain\Models\StaffUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A staff user as admins see them in Access > Staff users. Roles and scope are added in IAM-B3.
+ * A staff user as admins see them in Access > Staff users, with roles and data scope.
  *
  * @property StaffUser $resource
  */
@@ -29,6 +30,17 @@ final class StaffUserResource extends JsonResource
             'invited_at' => $this->resource->invited_at?->toIso8601String(),
             'deactivated_at' => $this->resource->deactivated_at?->toIso8601String(),
             'deactivation_reason' => $this->resource->deactivation_reason,
+            /** @var list<array{id: string, code: string, name: string}> */
+            'roles' => $this->resource->roles->sortBy('name')->values()
+                ->map(fn (Role $role): array => ['id' => $role->id, 'code' => $role->code, 'name' => $role->name])->all(),
+            'scope' => [
+                /** @var 'platform'|'city'|'stores' */
+                'level' => $this->resource->scope_level->value,
+                /** @var list<string> */
+                'city_ids' => $this->resource->scope_city_ids,
+                /** @var list<string> */
+                'store_ids' => $this->resource->scope_store_ids,
+            ],
             'created_at' => $this->resource->created_at->toIso8601String(),
             'updated_at' => $this->resource->updated_at->toIso8601String(),
         ];

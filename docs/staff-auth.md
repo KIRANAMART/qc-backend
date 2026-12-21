@@ -42,13 +42,34 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET | `/access/users?search=&status=&per_page=` | `access.users.view` | newest first, 20/page (max 100); search name/email/mobile |
+| GET | `/access/users?search=&status=&role_id=&per_page=` | `access.users.view` | newest first, 20/page (max 100); search name/email/mobile; only users in your scope |
 | GET | `/access/users/{id}` | `access.users.view` | |
-| POST | `/access/users` | `access.users.create` | status `invited`, emails a set-password link (48 h, single use) |
+| POST | `/access/users` | `access.users.create` | status `invited`, emails a set-password link (48 h, single use); optional `role_ids` + `scope` (default: your scope) |
 | PATCH | `/access/users/{id}` | `access.users.edit` | name, email, phone |
 | POST | `/access/users/{id}/deactivate` | `access.users.delete` | reason required, revokes all sessions, cancels open links; not yourself (409) |
 | POST | `/access/users/{id}/reactivate` | `access.users.delete` | back to active (or invited + new link if no password was ever set) |
+| PUT | `/access/users/{id}/access` | `access.scope.edit` | `{role_ids: [], scope: {level, city_ids, store_ids}}` (KAN-160) |
 
 - The invite link is a reset token: the admin web finishes it with `POST /auth/password/reset`, which turns `invited` into `active`. Link URL: `STAFF_INVITE_URL` (admin web `/set-password?token=`).
 - No hard delete. Every write adds a row to `identity.audit_entries` (actor, action, changes, reason, IP, request id); the audit log API is IAM-B4.
-- Until IAM-B3 binds real roles, nobody has these permissions (403). "Never deactivate the last super admin" and role/scope fields come with IAM-B3.
+- The last active super admin can't be deactivated or lose the role (409 `LAST_SUPER_ADMIN`).
+
+## Roles, permissions and scope (KAN-160, IAM-B3)
+
+- **Permission code** = `<module>.<entry>.<action>`, e.g. `orders.cancel.edit`. Modules and entries copy the admin web registry (`src/config/modules.ts`); actions per module are in `Application/Access/PermissionCatalog.php`. Any action implies `view`. After a registry change: edit `PermissionCatalog` and run `php artisan identity:sync-access` (also resets the system roles).
+- **System roles** (seeded by the migration, read-only, duplicate only): `super_admin`, `admin`, `city_head` (city scope), `store_manager` (stores scope), `support`, `finance`. Definitions: `Application/Access/SystemRoles.php`.
+- **`GET /auth/me` `permissions`** = action codes (`orders.list.view`) + page codes the admin web checks with `requireAccess` (`orders.list`, any action on the entry) + `account.*`. No roles = empty list.
+- **Scope**: `platform` (all cities) > `city` (`city_ids`) > `stores` (one city + `store_ids`). A role's `scope_level` is the widest scope its holders may get.
+- **Middleware** `staff.permission:<code>` on every admin endpoint (test `protects every admin endpoint`): 403 without the permission; 404 when a bound record implementing `InStaffScope` is outside your scope. Lists filter by scope in their query. New modules: make scoped models implement `InStaffScope` and filter list queries by `StaffAccess::scope()`.
+- **No escalation**: you only grant permissions you hold and scope inside yours; nobody edits their own access or a role they hold. Changes apply on the next request (no sign-out) and are audited.
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| GET | `/access/permissions` | `access.roles.view` | matrix: modules > entries > codes |
+| GET | `/access/roles` | `access.roles.view` | system first, with `users_count` |
+| GET | `/access/roles/{id}` | `access.roles.view` | with `permissions` |
+| POST | `/access/roles` | `access.roles.create` | `{name, description?, scope_level, permissions[]}` |
+| PATCH | `/access/roles/{id}` | `access.roles.edit` | system role 409 `SYSTEM_ROLE_READ_ONLY`; own role 409 |
+| DELETE | `/access/roles/{id}` | `access.roles.delete` | system 409; in use 409 `ROLE_IN_USE` |
+
+First super admin: `php artisan identity:create-staff you@example.com "Your Name" --role=super_admin`.
