@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Http\Api\ApiGroup;
+use App\Modules\Identity\Infrastructure\OpenApi\AddPermissionCodeSchema;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Server;
@@ -31,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
                     $openApi->info->title = 'KiranaMart '.ucfirst($group->value).' API';
                     $openApi->info->version = 'v1';
                     $openApi->servers = [Server::make('/'.$group->prefix())];
+                    if ($group === ApiGroup::Admin) {
+                        (new AddPermissionCodeSchema)($openApi);
+                    }
                 })
                 ->expose(ui: "/docs/{$group->docsName()}", document: "/docs/{$group->docsName()}.json");
         }
