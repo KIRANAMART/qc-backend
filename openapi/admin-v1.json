@@ -1382,6 +1382,54 @@
                 }
             }
         },
+        "/access/users/{staffUser}/resend-invite": {
+            "post": {
+                "operationId": "admin.v1.access.users.resend-invite",
+                "description": "Emails a new set-password link (48 h, single use) to a user who is still invited; the previous\nlink stops working. Any other status answers 409 STAFF_USER_NOT_INVITED. Needs permission\naccess.users.create.",
+                "summary": "Resend the invite email",
+                "tags": [
+                    "Staff users",
+                    "ResendStaffInvite"
+                ],
+                "parameters": [
+                    {
+                        "name": "staffUser",
+                        "in": "path",
+                        "required": true,
+                        "description": "The staff user ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StaffUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StaffUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/access/users/{staffUser}/access": {
             "put": {
                 "operationId": "admin.v1.access.users.access",

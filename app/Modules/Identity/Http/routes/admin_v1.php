@@ -20,6 +20,7 @@ use App\Modules\Identity\Http\Controllers\Admin\Users\CreateStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\DeactivateStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ListStaffUsersController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ReactivateStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\ResendStaffInviteController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ShowStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\UpdateStaffAccessController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\UpdateStaffUserController;
@@ -47,6 +48,8 @@ Route::prefix('access/users')->name('access.users.')->middleware('auth:staff')->
     Route::patch('{staff_user}', UpdateStaffUserController::class)->middleware('staff.permission:access.users.edit')->name('update');
     Route::post('{staff_user}/deactivate', DeactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('deactivate');
     Route::post('{staff_user}/reactivate', ReactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('reactivate');
+    // New set-password link for a user who is still invited (KAN-171).
+    Route::post('{staff_user}/resend-invite', ResendStaffInviteController::class)->middleware('staff.permission:access.users.create')->name('resend-invite');
     // Roles + data scope of a user (KAN-160).
     Route::put('{staff_user}/access', UpdateStaffAccessController::class)->middleware('staff.permission:access.scope.edit')->name('access');
 });

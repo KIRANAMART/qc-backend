@@ -23,4 +23,9 @@ final class StaffUserException extends ProblemException
     {
         return new self(409, 'STAFF_USER_NOT_INACTIVE', 'Only a deactivated staff user can be reactivated.');
     }
+
+    public static function notInvited(): self
+    {
+        return new self(409, 'STAFF_USER_NOT_INVITED', 'Only a staff user who has not set a password yet can get a new invite.');
+    }
 }

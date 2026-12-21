@@ -268,6 +268,83 @@ it('sends a new invite when reactivating a user who never set a password', funct
     Notification::assertSentToTimes(StaffUser::query()->findOrFail($id), StaffInviteNotification::class, 2);
 });
 
+// ---- Resend invite (KAN-171) ---------------------------------------------------------------
+
+it('resends the invite: new link works, the old one is dead, audited', function (): void {
+    Notification::fake();
+    $token = adminToken($this);
+    $id = $this->withToken($token)->postJson('/admin/v1/access/users', ['name' => 'Late Joiner', 'email' => 'late@kiranamart.test'])
+        ->assertCreated()->json('data.id');
+    $user = StaffUser::query()->findOrFail($id);
+
+    $this->withToken($token)->postJson("/admin/v1/access/users/{$id}/resend-invite")
+        ->assertOk()->assertJsonPath('data.status', 'invited');
+
+    $tokens = [];
+    Notification::assertSentToTimes($user, StaffInviteNotification::class, 2);
+    Notification::assertSentTo($user, StaffInviteNotification::class, function (StaffInviteNotification $n) use (&$tokens): bool {
+        $tokens[] = $n->token;
+
+        return true;
+    });
+    [$old, $new] = $tokens;
+
+    $this->postJson('/admin/v1/auth/password/reset', ['token' => $old, 'password' => 'Second-Try-123', 'password_confirmation' => 'Second-Try-123'])
+        ->assertStatus(400);
+    $this->postJson('/admin/v1/auth/password/reset', ['token' => $new, 'password' => 'Second-Try-123', 'password_confirmation' => 'Second-Try-123'])
+        ->assertNoContent();
+    expect($user->fresh()->status)->toBe(StaffStatus::Active);
+    expect(AuditEntry::query()->where('action', 'staff_user.invite_resent')->where('subject_id', $id)->count())->toBe(1);
+});
+
+it('refuses to resend an invite to an active or inactive user', function (): void {
+    Notification::fake();
+    $token = adminToken($this);
+    $active = StaffUser::factory()->create();
+    $inactive = StaffUser::factory()->inactive()->create();
+
+    foreach ([$active, $inactive] as $user) {
+        $this->withToken($token)->postJson("/admin/v1/access/users/{$user->id}/resend-invite")
+            ->assertStatus(409)->assertJsonPath('code', 'STAFF_USER_NOT_INVITED');
+    }
+    Notification::assertNothingSent();
+});
+
+// ---- Whole flow through the real mailer (KAN-171) -----------------------------------------
+
+it('invite email -> set password -> sign in -> deactivate signs out and blocks sign-in', function (): void {
+    config(['identity.staff.invite_url' => 'https://admin.example.test/set-password']);
+    $token = adminToken($this);
+
+    $id = $this->withToken($token)->postJson('/admin/v1/access/users', ['name' => 'Flow Person', 'email' => 'flow@kiranamart.test'])
+        ->assertCreated()->json('data.id');
+
+    // The array mailer keeps what the configured mailer would send (Brevo on dev, KAN-170).
+    $messages = app('mailer')->getSymfonyTransport()->messages();
+    expect($messages)->toHaveCount(1);
+    $email = $messages->first()->getOriginalMessage();
+    expect($email->getTo()[0]->getAddress())->toBe('flow@kiranamart.test');
+    expect($email->getSubject())->toBe('You are invited to the KiranaMart admin');
+    preg_match('#https://admin\.example\.test/set-password\?token=([A-Za-z0-9]+)#', (string) $email->getHtmlBody(), $m);
+    expect($m)->toHaveCount(2);
+
+    $this->postJson('/admin/v1/auth/password/reset', ['token' => $m[1], 'password' => 'Flow-Person-42', 'password_confirmation' => 'Flow-Person-42'])
+        ->assertNoContent();
+    $session = $this->postJson('/admin/v1/auth/login', ['identifier' => 'flow@kiranamart.test', 'password' => 'Flow-Person-42'])
+        ->assertOk()->json('data');
+    app('auth')->forgetGuards();
+    $this->withToken($session['access_token'])->getJson('/admin/v1/auth/me')->assertOk();
+    app('auth')->forgetGuards();
+
+    $this->withToken($token)->postJson("/admin/v1/access/users/{$id}/deactivate", ['reason' => 'Flow test done'])->assertOk();
+    app('auth')->forgetGuards();
+
+    $this->withToken($session['access_token'])->getJson('/admin/v1/auth/me')->assertStatus(401);
+    $this->postJson('/admin/v1/auth/refresh', ['refresh_token' => $session['refresh_token']])->assertStatus(401);
+    $this->postJson('/admin/v1/auth/login', ['identifier' => 'flow@kiranamart.test', 'password' => 'Flow-Person-42'])
+        ->assertStatus(403)->assertJsonPath('code', 'ACCOUNT_DISABLED');
+});
+
 // ---- Access control ------------------------------------------------------------------------
 
 it('answers 401 without a token', function (string $method, string $uri): void {
@@ -291,6 +368,7 @@ it('answers 403 for each endpoint without its permission', function (string $met
     'update' => ['PATCH', '/{id}', ['access.users.view']],
     'deactivate' => ['POST', '/{id}/deactivate', ['access.users.view', 'access.users.edit']],
     'reactivate' => ['POST', '/{id}/reactivate', ['access.users.view', 'access.users.edit']],
+    'resend invite' => ['POST', '/{id}/resend-invite', ['access.users.view', 'access.users.edit']],
 ]);
 
 it('gives a staff user without roles no access', function (): void {
