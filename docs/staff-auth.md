@@ -35,3 +35,20 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 ## Tests
 
 `tests/Feature/Identity/` (login, lockout, rate limit, refresh rotation and reuse, logout, me, forgot/reset, no passwords in logs).
+
+## Staff users (KAN-159, IAM-B2)
+
+`/admin/v1/access/users` (auth:staff + `staff.permission:<code>`):
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| GET | `/access/users?search=&status=&per_page=` | `access.users.view` | newest first, 20/page (max 100); search name/email/mobile |
+| GET | `/access/users/{id}` | `access.users.view` | |
+| POST | `/access/users` | `access.users.create` | status `invited`, emails a set-password link (48 h, single use) |
+| PATCH | `/access/users/{id}` | `access.users.edit` | name, email, phone |
+| POST | `/access/users/{id}/deactivate` | `access.users.delete` | reason required, revokes all sessions, cancels open links; not yourself (409) |
+| POST | `/access/users/{id}/reactivate` | `access.users.delete` | back to active (or invited + new link if no password was ever set) |
+
+- The invite link is a reset token: the admin web finishes it with `POST /auth/password/reset`, which turns `invited` into `active`. Link URL: `STAFF_INVITE_URL` (admin web `/set-password?token=`).
+- No hard delete. Every write adds a row to `identity.audit_entries` (actor, action, changes, reason, IP, request id); the audit log API is IAM-B4.
+- Until IAM-B3 binds real roles, nobody has these permissions (403). "Never deactivate the last super admin" and role/scope fields come with IAM-B3.

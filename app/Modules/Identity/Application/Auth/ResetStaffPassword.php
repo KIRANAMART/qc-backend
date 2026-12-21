@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\Auth;
 
+use App\Modules\Identity\Domain\Enums\StaffStatus;
 use App\Modules\Identity\Domain\Models\StaffPasswordReset;
 use App\Modules\Identity\Domain\Models\StaffSession;
 use App\Modules\Identity\Domain\Models\StaffUser;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * POST /admin/v1/auth/password/reset: set a new password with a reset link token.
  * The link works once; the new password may not match the last 3; every session is signed out
- * and a lockout is lifted.
+ * and a lockout is lifted. The same link type finishes an invite (KAN-159): an invited user becomes active.
  */
 final class ResetStaffPassword
 {
@@ -49,6 +50,7 @@ final class ResetStaffPassword
                 'password_changed_at' => now(),
                 'failed_login_attempts' => 0,
                 'locked_until' => null,
+                'status' => $user->status === StaffStatus::Invited ? StaffStatus::Active : $user->status,
             ])->save();
 
             $reset->forceFill(['used_at' => now()])->save();
