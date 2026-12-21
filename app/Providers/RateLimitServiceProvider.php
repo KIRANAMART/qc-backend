@@ -16,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
  *   admin.v1 / customer.v1 / vendor.v1   every route of that API group (set by its middleware group)
  *   auth.login                           login endpoints: per IP + per identifier (email/phone)
  *   auth.otp                             OTP send endpoints: per phone + per IP, per hour
+ *   auth.password                        forgot/reset password: per identifier + per IP, per hour
  *
  * Over the limit Laravel throws ThrottleRequestsException; ProblemRenderer turns it into
  * 429 problem+json (code RATE_LIMITED) with Retry-After.
@@ -34,6 +35,16 @@ final class RateLimitServiceProvider extends ServiceProvider
 
             if (($identifier = self::identifier($request, ['identifier', 'email', 'phone'])) !== null) {
                 $limits[] = Limit::perMinute($this->limit('login_per_identifier_per_minute'))->by('id|'.$identifier);
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('auth.password', function (Request $request): array {
+            $limits = [Limit::perHour($this->limit('password_reset_per_ip_per_hour'))->by('pw-ip|'.$request->ip())];
+
+            if (($identifier = self::identifier($request, ['identifier', 'email', 'phone'])) !== null) {
+                $limits[] = Limit::perHour($this->limit('password_reset_per_identifier_per_hour'))->by('pw-id|'.$identifier);
             }
 
             return $limits;
