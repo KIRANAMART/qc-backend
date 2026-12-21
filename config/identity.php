@@ -25,6 +25,10 @@ return [
         'password_reset_minutes' => (int) env('STAFF_PASSWORD_RESET_MINUTES', 30),
         'password_reset_url' => env('STAFF_PASSWORD_RESET_URL', 'http://localhost:3000/reset-password'),
 
+        // Invite (KAN-159): a new staff user gets a set-password link valid this long; admins never set passwords.
+        'invite_hours' => (int) env('STAFF_INVITE_HOURS', 48),
+        'invite_url' => env('STAFF_INVITE_URL', 'http://localhost:3000/set-password'),
+
         // A new password may not be one of the last N passwords (current one included).
         'password_history' => 3,
     ],
