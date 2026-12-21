@@ -34,6 +34,19 @@ return [
     ],
 
     /*
+     * Audit log (KAN-161/173, IAM-W4 defaults): entries stay online (list + drawer) for retention_days, then
+     * identity:archive-audit (daily, 02:30 IST) moves them as gzip JSON lines to archive_disk and removes them
+     * from the table. Keep archives 7 years (bucket lifecycle). Less than 90 days is refused (the list allows
+     * 90-day queries).
+     */
+    'audit' => [
+        'retention_days' => (int) env('AUDIT_RETENTION_DAYS', 365),
+        'archive_disk' => env('AUDIT_ARCHIVE_DISK', 'local'),
+        'archive_path' => env('AUDIT_ARCHIVE_PATH', 'audit-archive'),
+        'archive_batch' => 1000,
+    ],
+
+    /*
      * Customers (customer web + app), KAN-162. Defaults from wireframe IAM-W5 (KAN-156).
      * The verified mobile number is the identity key; email and Google are linked to the same account.
      */
