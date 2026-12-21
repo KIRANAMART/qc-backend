@@ -13,3 +13,6 @@ Artisan::command('inspire', function () {
 // Transactional outbox (KAN-45): send pending events, delete old sent rows.
 Schedule::job(new DispatchOutboxJob)->everyTenSeconds();
 Schedule::command('model:prune', ['--model' => [OutboxMessage::class]])->daily();
+
+// Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
+Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

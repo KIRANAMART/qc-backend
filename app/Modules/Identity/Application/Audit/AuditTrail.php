@@ -107,7 +107,7 @@ final class AuditTrail implements RecordAudit
             'subject_type' => $subjectType,
             'subject_id' => $subjectId,
             'changes' => AuditRedactor::redact($changes),
-            'reason' => $reason,
+            'reason' => $reason === null ? null : AuditRedactor::scrub($reason),
             'city_id' => $cityId,
             'store_id' => $storeId,
             'ip_address' => Request::ip(),

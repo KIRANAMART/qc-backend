@@ -20,6 +20,7 @@ use App\Modules\Identity\Http\Middleware\RequireVendorPermission;
 use App\Modules\Identity\Infrastructure\Auth\CustomerTokenGuard;
 use App\Modules\Identity\Infrastructure\Auth\StaffTokenGuard;
 use App\Modules\Identity\Infrastructure\Auth\VendorTokenGuard;
+use App\Modules\Identity\Infrastructure\Console\ArchiveAuditCommand;
 use App\Modules\Identity\Infrastructure\Console\CreateStaffUserCommand;
 use App\Modules\Identity\Infrastructure\Console\CreateVendorOwnerCommand;
 use App\Modules\Identity\Infrastructure\Console\SyncAccessCommand;
@@ -74,7 +75,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         Route::model('vendor_user', VendorUser::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateStaffUserCommand::class, CreateVendorOwnerCommand::class, SyncAccessCommand::class]);
+            $this->commands([CreateStaffUserCommand::class, CreateVendorOwnerCommand::class, SyncAccessCommand::class, ArchiveAuditCommand::class]);
         }
     }
 
