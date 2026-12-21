@@ -77,7 +77,7 @@ final class AssignStaffAccess
                 $changes['scope'] = ['from' => $isNewUser ? null : $beforeScope, 'to' => $scope->toArray()];
             }
             if ($changes !== []) {
-                $this->audit->record($actor, 'staff_user.access_changed', 'staff_user', $user->id, $changes);
+                $this->audit->change($actor, 'staff_user.access_changed', 'staff_user', $user->id, $changes);
             }
 
             return $user->load('roles');

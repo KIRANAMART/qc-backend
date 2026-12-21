@@ -43,7 +43,7 @@ final class CreateStaffUser
             foreach ($data->toArray() as $field => $value) {
                 $changes[$field] = ['from' => null, 'to' => $value];
             }
-            $this->audit->record($actor, 'staff_user.created', 'staff_user', $user->id, $changes);
+            $this->audit->change($actor, 'staff_user.created', 'staff_user', $user->id, $changes);
             ($this->assignAccess)($actor, $user, $roleIds, $scope, isNewUser: true);
 
             ($this->sendInvite)($user);

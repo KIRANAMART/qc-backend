@@ -50,7 +50,7 @@ final class UpdateRole
             $role->syncPermissions($permissions);
 
             if ($changes !== []) {
-                $this->audit->record($actor, 'role.updated', 'role', $role->id, $changes);
+                $this->audit->change($actor, 'role.updated', 'role', $role->id, $changes);
             }
 
             return $role;

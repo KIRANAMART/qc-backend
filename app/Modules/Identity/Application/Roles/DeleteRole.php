@@ -26,7 +26,7 @@ final class DeleteRole
         }
 
         DB::transaction(function () use ($actor, $role): void {
-            $this->audit->record($actor, 'role.deleted', 'role', $role->id, [
+            $this->audit->change($actor, 'role.deleted', 'role', $role->id, [
                 'name' => ['from' => $role->name, 'to' => null],
                 'permissions' => ['from' => $role->permissionCodes(), 'to' => []],
             ]);

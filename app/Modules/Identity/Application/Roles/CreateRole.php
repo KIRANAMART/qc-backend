@@ -37,7 +37,7 @@ final class CreateRole
             ]);
             $role->syncPermissions($permissions);
 
-            $this->audit->record($actor, 'role.created', 'role', $role->id, [
+            $this->audit->change($actor, 'role.created', 'role', $role->id, [
                 'name' => ['from' => null, 'to' => $role->name],
                 'scope_level' => ['from' => null, 'to' => $data->scopeLevel->value],
                 'permissions' => ['from' => [], 'to' => $permissions],
