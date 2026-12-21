@@ -52,6 +52,11 @@ return [
         'customer' => [
             'driver' => 'customer-token',
         ],
+
+        // Vendor portal users (owner, manager, packer): opaque bearer access tokens, Identity module (KAN-163).
+        'vendor' => [
+            'driver' => 'vendor-token',
+        ],
     ],
 
     /*
