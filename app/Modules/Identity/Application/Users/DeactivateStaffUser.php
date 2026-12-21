@@ -14,11 +14,14 @@ use Illuminate\Support\Facades\DB;
 /**
  * POST /admin/v1/access/users/{id}/deactivate: block sign-in, sign out every device and cancel open
  * invite/reset links. A reason is required; nobody can deactivate themselves. No hard delete.
- * (Never removing the last super admin is checked once roles exist, IAM-B3.)
+ * The last active super admin can't be deactivated (409 LAST_SUPER_ADMIN).
  */
 final class DeactivateStaffUser
 {
-    public function __construct(private readonly AuditTrail $audit) {}
+    public function __construct(
+        private readonly AuditTrail $audit,
+        private readonly LastSuperAdminGuard $lastSuperAdmin,
+    ) {}
 
     public function __invoke(StaffUser $actor, StaffUser $user, string $reason): StaffUser
     {
@@ -32,6 +35,7 @@ final class DeactivateStaffUser
             if ($user->status === StaffStatus::Inactive) {
                 throw StaffUserException::alreadyInactive();
             }
+            $this->lastSuperAdmin->ensureNotLast($user);
 
             $from = $user->status->value;
             $user->status = StaffStatus::Inactive;
