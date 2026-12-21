@@ -37,7 +37,16 @@ Customer web and app sign in through `/customer/v1/auth/*` (Identity module). Wi
 
 ## Third parties (behind contracts, real ones in integration tickets)
 - SMS: `App\Modules\Notifications\Contracts\SmsSender`, driver `SMS_DRIVER=log` (code shows in the log). Real gateway: ENG-2.
-- Google: `Application\CustomerAuth\Google\VerifiesGoogleIdToken`, driver `CUSTOMER_GOOGLE_DRIVER=none` (503). Real: IAM-I5.
-- Tests use `tests/Fakes/FakeSmsSender` and `FakeGoogleIdTokenVerifier`.
+- Google: `Application\CustomerAuth\Google\VerifiesGoogleIdToken`. Driver `CUSTOMER_GOOGLE_DRIVER`:
+  `none` = off (503 `GOOGLE_SIGN_IN_UNAVAILABLE`); `google` = `Infrastructure\Google\GoogleIdTokenVerifier` (KAN-174):
+  RS256 signature with Google's keys (`https://www.googleapis.com/oauth2/v3/certs`, cached per Google's
+  `Cache-Control`, fetched again once on an unknown key id), `iss` Google, `aud` in `CUSTOMER_GOOGLE_CLIENT_IDS`
+  (comma separated OAuth client ids, public values), `exp` with 60 s leeway. Library `firebase/php-jwt`.
+  Google unreachable or no client id = 503 (customer uses OTP); bad token = 401. Setup: qc-gitops `docs/google-sign-in.md`.
+- Tests use `tests/Fakes/FakeSmsSender` and `FakeGoogleIdTokenVerifier`; `tests/Fakes/FakeGoogleKeys` plays Google
+  (own RSA keys + `Http::fake`) for the real verifier. `CustomerOneAccountJourneyTest` = OTP, email and Google end in one account.
+- Dev (KAN-174): the customer web calls these endpoints through Kong with the browser IP in `X-Forwarded-For`
+  (trusted from the pod network, `TRUSTED_PROXIES`), so the per-IP OTP limit counts each customer, not the web pod.
+  OTP codes are in the API log (`kubectl logs deploy/qc-backend-api | grep 'SMS (log driver)'`), emails in the worker log.
 
 Not here: guest cart merge on sign-in (Cart module, CRT tickets), customer blocking by support (admin CUS tickets).

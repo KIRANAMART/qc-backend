@@ -77,9 +77,11 @@ return [
 
         // Google sign-in for an unknown Google account: the app verifies a mobile number (OTP) within this time.
         'google_link_minutes' => 15,
-        // Google ID token check: "none" (sign-in off) until the integration ticket adds the real verifier.
+        // Google ID token check: "none" (sign-in off, 503) or "google" (KAN-174: Google's keys, our client ids).
         'google_driver' => env('CUSTOMER_GOOGLE_DRIVER', 'none'),
-        'google_client_ids' => array_values(array_filter(explode(',', (string) env('CUSTOMER_GOOGLE_CLIENT_IDS', '')))),
+        // OAuth web client id(s) from Google Cloud, comma separated (web now, Android/iOS later). Public values.
+        'google_client_ids' => array_values(array_filter(array_map('trim', explode(',', (string) env('CUSTOMER_GOOGLE_CLIENT_IDS', ''))))),
+        'google_certs_url' => env('CUSTOMER_GOOGLE_CERTS_URL', 'https://www.googleapis.com/oauth2/v3/certs'),
     ],
 
     /*

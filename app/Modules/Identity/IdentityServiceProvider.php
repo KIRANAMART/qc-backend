@@ -25,7 +25,9 @@ use App\Modules\Identity\Infrastructure\Console\CreateStaffUserCommand;
 use App\Modules\Identity\Infrastructure\Console\CreateVendorOwnerCommand;
 use App\Modules\Identity\Infrastructure\Console\SyncAccessCommand;
 use App\Modules\Identity\Infrastructure\Google\DisabledGoogleIdTokenVerifier;
+use App\Modules\Identity\Infrastructure\Google\GoogleIdTokenVerifier;
 use App\Support\Modules\ModuleServiceProvider;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -39,12 +41,18 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bind(RecordAudit::class, AuditTrail::class);
         // Is a vendor allowed to use the portal? Every vendor counts as active until the VND module binds its own check (KAN-163).
         $this->app->bindIf(ChecksVendorStatus::class, AllVendorsActive::class);
-        // Google ID token check for customer sign-in (KAN-162); the real verifier comes with IAM-I5.
+        // Google ID token check for customer sign-in (KAN-162): "none" = off, "google" = real check (KAN-174).
         $this->app->bind(VerifiesGoogleIdToken::class, function (): VerifiesGoogleIdToken {
             $driver = (string) config('identity.customer.google_driver');
 
             return match ($driver) {
                 'none' => new DisabledGoogleIdTokenVerifier,
+                'google' => new GoogleIdTokenVerifier(
+                    clientIds: (array) config('identity.customer.google_client_ids'),
+                    cache: $this->app->make('cache')->store(),
+                    http: $this->app->make(Factory::class),
+                    certsUrl: (string) config('identity.customer.google_certs_url'),
+                ),
                 default => throw new \InvalidArgumentException("Unknown Google sign-in driver [{$driver}] (config identity.customer.google_driver)."),
             };
         });
