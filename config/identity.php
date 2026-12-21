@@ -69,4 +69,30 @@ return [
         'google_client_ids' => array_values(array_filter(explode(',', (string) env('CUSTOMER_GOOGLE_CLIENT_IDS', '')))),
     ],
 
+    /*
+     * Vendor portal users (KAN-163). Defaults from wireframe IAM-W6 (KAN-157): same session, lockout and
+     * password rules as staff; the mobile number is the login id; links go by SMS (and email if set).
+     */
+    'vendor' => [
+        'access_token_minutes' => (int) env('VENDOR_ACCESS_TOKEN_MINUTES', 15),
+        'refresh_token_days' => (int) env('VENDOR_REFRESH_TOKEN_DAYS', 7),
+        'remember_session_days' => (int) env('VENDOR_REMEMBER_SESSION_DAYS', 30),
+        'session_days' => (int) env('VENDOR_SESSION_DAYS', 7),
+        'idle_timeout_minutes' => (int) env('VENDOR_IDLE_TIMEOUT_MINUTES', 480),
+
+        'max_failed_logins' => (int) env('VENDOR_MAX_FAILED_LOGINS', 5),
+        'lockout_minutes' => (int) env('VENDOR_LOCKOUT_MINUTES', 15),
+
+        // Links to the vendor portal: reset (30 min) and invite/set password (48 h), single use.
+        'password_reset_minutes' => (int) env('VENDOR_PASSWORD_RESET_MINUTES', 30),
+        'password_reset_url' => env('VENDOR_PASSWORD_RESET_URL', 'http://localhost:3300/reset-password'),
+        'invite_hours' => (int) env('VENDOR_INVITE_HOURS', 48),
+        'invite_url' => env('VENDOR_INVITE_URL', 'http://localhost:3300/set-password'),
+
+        'password_history' => 3,
+
+        // Invited + active users per vendor, owner included.
+        'max_active_staff' => (int) env('VENDOR_MAX_ACTIVE_STAFF', 20),
+    ],
+
 ];
