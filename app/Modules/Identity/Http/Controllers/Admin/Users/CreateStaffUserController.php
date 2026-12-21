@@ -19,7 +19,8 @@ final class CreateStaffUserController
      * Create a staff user.
      *
      * The user starts as "invited" and gets an email with a set-password link (48 hours, single use).
-     * Needs permission access.users.create.
+     * Optional role_ids and scope (same rules as PUT /access/users/{id}/access); without a scope the
+     * user gets your scope. Needs permission access.users.create.
      *
      * @status 201
      */
@@ -28,7 +29,7 @@ final class CreateStaffUserController
         /** @var StaffUser $actor */
         $actor = $request->user('staff');
 
-        return (new StaffUserResource($create($actor, $request->staffUserData())))
+        return (new StaffUserResource($create($actor, $request->staffUserData(), $request->roleIds(), $request->accessScope())))
             ->response()
             ->setStatusCode(201);
     }

@@ -17,6 +17,8 @@ final class ListStaffUsersRequest extends FormRequest
             // Part of the name, email or mobile number.
             'search' => ['sometimes', 'nullable', 'string', 'max:100'],
             'status' => ['sometimes', 'nullable', Rule::enum(StaffStatus::class)],
+            // Only users holding this role.
+            'role_id' => ['sometimes', 'nullable', 'string', 'size:26'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];

@@ -315,10 +315,312 @@
                 }
             }
         },
+        "/access/permissions": {
+            "get": {
+                "operationId": "admin.v1.access.permissions.index",
+                "description": "Modules in matrix order, each with its actions and entries (sub-modules); a permission code is\n<module>.<entry>.<action>, e.g. orders.cancel.edit. Any action implies view.\nNeeds permission access.roles.view.",
+                "summary": "List permissions (role matrix)",
+                "tags": [
+                    "Roles",
+                    "ListPermissions"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "actions": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "entries": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "key": {
+                                                                    "type": "string"
+                                                                },
+                                                                "title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "permissions": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "key",
+                                                                "title",
+                                                                "permissions"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key",
+                                                    "title",
+                                                    "actions",
+                                                    "entries"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/access/roles": {
+            "get": {
+                "operationId": "admin.v1.access.roles.index",
+                "description": "System roles first, then custom roles by name, each with its number of staff users.\nNeeds permission access.roles.view.",
+                "summary": "List roles",
+                "tags": [
+                    "Roles",
+                    "ListRoles"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `RoleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RoleResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.access.roles.store",
+                "description": "Also used to duplicate a system role. Any action implies view. You can only grant permissions\nyou hold (403 PERMISSION_NOT_HELD). Needs permission access.roles.create.",
+                "summary": "Create a custom role",
+                "tags": [
+                    "Roles",
+                    "CreateRole"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateRoleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`RoleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RoleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/access/roles/{role}": {
+            "get": {
+                "operationId": "admin.v1.access.roles.show",
+                "description": "Needs permission access.roles.view.",
+                "summary": "Show a role with its permissions",
+                "tags": [
+                    "Roles",
+                    "ShowRole"
+                ],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "required": true,
+                        "description": "The role ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RoleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RoleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.access.roles.update",
+                "description": "Name, description, scope level and permission matrix (full list). System roles are read-only\n(409 SYSTEM_ROLE_READ_ONLY) and you can't edit a role you hold (409 CANNOT_EDIT_OWN_ROLE).\nHolders get the change on their next request. Needs permission access.roles.edit.",
+                "summary": "Update a custom role",
+                "tags": [
+                    "Roles",
+                    "UpdateRole"
+                ],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "required": true,
+                        "description": "The role ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRoleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RoleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RoleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "admin.v1.access.roles.destroy",
+                "description": "Only custom roles with no staff users: system roles give 409 SYSTEM_ROLE_READ_ONLY, roles in use\n409 ROLE_IN_USE. Needs permission access.roles.delete.",
+                "summary": "Delete a custom role",
+                "tags": [
+                    "Roles",
+                    "DeleteRole"
+                ],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "required": true,
+                        "description": "The role ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/access/users": {
             "get": {
                 "operationId": "admin.v1.access.users.index",
-                "description": "Search by name, email or mobile; filter by status; newest first, 20 per page (max 100).\nNeeds permission access.users.view.",
+                "description": "Search by name, email or mobile; filter by status or role; newest first, 20 per page (max 100).\nOnly staff inside your scope are listed. Needs permission access.users.view.",
                 "summary": "List staff users",
                 "tags": [
                     "Staff users",
@@ -349,6 +651,19 @@
                                     "type": "null"
                                 }
                             ]
+                        }
+                    },
+                    {
+                        "name": "role_id",
+                        "in": "query",
+                        "description": "Only users holding this role.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "minLength": 26,
+                            "maxLength": 26
                         }
                     },
                     {
@@ -519,7 +834,7 @@
             },
             "post": {
                 "operationId": "admin.v1.access.users.store",
-                "description": "The user starts as \"invited\" and gets an email with a set-password link (48 hours, single use).\nNeeds permission access.users.create.",
+                "description": "The user starts as \"invited\" and gets an email with a set-password link (48 hours, single use).\nOptional role_ids and scope (same rules as PUT /access/users/{id}/access); without a scope the\nuser gets your scope. Needs permission access.users.create.",
                 "summary": "Create a staff user",
                 "tags": [
                     "Staff users",
@@ -778,12 +1093,511 @@
                     }
                 }
             }
+        },
+        "/access/users/{staffUser}/access": {
+            "put": {
+                "operationId": "admin.v1.access.users.access",
+                "description": "Replaces the user's roles and data scope (platform = all cities, city, stores of one city).\nYou can't change your own access (409 CANNOT_EDIT_OWN_ACCESS), give roles with permissions you\ndon't hold (403 PERMISSION_NOT_HELD) or a scope outside yours (403 SCOPE_NOT_HELD); the scope\ncan't be wider than the roles allow (409 SCOPE_WIDER_THAN_ROLE) and the last super admin keeps\nthe role (409 LAST_SUPER_ADMIN). Applies on the user's next request. Needs permission\naccess.scope.edit.",
+                "summary": "Set roles and scope of a staff user",
+                "tags": [
+                    "Staff users",
+                    "UpdateStaffAccess"
+                ],
+                "parameters": [
+                    {
+                        "name": "staffUser",
+                        "in": "path",
+                        "required": true,
+                        "description": "The staff user ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStaffAccessRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StaffUserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StaffUserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "CreateRoleRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "scope_level": {
+                        "description": "The widest scope a holder of this role may get.",
+                        "$ref": "#/components/schemas/ScopeLevel"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "dashboard.overview.view",
+                                "dashboard.live-orders.view",
+                                "dashboard.store-health.view",
+                                "dashboard.city-map.view",
+                                "dashboard.alerts.view",
+                                "orders.list.view",
+                                "orders.list.create",
+                                "orders.list.edit",
+                                "orders.list.delete",
+                                "orders.list.approve",
+                                "orders.detail.view",
+                                "orders.detail.create",
+                                "orders.detail.edit",
+                                "orders.detail.delete",
+                                "orders.detail.approve",
+                                "orders.status-update.view",
+                                "orders.status-update.create",
+                                "orders.status-update.edit",
+                                "orders.status-update.delete",
+                                "orders.status-update.approve",
+                                "orders.cancel.view",
+                                "orders.cancel.create",
+                                "orders.cancel.edit",
+                                "orders.cancel.delete",
+                                "orders.cancel.approve",
+                                "orders.refund.view",
+                                "orders.refund.create",
+                                "orders.refund.edit",
+                                "orders.refund.delete",
+                                "orders.refund.approve",
+                                "orders.missing-items.view",
+                                "orders.missing-items.create",
+                                "orders.missing-items.edit",
+                                "orders.missing-items.delete",
+                                "orders.missing-items.approve",
+                                "orders.vendor-orders.view",
+                                "orders.vendor-orders.create",
+                                "orders.vendor-orders.edit",
+                                "orders.vendor-orders.delete",
+                                "orders.vendor-orders.approve",
+                                "orders.returns.view",
+                                "orders.returns.create",
+                                "orders.returns.edit",
+                                "orders.returns.delete",
+                                "orders.returns.approve",
+                                "orders.delayed.view",
+                                "orders.delayed.create",
+                                "orders.delayed.edit",
+                                "orders.delayed.delete",
+                                "orders.delayed.approve",
+                                "orders.audit.view",
+                                "orders.audit.create",
+                                "orders.audit.edit",
+                                "orders.audit.delete",
+                                "orders.audit.approve",
+                                "orders.bulk.view",
+                                "orders.bulk.create",
+                                "orders.bulk.edit",
+                                "orders.bulk.delete",
+                                "orders.bulk.approve",
+                                "customers.list.view",
+                                "customers.list.edit",
+                                "customers.list.delete",
+                                "customers.profile.view",
+                                "customers.profile.edit",
+                                "customers.profile.delete",
+                                "customers.block.view",
+                                "customers.block.edit",
+                                "customers.block.delete",
+                                "customers.wallet.view",
+                                "customers.wallet.edit",
+                                "customers.wallet.delete",
+                                "customers.programs.view",
+                                "customers.programs.edit",
+                                "customers.programs.delete",
+                                "catalog.products.view",
+                                "catalog.products.create",
+                                "catalog.products.edit",
+                                "catalog.products.delete",
+                                "catalog.products.approve",
+                                "catalog.categories.view",
+                                "catalog.categories.create",
+                                "catalog.categories.edit",
+                                "catalog.categories.delete",
+                                "catalog.categories.approve",
+                                "catalog.brands.view",
+                                "catalog.brands.create",
+                                "catalog.brands.edit",
+                                "catalog.brands.delete",
+                                "catalog.brands.approve",
+                                "catalog.attributes.view",
+                                "catalog.attributes.create",
+                                "catalog.attributes.edit",
+                                "catalog.attributes.delete",
+                                "catalog.attributes.approve",
+                                "catalog.tax.view",
+                                "catalog.tax.create",
+                                "catalog.tax.edit",
+                                "catalog.tax.delete",
+                                "catalog.tax.approve",
+                                "catalog.approvals.view",
+                                "catalog.approvals.create",
+                                "catalog.approvals.edit",
+                                "catalog.approvals.delete",
+                                "catalog.approvals.approve",
+                                "catalog.brand-submissions.view",
+                                "catalog.brand-submissions.create",
+                                "catalog.brand-submissions.edit",
+                                "catalog.brand-submissions.delete",
+                                "catalog.brand-submissions.approve",
+                                "catalog.import.view",
+                                "catalog.import.create",
+                                "catalog.import.edit",
+                                "catalog.import.delete",
+                                "catalog.import.approve",
+                                "catalog.media.view",
+                                "catalog.media.create",
+                                "catalog.media.edit",
+                                "catalog.media.delete",
+                                "catalog.media.approve",
+                                "catalog.collections.view",
+                                "catalog.collections.create",
+                                "catalog.collections.edit",
+                                "catalog.collections.delete",
+                                "catalog.collections.approve",
+                                "inventory.overview.view",
+                                "inventory.overview.create",
+                                "inventory.overview.edit",
+                                "inventory.overview.delete",
+                                "inventory.overview.approve",
+                                "inventory.inward.view",
+                                "inventory.inward.create",
+                                "inventory.inward.edit",
+                                "inventory.inward.delete",
+                                "inventory.inward.approve",
+                                "inventory.batches.view",
+                                "inventory.batches.create",
+                                "inventory.batches.edit",
+                                "inventory.batches.delete",
+                                "inventory.batches.approve",
+                                "inventory.adjustments.view",
+                                "inventory.adjustments.create",
+                                "inventory.adjustments.edit",
+                                "inventory.adjustments.delete",
+                                "inventory.adjustments.approve",
+                                "inventory.ledger.view",
+                                "inventory.ledger.create",
+                                "inventory.ledger.edit",
+                                "inventory.ledger.delete",
+                                "inventory.ledger.approve",
+                                "inventory.alerts.view",
+                                "inventory.alerts.create",
+                                "inventory.alerts.edit",
+                                "inventory.alerts.delete",
+                                "inventory.alerts.approve",
+                                "inventory.transfers.view",
+                                "inventory.transfers.create",
+                                "inventory.transfers.edit",
+                                "inventory.transfers.delete",
+                                "inventory.transfers.approve",
+                                "inventory.audits.view",
+                                "inventory.audits.create",
+                                "inventory.audits.edit",
+                                "inventory.audits.delete",
+                                "inventory.audits.approve",
+                                "inventory.purchase-orders.view",
+                                "inventory.purchase-orders.create",
+                                "inventory.purchase-orders.edit",
+                                "inventory.purchase-orders.delete",
+                                "inventory.purchase-orders.approve",
+                                "stores.cities.view",
+                                "stores.cities.create",
+                                "stores.cities.edit",
+                                "stores.cities.delete",
+                                "stores.list.view",
+                                "stores.list.create",
+                                "stores.list.edit",
+                                "stores.list.delete",
+                                "stores.area.view",
+                                "stores.area.create",
+                                "stores.area.edit",
+                                "stores.area.delete",
+                                "stores.timings.view",
+                                "stores.timings.create",
+                                "stores.timings.edit",
+                                "stores.timings.delete",
+                                "stores.capacity.view",
+                                "stores.capacity.create",
+                                "stores.capacity.edit",
+                                "stores.capacity.delete",
+                                "stores.staff.view",
+                                "stores.staff.create",
+                                "stores.staff.edit",
+                                "stores.staff.delete",
+                                "stores.serviceability.view",
+                                "stores.serviceability.create",
+                                "stores.serviceability.edit",
+                                "stores.serviceability.delete",
+                                "pricing.price-list.view",
+                                "pricing.price-list.create",
+                                "pricing.price-list.edit",
+                                "pricing.price-list.delete",
+                                "pricing.price-list.approve",
+                                "pricing.rules.view",
+                                "pricing.rules.create",
+                                "pricing.rules.edit",
+                                "pricing.rules.delete",
+                                "pricing.rules.approve",
+                                "pricing.fees.view",
+                                "pricing.fees.create",
+                                "pricing.fees.edit",
+                                "pricing.fees.delete",
+                                "pricing.fees.approve",
+                                "pricing.coupons.view",
+                                "pricing.coupons.create",
+                                "pricing.coupons.edit",
+                                "pricing.coupons.delete",
+                                "pricing.coupons.approve",
+                                "pricing.offers.view",
+                                "pricing.offers.create",
+                                "pricing.offers.edit",
+                                "pricing.offers.delete",
+                                "pricing.offers.approve",
+                                "pricing.history.view",
+                                "pricing.history.create",
+                                "pricing.history.edit",
+                                "pricing.history.delete",
+                                "pricing.history.approve",
+                                "finance.transactions.view",
+                                "finance.transactions.create",
+                                "finance.transactions.edit",
+                                "finance.transactions.approve",
+                                "finance.transaction-detail.view",
+                                "finance.transaction-detail.create",
+                                "finance.transaction-detail.edit",
+                                "finance.transaction-detail.approve",
+                                "finance.refunds.view",
+                                "finance.refunds.create",
+                                "finance.refunds.edit",
+                                "finance.refunds.approve",
+                                "finance.cod.view",
+                                "finance.cod.create",
+                                "finance.cod.edit",
+                                "finance.cod.approve",
+                                "finance.reconciliation.view",
+                                "finance.reconciliation.create",
+                                "finance.reconciliation.edit",
+                                "finance.reconciliation.approve",
+                                "finance.gateways.view",
+                                "finance.gateways.create",
+                                "finance.gateways.edit",
+                                "finance.gateways.approve",
+                                "finance.commission.view",
+                                "finance.commission.create",
+                                "finance.commission.edit",
+                                "finance.commission.approve",
+                                "finance.settlements.view",
+                                "finance.settlements.create",
+                                "finance.settlements.edit",
+                                "finance.settlements.approve",
+                                "finance.invoices.view",
+                                "finance.invoices.create",
+                                "finance.invoices.edit",
+                                "finance.invoices.approve",
+                                "finance.franchise.view",
+                                "finance.franchise.create",
+                                "finance.franchise.edit",
+                                "finance.franchise.approve",
+                                "partners.onboarding.view",
+                                "partners.onboarding.create",
+                                "partners.onboarding.edit",
+                                "partners.onboarding.delete",
+                                "partners.onboarding.approve",
+                                "partners.vendors.view",
+                                "partners.vendors.create",
+                                "partners.vendors.edit",
+                                "partners.vendors.delete",
+                                "partners.vendors.approve",
+                                "partners.vendor-locations.view",
+                                "partners.vendor-locations.create",
+                                "partners.vendor-locations.edit",
+                                "partners.vendor-locations.delete",
+                                "partners.vendor-locations.approve",
+                                "partners.vendor-listings.view",
+                                "partners.vendor-listings.create",
+                                "partners.vendor-listings.edit",
+                                "partners.vendor-listings.delete",
+                                "partners.vendor-listings.approve",
+                                "partners.vendor-performance.view",
+                                "partners.vendor-performance.create",
+                                "partners.vendor-performance.edit",
+                                "partners.vendor-performance.delete",
+                                "partners.vendor-performance.approve",
+                                "partners.franchise.view",
+                                "partners.franchise.create",
+                                "partners.franchise.edit",
+                                "partners.franchise.delete",
+                                "partners.franchise.approve",
+                                "partners.fleet.view",
+                                "partners.fleet.create",
+                                "partners.fleet.edit",
+                                "partners.fleet.delete",
+                                "partners.fleet.approve",
+                                "partners.brands.view",
+                                "partners.brands.create",
+                                "partners.brands.edit",
+                                "partners.brands.delete",
+                                "partners.brands.approve",
+                                "access.users.view",
+                                "access.users.create",
+                                "access.users.edit",
+                                "access.users.delete",
+                                "access.roles.view",
+                                "access.roles.create",
+                                "access.roles.edit",
+                                "access.roles.delete",
+                                "access.permissions.view",
+                                "access.permissions.create",
+                                "access.permissions.edit",
+                                "access.permissions.delete",
+                                "access.scope.view",
+                                "access.scope.create",
+                                "access.scope.edit",
+                                "access.scope.delete",
+                                "access.security.view",
+                                "access.security.create",
+                                "access.security.edit",
+                                "access.security.delete",
+                                "access.audit.view",
+                                "access.audit.create",
+                                "access.audit.edit",
+                                "access.audit.delete",
+                                "support.tickets.view",
+                                "support.tickets.create",
+                                "support.tickets.edit",
+                                "support.tickets.delete",
+                                "support.ticket-detail.view",
+                                "support.ticket-detail.create",
+                                "support.ticket-detail.edit",
+                                "support.ticket-detail.delete",
+                                "support.faq.view",
+                                "support.faq.create",
+                                "support.faq.edit",
+                                "support.faq.delete",
+                                "support.chat.view",
+                                "support.chat.create",
+                                "support.chat.edit",
+                                "support.chat.delete",
+                                "support.bot.view",
+                                "support.bot.create",
+                                "support.bot.edit",
+                                "support.bot.delete",
+                                "content.banners.view",
+                                "content.banners.create",
+                                "content.banners.edit",
+                                "content.banners.delete",
+                                "content.banners.approve",
+                                "content.home.view",
+                                "content.home.create",
+                                "content.home.edit",
+                                "content.home.delete",
+                                "content.home.approve",
+                                "content.templates.view",
+                                "content.templates.create",
+                                "content.templates.edit",
+                                "content.templates.delete",
+                                "content.templates.approve",
+                                "content.campaigns.view",
+                                "content.campaigns.create",
+                                "content.campaigns.edit",
+                                "content.campaigns.delete",
+                                "content.campaigns.approve",
+                                "content.pages.view",
+                                "content.pages.create",
+                                "content.pages.edit",
+                                "content.pages.delete",
+                                "content.pages.approve",
+                                "reports.sales.view",
+                                "reports.sales.create",
+                                "reports.orders.view",
+                                "reports.orders.create",
+                                "reports.inventory.view",
+                                "reports.inventory.create",
+                                "reports.payments.view",
+                                "reports.payments.create",
+                                "reports.vendors.view",
+                                "reports.vendors.create",
+                                "reports.exports.view",
+                                "reports.exports.create",
+                                "reports.insights.view",
+                                "reports.insights.create",
+                                "settings.platform.view",
+                                "settings.platform.edit",
+                                "settings.reasons.view",
+                                "settings.reasons.edit",
+                                "settings.app-versions.view",
+                                "settings.app-versions.edit",
+                                "settings.integrations.view",
+                                "settings.integrations.edit",
+                                "settings.flags.view",
+                                "settings.flags.edit"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "scope_level",
+                    "permissions"
+                ],
+                "title": "CreateRoleRequest"
+            },
             "CreateStaffUserRequest": {
                 "type": "object",
+                "description": "Profile fields + optional roles and scope (the IAM-W2 form sends them together).\nWithout a scope the new user gets the creator's scope, never wider.",
                 "properties": {
                     "name": {
                         "type": "string",
@@ -802,6 +1616,40 @@
                         ],
                         "description": "10-digit mobile number, optional. Sent back as +91XXXXXXXXXX.",
                         "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "role_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 10,
+                        "uniqueItems": true
+                    },
+                    "scope": {
+                        "type": "object",
+                        "properties": {
+                            "level": {
+                                "$ref": "#/components/schemas/ScopeLevel"
+                            },
+                            "city_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "maxItems": 50,
+                                "uniqueItems": true
+                            },
+                            "store_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "maxItems": 200,
+                                "uniqueItems": true
+                            }
+                        }
                     }
                 },
                 "required": [
@@ -898,6 +1746,75 @@
                     "password_confirmation"
                 ],
                 "title": "ResetPasswordRequest"
+            },
+            "RoleResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_system": {
+                        "type": "boolean",
+                        "description": "System roles are read-only (duplicate only)."
+                    },
+                    "scope_level": {
+                        "type": "string",
+                        "enum": [
+                            "platform",
+                            "city",
+                            "stores"
+                        ]
+                    },
+                    "users_count": {
+                        "type": "integer"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "description",
+                    "is_system",
+                    "scope_level",
+                    "users_count",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "RoleResource"
+            },
+            "ScopeLevel": {
+                "type": "string",
+                "description": "How much data a staff member sees: platform (all cities) > city (their cities) > stores (their stores).\n",
+                "enum": [
+                    "platform",
+                    "city",
+                    "stores"
+                ],
+                "title": "ScopeLevel"
             },
             "StaffProfileResource": {
                 "type": "object",
@@ -1080,6 +1997,58 @@
                             "null"
                         ]
                     },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "code",
+                                "name"
+                            ]
+                        }
+                    },
+                    "scope": {
+                        "type": "object",
+                        "properties": {
+                            "level": {
+                                "type": "string",
+                                "enum": [
+                                    "platform",
+                                    "city",
+                                    "stores"
+                                ]
+                            },
+                            "city_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "store_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "level",
+                            "city_ids",
+                            "store_ids"
+                        ]
+                    },
                     "created_at": {
                         "type": "string"
                     },
@@ -1097,10 +2066,494 @@
                     "invited_at",
                     "deactivated_at",
                     "deactivation_reason",
+                    "roles",
+                    "scope",
                     "created_at",
                     "updated_at"
                 ],
                 "title": "StaffUserResource"
+            },
+            "UpdateRoleRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "scope_level": {
+                        "description": "The widest scope a holder of this role may get.",
+                        "$ref": "#/components/schemas/ScopeLevel"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "dashboard.overview.view",
+                                "dashboard.live-orders.view",
+                                "dashboard.store-health.view",
+                                "dashboard.city-map.view",
+                                "dashboard.alerts.view",
+                                "orders.list.view",
+                                "orders.list.create",
+                                "orders.list.edit",
+                                "orders.list.delete",
+                                "orders.list.approve",
+                                "orders.detail.view",
+                                "orders.detail.create",
+                                "orders.detail.edit",
+                                "orders.detail.delete",
+                                "orders.detail.approve",
+                                "orders.status-update.view",
+                                "orders.status-update.create",
+                                "orders.status-update.edit",
+                                "orders.status-update.delete",
+                                "orders.status-update.approve",
+                                "orders.cancel.view",
+                                "orders.cancel.create",
+                                "orders.cancel.edit",
+                                "orders.cancel.delete",
+                                "orders.cancel.approve",
+                                "orders.refund.view",
+                                "orders.refund.create",
+                                "orders.refund.edit",
+                                "orders.refund.delete",
+                                "orders.refund.approve",
+                                "orders.missing-items.view",
+                                "orders.missing-items.create",
+                                "orders.missing-items.edit",
+                                "orders.missing-items.delete",
+                                "orders.missing-items.approve",
+                                "orders.vendor-orders.view",
+                                "orders.vendor-orders.create",
+                                "orders.vendor-orders.edit",
+                                "orders.vendor-orders.delete",
+                                "orders.vendor-orders.approve",
+                                "orders.returns.view",
+                                "orders.returns.create",
+                                "orders.returns.edit",
+                                "orders.returns.delete",
+                                "orders.returns.approve",
+                                "orders.delayed.view",
+                                "orders.delayed.create",
+                                "orders.delayed.edit",
+                                "orders.delayed.delete",
+                                "orders.delayed.approve",
+                                "orders.audit.view",
+                                "orders.audit.create",
+                                "orders.audit.edit",
+                                "orders.audit.delete",
+                                "orders.audit.approve",
+                                "orders.bulk.view",
+                                "orders.bulk.create",
+                                "orders.bulk.edit",
+                                "orders.bulk.delete",
+                                "orders.bulk.approve",
+                                "customers.list.view",
+                                "customers.list.edit",
+                                "customers.list.delete",
+                                "customers.profile.view",
+                                "customers.profile.edit",
+                                "customers.profile.delete",
+                                "customers.block.view",
+                                "customers.block.edit",
+                                "customers.block.delete",
+                                "customers.wallet.view",
+                                "customers.wallet.edit",
+                                "customers.wallet.delete",
+                                "customers.programs.view",
+                                "customers.programs.edit",
+                                "customers.programs.delete",
+                                "catalog.products.view",
+                                "catalog.products.create",
+                                "catalog.products.edit",
+                                "catalog.products.delete",
+                                "catalog.products.approve",
+                                "catalog.categories.view",
+                                "catalog.categories.create",
+                                "catalog.categories.edit",
+                                "catalog.categories.delete",
+                                "catalog.categories.approve",
+                                "catalog.brands.view",
+                                "catalog.brands.create",
+                                "catalog.brands.edit",
+                                "catalog.brands.delete",
+                                "catalog.brands.approve",
+                                "catalog.attributes.view",
+                                "catalog.attributes.create",
+                                "catalog.attributes.edit",
+                                "catalog.attributes.delete",
+                                "catalog.attributes.approve",
+                                "catalog.tax.view",
+                                "catalog.tax.create",
+                                "catalog.tax.edit",
+                                "catalog.tax.delete",
+                                "catalog.tax.approve",
+                                "catalog.approvals.view",
+                                "catalog.approvals.create",
+                                "catalog.approvals.edit",
+                                "catalog.approvals.delete",
+                                "catalog.approvals.approve",
+                                "catalog.brand-submissions.view",
+                                "catalog.brand-submissions.create",
+                                "catalog.brand-submissions.edit",
+                                "catalog.brand-submissions.delete",
+                                "catalog.brand-submissions.approve",
+                                "catalog.import.view",
+                                "catalog.import.create",
+                                "catalog.import.edit",
+                                "catalog.import.delete",
+                                "catalog.import.approve",
+                                "catalog.media.view",
+                                "catalog.media.create",
+                                "catalog.media.edit",
+                                "catalog.media.delete",
+                                "catalog.media.approve",
+                                "catalog.collections.view",
+                                "catalog.collections.create",
+                                "catalog.collections.edit",
+                                "catalog.collections.delete",
+                                "catalog.collections.approve",
+                                "inventory.overview.view",
+                                "inventory.overview.create",
+                                "inventory.overview.edit",
+                                "inventory.overview.delete",
+                                "inventory.overview.approve",
+                                "inventory.inward.view",
+                                "inventory.inward.create",
+                                "inventory.inward.edit",
+                                "inventory.inward.delete",
+                                "inventory.inward.approve",
+                                "inventory.batches.view",
+                                "inventory.batches.create",
+                                "inventory.batches.edit",
+                                "inventory.batches.delete",
+                                "inventory.batches.approve",
+                                "inventory.adjustments.view",
+                                "inventory.adjustments.create",
+                                "inventory.adjustments.edit",
+                                "inventory.adjustments.delete",
+                                "inventory.adjustments.approve",
+                                "inventory.ledger.view",
+                                "inventory.ledger.create",
+                                "inventory.ledger.edit",
+                                "inventory.ledger.delete",
+                                "inventory.ledger.approve",
+                                "inventory.alerts.view",
+                                "inventory.alerts.create",
+                                "inventory.alerts.edit",
+                                "inventory.alerts.delete",
+                                "inventory.alerts.approve",
+                                "inventory.transfers.view",
+                                "inventory.transfers.create",
+                                "inventory.transfers.edit",
+                                "inventory.transfers.delete",
+                                "inventory.transfers.approve",
+                                "inventory.audits.view",
+                                "inventory.audits.create",
+                                "inventory.audits.edit",
+                                "inventory.audits.delete",
+                                "inventory.audits.approve",
+                                "inventory.purchase-orders.view",
+                                "inventory.purchase-orders.create",
+                                "inventory.purchase-orders.edit",
+                                "inventory.purchase-orders.delete",
+                                "inventory.purchase-orders.approve",
+                                "stores.cities.view",
+                                "stores.cities.create",
+                                "stores.cities.edit",
+                                "stores.cities.delete",
+                                "stores.list.view",
+                                "stores.list.create",
+                                "stores.list.edit",
+                                "stores.list.delete",
+                                "stores.area.view",
+                                "stores.area.create",
+                                "stores.area.edit",
+                                "stores.area.delete",
+                                "stores.timings.view",
+                                "stores.timings.create",
+                                "stores.timings.edit",
+                                "stores.timings.delete",
+                                "stores.capacity.view",
+                                "stores.capacity.create",
+                                "stores.capacity.edit",
+                                "stores.capacity.delete",
+                                "stores.staff.view",
+                                "stores.staff.create",
+                                "stores.staff.edit",
+                                "stores.staff.delete",
+                                "stores.serviceability.view",
+                                "stores.serviceability.create",
+                                "stores.serviceability.edit",
+                                "stores.serviceability.delete",
+                                "pricing.price-list.view",
+                                "pricing.price-list.create",
+                                "pricing.price-list.edit",
+                                "pricing.price-list.delete",
+                                "pricing.price-list.approve",
+                                "pricing.rules.view",
+                                "pricing.rules.create",
+                                "pricing.rules.edit",
+                                "pricing.rules.delete",
+                                "pricing.rules.approve",
+                                "pricing.fees.view",
+                                "pricing.fees.create",
+                                "pricing.fees.edit",
+                                "pricing.fees.delete",
+                                "pricing.fees.approve",
+                                "pricing.coupons.view",
+                                "pricing.coupons.create",
+                                "pricing.coupons.edit",
+                                "pricing.coupons.delete",
+                                "pricing.coupons.approve",
+                                "pricing.offers.view",
+                                "pricing.offers.create",
+                                "pricing.offers.edit",
+                                "pricing.offers.delete",
+                                "pricing.offers.approve",
+                                "pricing.history.view",
+                                "pricing.history.create",
+                                "pricing.history.edit",
+                                "pricing.history.delete",
+                                "pricing.history.approve",
+                                "finance.transactions.view",
+                                "finance.transactions.create",
+                                "finance.transactions.edit",
+                                "finance.transactions.approve",
+                                "finance.transaction-detail.view",
+                                "finance.transaction-detail.create",
+                                "finance.transaction-detail.edit",
+                                "finance.transaction-detail.approve",
+                                "finance.refunds.view",
+                                "finance.refunds.create",
+                                "finance.refunds.edit",
+                                "finance.refunds.approve",
+                                "finance.cod.view",
+                                "finance.cod.create",
+                                "finance.cod.edit",
+                                "finance.cod.approve",
+                                "finance.reconciliation.view",
+                                "finance.reconciliation.create",
+                                "finance.reconciliation.edit",
+                                "finance.reconciliation.approve",
+                                "finance.gateways.view",
+                                "finance.gateways.create",
+                                "finance.gateways.edit",
+                                "finance.gateways.approve",
+                                "finance.commission.view",
+                                "finance.commission.create",
+                                "finance.commission.edit",
+                                "finance.commission.approve",
+                                "finance.settlements.view",
+                                "finance.settlements.create",
+                                "finance.settlements.edit",
+                                "finance.settlements.approve",
+                                "finance.invoices.view",
+                                "finance.invoices.create",
+                                "finance.invoices.edit",
+                                "finance.invoices.approve",
+                                "finance.franchise.view",
+                                "finance.franchise.create",
+                                "finance.franchise.edit",
+                                "finance.franchise.approve",
+                                "partners.onboarding.view",
+                                "partners.onboarding.create",
+                                "partners.onboarding.edit",
+                                "partners.onboarding.delete",
+                                "partners.onboarding.approve",
+                                "partners.vendors.view",
+                                "partners.vendors.create",
+                                "partners.vendors.edit",
+                                "partners.vendors.delete",
+                                "partners.vendors.approve",
+                                "partners.vendor-locations.view",
+                                "partners.vendor-locations.create",
+                                "partners.vendor-locations.edit",
+                                "partners.vendor-locations.delete",
+                                "partners.vendor-locations.approve",
+                                "partners.vendor-listings.view",
+                                "partners.vendor-listings.create",
+                                "partners.vendor-listings.edit",
+                                "partners.vendor-listings.delete",
+                                "partners.vendor-listings.approve",
+                                "partners.vendor-performance.view",
+                                "partners.vendor-performance.create",
+                                "partners.vendor-performance.edit",
+                                "partners.vendor-performance.delete",
+                                "partners.vendor-performance.approve",
+                                "partners.franchise.view",
+                                "partners.franchise.create",
+                                "partners.franchise.edit",
+                                "partners.franchise.delete",
+                                "partners.franchise.approve",
+                                "partners.fleet.view",
+                                "partners.fleet.create",
+                                "partners.fleet.edit",
+                                "partners.fleet.delete",
+                                "partners.fleet.approve",
+                                "partners.brands.view",
+                                "partners.brands.create",
+                                "partners.brands.edit",
+                                "partners.brands.delete",
+                                "partners.brands.approve",
+                                "access.users.view",
+                                "access.users.create",
+                                "access.users.edit",
+                                "access.users.delete",
+                                "access.roles.view",
+                                "access.roles.create",
+                                "access.roles.edit",
+                                "access.roles.delete",
+                                "access.permissions.view",
+                                "access.permissions.create",
+                                "access.permissions.edit",
+                                "access.permissions.delete",
+                                "access.scope.view",
+                                "access.scope.create",
+                                "access.scope.edit",
+                                "access.scope.delete",
+                                "access.security.view",
+                                "access.security.create",
+                                "access.security.edit",
+                                "access.security.delete",
+                                "access.audit.view",
+                                "access.audit.create",
+                                "access.audit.edit",
+                                "access.audit.delete",
+                                "support.tickets.view",
+                                "support.tickets.create",
+                                "support.tickets.edit",
+                                "support.tickets.delete",
+                                "support.ticket-detail.view",
+                                "support.ticket-detail.create",
+                                "support.ticket-detail.edit",
+                                "support.ticket-detail.delete",
+                                "support.faq.view",
+                                "support.faq.create",
+                                "support.faq.edit",
+                                "support.faq.delete",
+                                "support.chat.view",
+                                "support.chat.create",
+                                "support.chat.edit",
+                                "support.chat.delete",
+                                "support.bot.view",
+                                "support.bot.create",
+                                "support.bot.edit",
+                                "support.bot.delete",
+                                "content.banners.view",
+                                "content.banners.create",
+                                "content.banners.edit",
+                                "content.banners.delete",
+                                "content.banners.approve",
+                                "content.home.view",
+                                "content.home.create",
+                                "content.home.edit",
+                                "content.home.delete",
+                                "content.home.approve",
+                                "content.templates.view",
+                                "content.templates.create",
+                                "content.templates.edit",
+                                "content.templates.delete",
+                                "content.templates.approve",
+                                "content.campaigns.view",
+                                "content.campaigns.create",
+                                "content.campaigns.edit",
+                                "content.campaigns.delete",
+                                "content.campaigns.approve",
+                                "content.pages.view",
+                                "content.pages.create",
+                                "content.pages.edit",
+                                "content.pages.delete",
+                                "content.pages.approve",
+                                "reports.sales.view",
+                                "reports.sales.create",
+                                "reports.orders.view",
+                                "reports.orders.create",
+                                "reports.inventory.view",
+                                "reports.inventory.create",
+                                "reports.payments.view",
+                                "reports.payments.create",
+                                "reports.vendors.view",
+                                "reports.vendors.create",
+                                "reports.exports.view",
+                                "reports.exports.create",
+                                "reports.insights.view",
+                                "reports.insights.create",
+                                "settings.platform.view",
+                                "settings.platform.edit",
+                                "settings.reasons.view",
+                                "settings.reasons.edit",
+                                "settings.app-versions.view",
+                                "settings.app-versions.edit",
+                                "settings.integrations.view",
+                                "settings.integrations.edit",
+                                "settings.flags.view",
+                                "settings.flags.edit"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "scope_level",
+                    "permissions"
+                ],
+                "title": "UpdateRoleRequest"
+            },
+            "UpdateStaffAccessRequest": {
+                "type": "object",
+                "description": "Roles (replace the whole list; empty = no access) and data scope of a staff user.",
+                "properties": {
+                    "role_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 10,
+                        "uniqueItems": true
+                    },
+                    "scope": {
+                        "type": "object",
+                        "properties": {
+                            "level": {
+                                "$ref": "#/components/schemas/ScopeLevel"
+                            },
+                            "city_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "maxItems": 50,
+                                "uniqueItems": true
+                            },
+                            "store_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "maxItems": 200,
+                                "uniqueItems": true
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "role_ids",
+                    "scope"
+                ],
+                "title": "UpdateStaffAccessRequest"
             },
             "UpdateStaffUserRequest": {
                 "type": "object",

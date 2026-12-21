@@ -16,7 +16,8 @@ use Illuminate\Testing\TestResponse;
 
 /*
  * KAN-159 (IAM-B2): staff users API under /admin/v1/access/users.
- * Roles arrive in IAM-B3, so these tests give permissions through a fake ResolvesStaffAccess.
+ * These tests give permissions through a fake ResolvesStaffAccess; real roles and scope are tested in
+ * RolesAndScopeTest (KAN-160).
  */
 
 uses(RefreshDatabase::class);
@@ -292,7 +293,7 @@ it('answers 403 for each endpoint without its permission', function (string $met
     'reactivate' => ['POST', '/{id}/reactivate', ['access.users.view', 'access.users.edit']],
 ]);
 
-it('gives nobody access until roles exist (IAM-B3)', function (): void {
+it('gives a staff user without roles no access', function (): void {
     $user = StaffUser::factory()->create();
     $token = $this->postJson('/admin/v1/auth/login', ['identifier' => $user->email, 'password' => StaffUserFactory::PASSWORD])
         ->json('data.access_token');

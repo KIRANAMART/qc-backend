@@ -8,11 +8,18 @@ use App\Modules\Identity\Http\Controllers\Admin\Auth\LogoutController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\RefreshTokenController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\ResetPasswordController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\ShowCurrentStaffController;
+use App\Modules\Identity\Http\Controllers\Admin\Permissions\ListPermissionsController;
+use App\Modules\Identity\Http\Controllers\Admin\Roles\CreateRoleController;
+use App\Modules\Identity\Http\Controllers\Admin\Roles\DeleteRoleController;
+use App\Modules\Identity\Http\Controllers\Admin\Roles\ListRolesController;
+use App\Modules\Identity\Http\Controllers\Admin\Roles\ShowRoleController;
+use App\Modules\Identity\Http\Controllers\Admin\Roles\UpdateRoleController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\CreateStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\DeactivateStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ListStaffUsersController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ReactivateStaffUserController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\ShowStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\UpdateStaffAccessController;
 use App\Modules\Identity\Http\Controllers\Admin\Users\UpdateStaffUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,4 +45,16 @@ Route::prefix('access/users')->name('access.users.')->middleware('auth:staff')->
     Route::patch('{staff_user}', UpdateStaffUserController::class)->middleware('staff.permission:access.users.edit')->name('update');
     Route::post('{staff_user}/deactivate', DeactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('deactivate');
     Route::post('{staff_user}/reactivate', ReactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('reactivate');
+    // Roles + data scope of a user (KAN-160).
+    Route::put('{staff_user}/access', UpdateStaffAccessController::class)->middleware('staff.permission:access.scope.edit')->name('access');
+});
+
+// Roles and permission matrix (KAN-160)  ->  /admin/v1/access/roles, /admin/v1/access/permissions
+Route::prefix('access')->name('access.')->middleware('auth:staff')->group(function (): void {
+    Route::get('permissions', ListPermissionsController::class)->middleware('staff.permission:access.roles.view')->name('permissions.index');
+    Route::get('roles', ListRolesController::class)->middleware('staff.permission:access.roles.view')->name('roles.index');
+    Route::post('roles', CreateRoleController::class)->middleware('staff.permission:access.roles.create')->name('roles.store');
+    Route::get('roles/{role}', ShowRoleController::class)->middleware('staff.permission:access.roles.view')->name('roles.show');
+    Route::patch('roles/{role}', UpdateRoleController::class)->middleware('staff.permission:access.roles.edit')->name('roles.update');
+    Route::delete('roles/{role}', DeleteRoleController::class)->middleware('staff.permission:access.roles.delete')->name('roles.destroy');
 });
