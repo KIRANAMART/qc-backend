@@ -36,6 +36,14 @@ final readonly class AccessScope
         return new self(ScopeLevel::Platform);
     }
 
+    /** Where a single record lives: a store of a city, or the city itself. */
+    public static function ofRecord(string $cityId, ?string $storeId): self
+    {
+        return $storeId === null
+            ? new self(ScopeLevel::City, [$cityId])
+            : new self(ScopeLevel::Stores, [$cityId], [$storeId]);
+    }
+
     /**
      * True when everything in $other is inside this scope. A city scope covers its cities and their
      * stores; a stores scope covers only its stores. Used for "can I see / assign this?".

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\Access\CityHeadDirectory;
 use App\Modules\Identity\Application\Access\ResolvesStaffAccess;
 use App\Modules\Identity\Application\Access\RoleAccessResolver;
+use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\ChecksVendorStatus;
+use App\Modules\Identity\Contracts\CurrentStaffScope;
+use App\Modules\Identity\Contracts\FindsCityHeads;
 use App\Modules\Identity\Contracts\RecordAudit;
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\Role;
@@ -37,6 +41,9 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(ResolvesStaffAccess::class, RoleAccessResolver::class);
+        // Staff scope and city heads for other modules (KAN-259).
+        $this->app->bind(CurrentStaffScope::class, SignedInStaffScope::class);
+        $this->app->bind(FindsCityHeads::class, CityHeadDirectory::class);
         // Shared audit log for every module (KAN-161).
         $this->app->bind(RecordAudit::class, AuditTrail::class);
         // Is a vendor allowed to use the portal? Every vendor counts as active until the VND module binds its own check (KAN-163).

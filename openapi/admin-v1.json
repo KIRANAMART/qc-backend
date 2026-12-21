@@ -574,6 +574,390 @@
                 }
             }
         },
+        "/stores/cities": {
+            "get": {
+                "operationId": "admin.v1.stores.cities.index",
+                "description": "Search by name, state or code; filter by status; sort by name (default), status or last change;\n20 per page (max 100). Only cities inside your scope. Needs permission stores.cities.view.",
+                "summary": "List cities",
+                "tags": [
+                    "Cities",
+                    "ListCities"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the city name, state or code.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/CityStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Default: name (A to Z).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "status",
+                                "updated_at"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "description": "Default: asc.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CityResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.stores.cities.store",
+                "description": "It starts as coming_soon. Needs permission stores.cities.create and the \"All cities\" scope\n(a city head gets 403).",
+                "summary": "Create a city",
+                "tags": [
+                    "Cities",
+                    "CreateCity"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateCityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CityResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/stores/cities/{city}": {
+            "get": {
+                "operationId": "admin.v1.stores.cities.show",
+                "description": "404 when the city is outside your scope. Needs permission stores.cities.view.",
+                "summary": "Show a city",
+                "tags": [
+                    "Cities",
+                    "ShowCity"
+                ],
+                "parameters": [
+                    {
+                        "name": "city",
+                        "in": "path",
+                        "required": true,
+                        "description": "The city ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CityResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.stores.cities.update",
+                "description": "All fields of the edit form, the status included. 409 CITY_NOT_READY when it can't go live yet,\nCITY_CODE_LOCKED when stores use the code, CITY_VERSION_CONFLICT when someone else changed the\ncity since you loaded it. Needs permission stores.cities.edit; 404 outside your scope.",
+                "summary": "Update a city",
+                "tags": [
+                    "Cities",
+                    "UpdateCity"
+                ],
+                "parameters": [
+                    {
+                        "name": "city",
+                        "in": "path",
+                        "required": true,
+                        "description": "The city ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CityResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "admin.v1.health",
@@ -1597,6 +1981,173 @@
                 ],
                 "title": "AuditEntryResource"
             },
+            "CityResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/IndianState"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/CityStatus"
+                    },
+                    "expected_launch_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "YYYY-MM-DD"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "stores": {
+                        "type": "object",
+                        "properties": {
+                            "open": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "open",
+                            "total"
+                        ]
+                    },
+                    "can_go_live": {
+                        "type": "boolean",
+                        "description": "At least one store is open and has a service area and timings."
+                    },
+                    "code_locked": {
+                        "type": "boolean",
+                        "description": "Stores use the code, so it can't change any more."
+                    },
+                    "city_heads": {
+                        "type": "array",
+                        "description": "Staff users with the role City head for this city.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name"
+                            ]
+                        }
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you update the city."
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "state",
+                    "code",
+                    "status",
+                    "expected_launch_on",
+                    "latitude",
+                    "longitude",
+                    "stores",
+                    "can_go_live",
+                    "code_locked",
+                    "city_heads",
+                    "version",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "CityResource"
+            },
+            "CityStatus": {
+                "type": "string",
+                "description": "Live = customers in the city can order. Coming soon = they see the \"coming soon\" page (STR-W1).\n",
+                "enum": [
+                    "coming_soon",
+                    "live"
+                ],
+                "title": "CityStatus"
+            },
+            "CreateCityRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Letters, spaces, dots and hyphens. Unique inside its state, ignoring case.",
+                        "pattern": "^\\p{L}[\\p{L}\\p{M} .\\-]*$",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/IndianState"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Three letters, saved in capitals. Unique. Locked once the city has a store.",
+                        "pattern": "^[A-Z]{3}$"
+                    },
+                    "expected_launch_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "description": "YYYY-MM-DD, today or later (Indian time). An unchanged date in the past is accepted."
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "Centre of the city on store maps, inside India.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Optional: a new city always starts as coming_soon.",
+                        "enum": [
+                            "coming_soon"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "state",
+                    "code",
+                    "expected_launch_on",
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "CreateCityRequest"
+            },
             "CreateRoleRequest": {
                 "type": "object",
                 "properties": {
@@ -2125,6 +2676,49 @@
                     "identifier"
                 ],
                 "title": "ForgotPasswordRequest"
+            },
+            "IndianState": {
+                "type": "string",
+                "description": "The 28 states and 8 union territories of India. The value is the name people see.\n",
+                "enum": [
+                    "Andhra Pradesh",
+                    "Arunachal Pradesh",
+                    "Assam",
+                    "Bihar",
+                    "Chhattisgarh",
+                    "Goa",
+                    "Gujarat",
+                    "Haryana",
+                    "Himachal Pradesh",
+                    "Jharkhand",
+                    "Karnataka",
+                    "Kerala",
+                    "Madhya Pradesh",
+                    "Maharashtra",
+                    "Manipur",
+                    "Meghalaya",
+                    "Mizoram",
+                    "Nagaland",
+                    "Odisha",
+                    "Punjab",
+                    "Rajasthan",
+                    "Sikkim",
+                    "Tamil Nadu",
+                    "Telangana",
+                    "Tripura",
+                    "Uttar Pradesh",
+                    "Uttarakhand",
+                    "West Bengal",
+                    "Andaman and Nicobar Islands",
+                    "Chandigarh",
+                    "Dadra and Nagar Haveli and Daman and Diu",
+                    "Delhi",
+                    "Jammu and Kashmir",
+                    "Ladakh",
+                    "Lakshadweep",
+                    "Puducherry"
+                ],
+                "title": "IndianState"
             },
             "LoginRequest": {
                 "type": "object",
@@ -2920,6 +3514,65 @@
                 ],
                 "title": "StaffUserResource"
             },
+            "UpdateCityRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Letters, spaces, dots and hyphens. Unique inside its state, ignoring case.",
+                        "pattern": "^\\p{L}[\\p{L}\\p{M} .\\-]*$",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/IndianState"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Three letters, saved in capitals. Unique. Locked once the city has a store.",
+                        "pattern": "^[A-Z]{3}$"
+                    },
+                    "expected_launch_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "description": "YYYY-MM-DD, today or later (Indian time). An unchanged date in the past is accepted."
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "Centre of the city on store maps, inside India.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "status": {
+                        "description": "live needs one store that is open and has a service area and timings.",
+                        "$ref": "#/components/schemas/CityStatus"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 CITY_VERSION_CONFLICT when someone changed the city since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "name",
+                    "state",
+                    "code",
+                    "expected_launch_on",
+                    "latitude",
+                    "longitude",
+                    "status",
+                    "version"
+                ],
+                "title": "UpdateCityRequest"
+            },
             "UpdateRoleRequest": {
                 "type": "object",
                 "properties": {
@@ -3483,6 +4136,25 @@
             },
             "ModelNotFoundException": {
                 "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthorizationException": {
+                "description": "Authorization error",
                 "content": {
                     "application/json": {
                         "schema": {

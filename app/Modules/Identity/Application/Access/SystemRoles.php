@@ -16,6 +16,8 @@ final class SystemRoles
 {
     public const SUPER_ADMIN = 'super_admin';
 
+    public const CITY_HEAD = 'city_head';
+
     private const ROLE_WRITES = ['!access.roles.create', '!access.roles.edit', '!access.roles.delete',
         '!access.permissions.create', '!access.permissions.edit', '!access.permissions.delete'];
 
@@ -37,7 +39,7 @@ final class SystemRoles
                 'scope' => ScopeLevel::Platform,
                 'patterns' => ['*', ...self::ROLE_WRITES],
             ],
-            'city_head' => [
+            self::CITY_HEAD => [
                 'name' => 'City head',
                 'description' => 'Runs their city: orders, stores, stock, prices, vendors and city staff.',
                 'scope' => ScopeLevel::City,
