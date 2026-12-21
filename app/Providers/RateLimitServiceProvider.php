@@ -84,6 +84,9 @@ final class RateLimitServiceProvider extends ServiceProvider
             $value = $request->input($field);
 
             if (is_string($value) && trim($value) !== '') {
+                // Phones: last 10 digits, so "98765 43210" and "+919876543210" share one counter.
+                $value = $field === 'phone' ? substr(preg_replace('/\D+/', '', $value) ?? '', -10) : $value;
+
                 return hash('sha256', mb_strtolower(trim($value)));
             }
         }

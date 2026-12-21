@@ -47,6 +47,11 @@ return [
         'staff' => [
             'driver' => 'staff-token',
         ],
+
+        // Customers (customer web + app): opaque bearer access tokens, Identity module (KAN-162).
+        'customer' => [
+            'driver' => 'customer-token',
+        ],
     ],
 
     /*

@@ -7,14 +7,17 @@ namespace App\Modules\Identity;
 use App\Modules\Identity\Application\Access\ResolvesStaffAccess;
 use App\Modules\Identity\Application\Access\RoleAccessResolver;
 use App\Modules\Identity\Application\Audit\AuditTrail;
+use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Contracts\RecordAudit;
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\Role;
 use App\Modules\Identity\Domain\Models\StaffUser;
 use App\Modules\Identity\Http\Middleware\RequireStaffPermission;
+use App\Modules\Identity\Infrastructure\Auth\CustomerTokenGuard;
 use App\Modules\Identity\Infrastructure\Auth\StaffTokenGuard;
 use App\Modules\Identity\Infrastructure\Console\CreateStaffUserCommand;
 use App\Modules\Identity\Infrastructure\Console\SyncAccessCommand;
+use App\Modules\Identity\Infrastructure\Google\DisabledGoogleIdTokenVerifier;
 use App\Support\Modules\ModuleServiceProvider;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +30,15 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bind(ResolvesStaffAccess::class, RoleAccessResolver::class);
         // Shared audit log for every module (KAN-161).
         $this->app->bind(RecordAudit::class, AuditTrail::class);
+        // Google ID token check for customer sign-in (KAN-162); the real verifier comes with IAM-I5.
+        $this->app->bind(VerifiesGoogleIdToken::class, function (): VerifiesGoogleIdToken {
+            $driver = (string) config('identity.customer.google_driver');
+
+            return match ($driver) {
+                'none' => new DisabledGoogleIdTokenVerifier,
+                default => throw new \InvalidArgumentException("Unknown Google sign-in driver [{$driver}] (config identity.customer.google_driver)."),
+            };
+        });
     }
 
     public function boot(): void
@@ -35,6 +47,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
         // Guard "staff" (config/auth.php): bearer access tokens of the admin web.
         Auth::viaRequest('staff-token', new StaffTokenGuard);
+        // Guard "customer": bearer access tokens of the customer web and app (KAN-162).
+        Auth::viaRequest('customer-token', new CustomerTokenGuard);
 
         // Route middleware "staff.permission:<code>" and {staff_user} / {role} / {audit_entry} bindings (ULID only, else 404).
         $this->app->make(Router::class)->aliasMiddleware(RequireStaffPermission::ALIAS, RequireStaffPermission::class);
