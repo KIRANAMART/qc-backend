@@ -8,6 +8,12 @@ use App\Modules\Identity\Http\Controllers\Admin\Auth\LogoutController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\RefreshTokenController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\ResetPasswordController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\ShowCurrentStaffController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\CreateStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\DeactivateStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\ListStaffUsersController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\ReactivateStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\ShowStaffUserController;
+use App\Modules\Identity\Http\Controllers\Admin\Users\UpdateStaffUserController;
 use Illuminate\Support\Facades\Route;
 
 // Staff login and session (KAN-158)  ->  /admin/v1/auth/...
@@ -21,4 +27,15 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('logout', LogoutController::class)->name('logout');
         Route::get('me', ShowCurrentStaffController::class)->name('me');
     });
+});
+
+// Staff users (KAN-159)  ->  /admin/v1/access/users/...
+// Permissions: access.users.view | create | edit | delete (delete = deactivate/reactivate, no hard delete).
+Route::prefix('access/users')->name('access.users.')->middleware('auth:staff')->group(function (): void {
+    Route::get('/', ListStaffUsersController::class)->middleware('staff.permission:access.users.view')->name('index');
+    Route::post('/', CreateStaffUserController::class)->middleware('staff.permission:access.users.create')->name('store');
+    Route::get('{staff_user}', ShowStaffUserController::class)->middleware('staff.permission:access.users.view')->name('show');
+    Route::patch('{staff_user}', UpdateStaffUserController::class)->middleware('staff.permission:access.users.edit')->name('update');
+    Route::post('{staff_user}/deactivate', DeactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('deactivate');
+    Route::post('{staff_user}/reactivate', ReactivateStaffUserController::class)->middleware('staff.permission:access.users.delete')->name('reactivate');
 });

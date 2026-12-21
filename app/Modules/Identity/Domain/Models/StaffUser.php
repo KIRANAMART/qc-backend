@@ -28,6 +28,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $locked_until
  * @property Carbon|null $last_login_at
  * @property Carbon|null $password_changed_at
+ * @property string|null $invited_by
+ * @property Carbon|null $invited_at
+ * @property Carbon|null $deactivated_at
+ * @property string|null $deactivation_reason
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 #[UseFactory(StaffUserFactory::class)]
 final class StaffUser extends Authenticatable
@@ -52,6 +58,8 @@ final class StaffUser extends Authenticatable
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
             'password_changed_at' => 'datetime',
+            'invited_at' => 'datetime',
+            'deactivated_at' => 'datetime',
         ];
     }
 

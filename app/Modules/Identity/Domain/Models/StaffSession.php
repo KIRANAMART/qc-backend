@@ -36,6 +36,8 @@ final class StaffSession extends Model
 
     public const REVOKED_PASSWORD_RESET = 'password_reset';
 
+    public const REVOKED_DEACTIVATED = 'deactivated';
+
     protected $table = 'identity.staff_sessions';
 
     protected $fillable = ['staff_user_id', 'remember', 'ip_address', 'user_agent', 'last_used_at', 'expires_at'];
