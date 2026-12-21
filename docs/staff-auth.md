@@ -57,7 +57,7 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 
 ## Roles, permissions and scope (KAN-160, IAM-B3)
 
-- **Permission code** = `<module>.<entry>.<action>`, e.g. `orders.cancel.edit`. Modules and entries copy the admin web registry (`src/config/modules.ts`); actions per module are in `Application/Access/PermissionCatalog.php`. Any action implies `view`. After a registry change: edit `PermissionCatalog` and run `php artisan identity:sync-access` (also resets the system roles).
+- **Permission code** = `<module>.<entry>.<action>`, e.g. `orders.cancel.edit`. Modules and entries copy the admin web registry (`src/config/modules.ts`); actions per module are in `Application/Access/PermissionCatalog.php`. Any action implies `view`. After a registry change: edit `PermissionCatalog`, run `php artisan identity:sync-access` (also resets the system roles) and `php artisan api:openapi`. The catalog is published as the schema `PermissionCode` in `openapi/admin-v1.json` (KAN-172); the admin web's CI test `src/config/modules.permissions.test.ts` reads it from `@kiranamart/api-admin` and fails when a registry entry has no permission here (or the other way round).
 - **System roles** (seeded by the migration, read-only, duplicate only): `super_admin`, `admin`, `city_head` (city scope), `store_manager` (stores scope), `support`, `finance`. Definitions: `Application/Access/SystemRoles.php`.
 - **`GET /auth/me` `permissions`** = action codes (`orders.list.view`) + page codes the admin web checks with `requireAccess` (`orders.list`, any action on the entry) + `account.*`. No roles = empty list.
 - **Scope**: `platform` (all cities) > `city` (`city_ids`) > `stores` (one city + `store_ids`). A role's `scope_level` is the widest scope its holders may get.
@@ -74,6 +74,7 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 | DELETE | `/access/roles/{id}` | `access.roles.delete` | system 409; in use 409 `ROLE_IN_USE` |
 
 First super admin: `php artisan identity:create-staff you@example.com "Your Name" --role=super_admin`.
+Scope from the command line (KAN-172): `--city=blr` (city scope, comma list) or `--city=blr --store=s1,s2` (stores scope); never wider than the role, so `--role=city_head` needs `--city`.
 
 ## Audit log (KAN-161, IAM-B4)
 - One shared, append-only table `identity.audit_entries` for every module: actor (null = System), module, action, subject type/id, changes `{field: {from, to}}`, reason, city/store, IP, user agent, request id.
