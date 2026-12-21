@@ -10,12 +10,12 @@ Vendor portal users sign in against the Identity module. Each user belongs to ex
 | `POST /vendor/v1/auth/refresh` | none | `refresh_token` -> new pair (single use). | 401 `INVALID_REFRESH_TOKEN`, 401 `REFRESH_TOKEN_REUSED`, 403 `VENDOR_SUSPENDED` |
 | `POST /vendor/v1/auth/logout` | Bearer | Ends this device's session. 204. | 401 |
 | `GET /vendor/v1/auth/me` | Bearer | Profile, role, permissions, `vendor.id`. | 401 |
-| `POST /vendor/v1/auth/password/forgot` | none, `throttle:auth.password` | Reset link by SMS (+ email if set), 30 min. Always 202. | 429 |
+| `POST /vendor/v1/auth/password/forgot` | none, `throttle:auth.password` | Reset link by SMS (+ email if set), 30 min. An invited user gets a new invite link (48 h). Always 202. | 429 |
 | `POST /vendor/v1/auth/password/reset` | none, `throttle:auth.password` | `token`, `password`, `password_confirmation`. Also finishes an invite. 204. | 400 `RESET_TOKEN_INVALID`, 400 `VALIDATION_FAILED` |
 | `GET /vendor/v1/access/staff` | `staff.view` | Own vendor's staff; `search`, `status`, `role`, `per_page`. Owner first. | 403 |
 | `GET /vendor/v1/access/staff/{id}` | `staff.view` | One staff member. | 404 for another vendor |
 | `POST /vendor/v1/access/staff` | `staff.manage` | `name`, `phone`, `email?`, `role` (manager/packer). Invited + SMS set-password link (48 h). 201. | 409 `VENDOR_STAFF_LIMIT_REACHED` |
-| `PATCH /vendor/v1/access/staff/{id}` | `staff.manage` | Same fields. | 409 `VENDOR_OWNER_PROTECTED`, 404 |
+| `PATCH /vendor/v1/access/staff/{id}` | `staff.manage` | Same fields. A new mobile for someone still invited sends the invite there; the old link stops working. | 409 `VENDOR_OWNER_PROTECTED`, 404 |
 | `POST /vendor/v1/access/staff/{id}/deactivate` | `staff.manage` | `reason` required; signs out all devices. | 409 `VENDOR_OWNER_PROTECTED`, 409 `VENDOR_STAFF_ALREADY_INACTIVE`, 404 |
 | `POST /vendor/v1/access/staff/{id}/reactivate` | `staff.manage` | Back to active (or invited + new SMS if no password was ever set). | 409 `VENDOR_STAFF_NOT_INACTIVE`, 404 |
 
@@ -54,6 +54,16 @@ php artisan identity:create-vendor-owner 01JVENDOR00000000000000000 "Ravi Stores
 # set-password link is in storage/logs/laravel.log (SMS_DRIVER=log)
 ```
 
+On dev the log goes to stderr, so the command prints the SMS with the link itself:
+
+```bash
+kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan identity:create-vendor-owner 01JVENDOR00000000000000000 "Ravi Stores" 9876543210
+```
+
+## Vendor web on dev (KAN-175)
+
+The vendor web (`AUTH_MODE=laravel`) calls these endpoints through Kong with the browser IP in `X-Forwarded-For` (trusted from the pod network, `TRUSTED_PROXIES`), its `User-Agent` and `X-Request-Id`, so the per-IP limits count each person and sessions show the real device. SMS links are in the API log (`SMS (log driver)`), emails in the worker log.
+
 ## Tests
 
-`tests/Feature/Identity/VendorAuthTest.php`, `VendorStaffTest.php` (IDOR, owner-only, limit, suspended vendor, refresh reuse).
+`tests/Feature/Identity/VendorAuthTest.php`, `VendorStaffTest.php` (IDOR, owner-only, limit, suspended vendor, refresh reuse), `VendorPortalJourneyTest.php` (owner adds packer, packer blocked from staff, vendor A and B apart, reset email, client IP). Against dev: `pnpm test:e2e:dev` in qc-vendor-web.
