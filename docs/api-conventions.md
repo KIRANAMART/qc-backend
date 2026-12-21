@@ -105,6 +105,7 @@ Counters live in Redis (`CACHE_LIMITER_STORE=redis`), so all API pods share them
 | `vendor.v1` | 120 / minute (`RATE_LIMIT_VENDOR_PER_MINUTE`) | user id, or IP |
 | `auth.login` | 20 / minute per IP + 5 / minute per identifier | IP; sha256 of `identifier`/`email`/`phone` |
 | `auth.otp` | 20 / hour per IP + 5 / hour per phone | IP; sha256 of `phone` |
+| `auth.password` | 20 / hour per IP + 3 / hour per identifier | IP; sha256 of `identifier`/`email`/`phone` |
 
 Blocked requests do not count. Identifiers are hashed, so no phone numbers or emails end up in Redis keys. Later, Kong (KAN-39) adds limits at the edge; these stay as the inner guard.
 
@@ -133,7 +134,7 @@ API errors are RFC 9457 `application/problem+json` (`App\Http\Api\ProblemRendere
 | 503 | `DEPENDENCY_UNAVAILABLE` |
 | others | HTTP name in UPPER_SNAKE, e.g. `METHOD_NOT_ALLOWED`, `INTERNAL_SERVER_ERROR` |
 
-Business errors (`STOCK_UNAVAILABLE`, `INVALID_STATE`, ...) come with their modules. A 500 never shows the exception message unless `APP_DEBUG=true`.
+Business errors (`STOCK_UNAVAILABLE`, `INVALID_STATE`, ...) come with their modules: throw `App\Http\Api\ProblemException` (or a subclass) with a status and its own `code`, e.g. `ACCOUNT_LOCKED` in docs/staff-auth.md. A 500 never shows the exception message unless `APP_DEBUG=true`.
 
 ## 7. API contract and typed clients (KAN-46)
 

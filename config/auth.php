@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Staff (admin web): opaque bearer access tokens, Identity module (KAN-158).
+        'staff' => [
+            'driver' => 'staff-token',
+        ],
     ],
 
     /*
