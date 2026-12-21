@@ -958,6 +958,543 @@
                 }
             }
         },
+        "/stores": {
+            "get": {
+                "operationId": "admin.v1.stores.index",
+                "description": "Search by name, code or pincode; filter by city, type and status; sort by name (default), city or\nstatus; 20 per page (max 100). Only stores inside your scope: all, your cities or your own stores.\nmeta.status_counts counts every matching store, not only this page. Needs permission stores.list.view.",
+                "summary": "List dark stores",
+                "tags": [
+                    "Dark stores",
+                    "ListStores"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the store name or code, or the start of the pincode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/StoreType"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/StoreStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Default: name (A to Z).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "city",
+                                "status"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "description": "Default: asc.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StoreListItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StoreListItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "setup": {
+                                                            "type": "integer"
+                                                        },
+                                                        "open": {
+                                                            "type": "integer"
+                                                        },
+                                                        "closed": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "setup",
+                                                        "open",
+                                                        "closed"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.stores.store",
+                "description": "It gets the next code of its city (BLR-07) and starts in setup. A city head can add stores in their\nown city; staff limited to single stores get 403. Needs permission stores.list.create.",
+                "summary": "Create a dark store",
+                "tags": [
+                    "Dark stores",
+                    "CreateStore"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StoreResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/stores/{store}": {
+            "get": {
+                "operationId": "admin.v1.stores.show",
+                "description": "Phone and email are masked for staff who can neither edit nor open and close it. 404 when the store\nis outside your scope. Needs permission stores.list.view.",
+                "summary": "Show a dark store",
+                "tags": [
+                    "Dark stores",
+                    "ShowStore"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StoreResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.stores.update",
+                "description": "All fields of the edit form. City and code can't change; open and close have their own endpoints.\n409 STORE_VERSION_CONFLICT when someone else changed the store since you loaded it. Needs permission\nstores.list.edit; 404 outside your scope.",
+                "summary": "Update a dark store",
+                "tags": [
+                    "Dark stores",
+                    "UpdateStore"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StoreResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/stores/{store}/open": {
+            "post": {
+                "operationId": "admin.v1.stores.open",
+                "description": "409 STORE_NOT_READY without a service area and timings, STORE_ALREADY_OPEN when someone opened it\nfirst. Needs permission stores.timings.edit; 404 outside your scope.",
+                "summary": "Open a dark store",
+                "tags": [
+                    "Dark stores",
+                    "OpenStore"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StoreResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/stores/{store}/close": {
+            "post": {
+                "operationId": "admin.v1.stores.close",
+                "description": "New orders stop, running orders finish; it opens again only by hand. 409 STORE_ALREADY_CLOSED when\nsomeone closed it first, STORE_NOT_OPEN when it was never opened. Needs permission\nstores.timings.edit; 404 outside your scope.",
+                "summary": "Close a dark store",
+                "tags": [
+                    "Dark stores",
+                    "CloseStore"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CloseStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StoreResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "admin.v1.health",
@@ -2093,6 +2630,26 @@
                 ],
                 "title": "CityStatus"
             },
+            "CloseStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "$ref": "#/components/schemas/StoreCloseReason"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only. Required when the reason is other.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "CloseStoreRequest"
+            },
             "CreateCityRequest": {
                 "type": "object",
                 "properties": {
@@ -2647,6 +3204,100 @@
                     "email"
                 ],
                 "title": "CreateStaffUserRequest"
+            },
+            "CreateStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "city_id": {
+                        "type": "string",
+                        "description": "Only a city inside your scope. Gives the store its code (BLR-07) and can't change later."
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Letters, digits, spaces and . - ' & ( ), with at least one letter. Unique in the city, ignoring case.",
+                        "pattern": "^(?=.*\\p{L})[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .\\-'&()]*$",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/StoreType"
+                    },
+                    "franchise_partner": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Legal name. Required for franchise, ignored for company.",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "building_street": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 160
+                    },
+                    "area": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "Rider pickup door, within 50 km of the city centre. Saved with 6 decimals.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10-digit mobile number. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "contact_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 191
+                    }
+                },
+                "required": [
+                    "city_id",
+                    "name",
+                    "type",
+                    "franchise_partner",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "contact_email"
+                ],
+                "title": "CreateStoreRequest"
             },
             "DeactivateStaffUserRequest": {
                 "type": "object",
@@ -3514,6 +4165,325 @@
                 ],
                 "title": "StaffUserResource"
             },
+            "StoreCloseReason": {
+                "type": "string",
+                "description": "Why staff closed a store (STR-W2). Other needs a note.\n",
+                "enum": [
+                    "staff_shortage",
+                    "stock_problem",
+                    "power_or_equipment",
+                    "bad_weather",
+                    "safety_or_emergency",
+                    "planned_maintenance",
+                    "other"
+                ],
+                "title": "StoreCloseReason"
+            },
+            "StoreListItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/StoreType"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StoreStatus"
+                    },
+                    "setup": {
+                        "type": "object",
+                        "properties": {
+                            "service_area": {
+                                "type": "boolean"
+                            },
+                            "timings": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "service_area",
+                            "timings"
+                        ]
+                    },
+                    "closed": {
+                        "anyOf": [
+                            {
+                                "description": "Why it is closed; null unless status is closed.",
+                                "$ref": "#/components/schemas/StoreStatusChangeResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "pincode": {
+                        "type": "string"
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "Always masked here (\"+91 98\u2022\u2022\u2022 \u2022\u2022001\"); the store page has the full number."
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "city",
+                    "type",
+                    "status",
+                    "setup",
+                    "closed",
+                    "area",
+                    "pincode",
+                    "contact_phone",
+                    "updated_at"
+                ],
+                "title": "StoreListItemResource"
+            },
+            "StoreResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "$ref": "#/components/schemas/CityStatus"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "status"
+                        ]
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/StoreType"
+                    },
+                    "franchise_partner": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "building_street": {
+                        "type": "string"
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "pincode": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "contact_name": {
+                        "type": "string"
+                    },
+                    "contact_phone": {
+                        "type": "string"
+                    },
+                    "contact_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contact_masked": {
+                        "type": "boolean",
+                        "description": "Phone and email are masked for you."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StoreStatus"
+                    },
+                    "setup": {
+                        "type": "object",
+                        "properties": {
+                            "service_area": {
+                                "type": "boolean"
+                            },
+                            "timings": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "service_area",
+                            "timings"
+                        ]
+                    },
+                    "can_open": {
+                        "type": "boolean",
+                        "description": "Not open now, and the service area and timings are there."
+                    },
+                    "last_open_in_live_city": {
+                        "type": "boolean",
+                        "description": "Closing it leaves a live city without any open store."
+                    },
+                    "recent_status_changes": {
+                        "type": "array",
+                        "description": "The last 3 times it was opened or closed, newest first. All of them: the audit log.",
+                        "items": {
+                            "$ref": "#/components/schemas/StoreStatusChangeResource"
+                        }
+                    },
+                    "created_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you update the store."
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "city",
+                    "type",
+                    "franchise_partner",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "contact_email",
+                    "contact_masked",
+                    "status",
+                    "setup",
+                    "can_open",
+                    "last_open_in_live_city",
+                    "recent_status_changes",
+                    "created_by",
+                    "version",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "StoreResource"
+            },
+            "StoreStatus": {
+                "type": "string",
+                "description": "The manual switch of a store (STR-W2). Timings never change it: an open store outside its hours stays open.   setup   never opened yet   open    switched on by staff   closed  switched off by staff, with a reason\n",
+                "enum": [
+                    "setup",
+                    "open",
+                    "closed"
+                ],
+                "title": "StoreStatus"
+            },
+            "StoreStatusChangeResource": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/StoreStatus"
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/StoreCloseReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status",
+                    "reason",
+                    "note",
+                    "changed_by",
+                    "changed_at"
+                ],
+                "title": "StoreStatusChangeResource"
+            },
+            "StoreType": {
+                "type": "string",
+                "description": "Who runs the dark store: we do, or a franchise partner.\n",
+                "enum": [
+                    "company",
+                    "franchise"
+                ],
+                "title": "StoreType"
+            },
             "UpdateCityRequest": {
                 "type": "object",
                 "properties": {
@@ -4082,6 +5052,108 @@
                     "email"
                 ],
                 "title": "UpdateStaffUserRequest"
+            },
+            "UpdateStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Letters, digits, spaces and . - ' & ( ), with at least one letter. Unique in the city, ignoring case.",
+                        "pattern": "^(?=.*\\p{L})[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .\\-'&()]*$",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/StoreType"
+                    },
+                    "franchise_partner": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Legal name. Required for franchise, ignored for company.",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "building_street": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 160
+                    },
+                    "area": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "Rider pickup door, within 50 km of the city centre. Saved with 6 decimals.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10-digit mobile number. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "contact_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 191
+                    },
+                    "city_id": {
+                        "type": "string",
+                        "description": "Optional, and only the store's own city: it can't change, the code uses it.",
+                        "enum": [
+                            ""
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 STORE_VERSION_CONFLICT when someone changed the store since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "name",
+                    "type",
+                    "franchise_partner",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "contact_email",
+                    "version"
+                ],
+                "title": "UpdateStoreRequest"
             }
         },
         "responses": {

@@ -53,7 +53,7 @@ final class SystemRoles
                 'scope' => ScopeLevel::Stores,
                 'patterns' => ['dashboard.overview.view', 'dashboard.live-orders.view', 'dashboard.store-health.view',
                     'orders.list.*', 'orders.detail.*', 'orders.status-update.*', 'orders.missing-items.*',
-                    'orders.returns.*', 'inventory.*', 'stores.timings.*', 'stores.staff.*', 'reports.orders.*',
+                    'orders.returns.*', 'inventory.*', 'stores.list.view', 'stores.timings.*', 'stores.staff.*', 'reports.orders.*',
                     'reports.inventory.*', '!*.approve'],
             ],
             'support' => [

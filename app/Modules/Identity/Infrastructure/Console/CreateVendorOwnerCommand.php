@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure\Console;
 
 use App\Http\Api\ProblemException;
-use App\Modules\Identity\Application\Auth\IndianMobile;
 use App\Modules\Identity\Application\VendorStaff\CreateVendorOwner;
 use App\Modules\Identity\Domain\Models\VendorUser;
+use App\Support\Phone\IndianMobile;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;

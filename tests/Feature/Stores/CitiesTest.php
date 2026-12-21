@@ -322,7 +322,7 @@ it('goes live only with a ready store and can always be switched back', function
     $admin = cityStaff('admin');
     $path = CITIES."/{$city->id}";
 
-    // No stores at all (the default until KAN-260), then a store that is open but not ready.
+    // No stores at all, then a store that is open but not ready.
     $admin->patchJson($path, cityEdit($city, ['status' => 'live']))->assertConflict()->assertJsonPath('code', 'CITY_NOT_READY');
     cityStores($city, total: 1, open: 1, ready: 0);
     $admin->patchJson($path, cityEdit($city, ['status' => 'live']))->assertConflict();

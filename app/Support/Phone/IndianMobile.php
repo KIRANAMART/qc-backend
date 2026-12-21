@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Identity\Application\Auth;
+namespace App\Support\Phone;
 
-/** Indian mobile numbers, stored as +91XXXXXXXXXX (staff and customers). */
+/** Indian mobile numbers, stored as +91XXXXXXXXXX (staff, customers, vendors and stores). */
 final class IndianMobile
 {
     /** "98765 43210", "+91-9876543210", "919876543210" -> "+919876543210"; anything else -> null. */

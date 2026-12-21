@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\VendorAuth;
 
-use App\Modules\Identity\Application\Auth\IndianMobile;
 use App\Modules\Identity\Domain\Models\VendorUser;
+use App\Support\Phone\IndianMobile;
 
 /** Vendor users sign in with their mobile number (login id) or, if they added one, their email (IAM-W6). */
 final class VendorIdentifier

@@ -33,6 +33,13 @@ final class SignedInStaffScope implements CurrentStaffScope
         };
     }
 
+    public function storeIds(): ?array
+    {
+        $scope = $this->scope();
+
+        return $scope?->level === ScopeLevel::Stores ? $scope->storeIds : null;
+    }
+
     private function scope(): ?AccessScope
     {
         $user = $this->auth->guard('staff')->user();

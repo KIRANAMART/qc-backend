@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http\Requests\Vendor\Staff;
 
-use App\Modules\Identity\Application\Auth\IndianMobile;
 use App\Modules\Identity\Application\VendorStaff\VendorStaffData;
 use App\Modules\Identity\Domain\Enums\VendorRole;
 use App\Modules\Identity\Domain\Models\VendorUser;
+use App\Support\Phone\IndianMobile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Application\Auth;
 
 use App\Modules\Identity\Domain\Models\StaffUser;
+use App\Support\Phone\IndianMobile;
 
 /**
  * Staff sign in with an email address or an Indian mobile number (IAM-W1).

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http\Requests\Customer\Auth;
 
-use App\Modules\Identity\Application\Auth\IndianMobile;
+use App\Support\Phone\IndianMobile;
 
 /** Accepts "98765 43210", "+91 98765-43210" etc. and validates the +91XXXXXXXXXX form. */
 trait NormalisesPhone
