@@ -52,4 +52,15 @@ return [
         'otp_per_ip_per_hour' => (int) env('RATE_LIMIT_OTP_PER_IP', 20),
     ],
 
+    /*
+     * Proxies whose X-Forwarded-For / -Proto / -Host we believe (KAN-170). Comma-separated IPs or
+     * CIDRs, e.g. "10.42.0.0/16" (k3s pod network: Traefik, Kong and the admin web BFF all run there).
+     * Empty = trust nobody, so $request->ip() is the direct peer. Needed so the login and reset
+     * limits count the real client, not the Kong or admin web pod.
+     */
+    'trusted_proxies' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('TRUSTED_PROXIES', '')),
+    ))),
+
 ];
