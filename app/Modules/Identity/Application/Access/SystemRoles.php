@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
  */
 final class SystemRoles
 {
+    public const SUPER_ADMIN = 'super_admin';
+
     private const ROLE_WRITES = ['!access.roles.create', '!access.roles.edit', '!access.roles.delete',
         '!access.permissions.create', '!access.permissions.edit', '!access.permissions.delete'];
 
@@ -23,7 +25,7 @@ final class SystemRoles
     public static function definitions(): array
     {
         return [
-            'super_admin' => [
+            self::SUPER_ADMIN => [
                 'name' => 'Super admin',
                 'description' => 'Everything, including roles and the permission matrix.',
                 'scope' => ScopeLevel::Platform,

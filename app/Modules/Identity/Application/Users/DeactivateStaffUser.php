@@ -45,7 +45,7 @@ final class DeactivateStaffUser
                 ->each(fn (StaffSession $session) => $session->revoke(StaffSession::REVOKED_DEACTIVATED));
             StaffPasswordReset::query()->where('staff_user_id', $user->id)->whereNull('used_at')->delete();
 
-            $this->audit->record($actor, 'staff_user.deactivated', 'staff_user', $user->id,
+            $this->audit->change($actor, 'staff_user.deactivated', 'staff_user', $user->id,
                 ['status' => ['from' => $from, 'to' => StaffStatus::Inactive->value]], $reason);
 
             return $user;

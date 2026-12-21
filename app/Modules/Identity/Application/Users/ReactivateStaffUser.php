@@ -42,7 +42,7 @@ final class ReactivateStaffUser
                 ($this->sendInvite)($user);
             }
 
-            $this->audit->record($actor, 'staff_user.reactivated', 'staff_user', $user->id,
+            $this->audit->change($actor, 'staff_user.reactivated', 'staff_user', $user->id,
                 ['status' => ['from' => StaffStatus::Inactive->value, 'to' => $user->status->value]]);
 
             return $user;

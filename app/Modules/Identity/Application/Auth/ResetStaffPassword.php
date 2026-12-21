@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\Auth;
 
+use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Domain\Enums\StaffStatus;
 use App\Modules\Identity\Domain\Models\StaffPasswordReset;
 use App\Modules\Identity\Domain\Models\StaffSession;
@@ -19,6 +20,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class ResetStaffPassword
 {
+    public function __construct(private readonly AuditTrail $audit) {}
+
     public function __invoke(string $token, string $password): void
     {
         DB::transaction(function () use ($token, $password): void {
@@ -44,6 +47,7 @@ final class ResetStaffPassword
                 }
             }
 
+            $wasStatus = $user->status;
             $user->password = $password;
             $user->forceFill([
                 'password_history' => array_slice($history, 0, $keep - 1),
@@ -54,6 +58,13 @@ final class ResetStaffPassword
             ])->save();
 
             $reset->forceFill(['used_at' => now()])->save();
+
+            // The password itself is redacted by AuditTrail; only "it changed" is kept.
+            $changes = ['password' => ['from' => 'old', 'to' => 'new']];
+            if ($wasStatus !== $user->status) {
+                $changes['status'] = ['from' => $wasStatus->value, 'to' => $user->status->value];
+            }
+            $this->audit->change($user, 'auth.password_reset', 'staff_user', $user->id, $changes);
 
             $user->sessions()->whereNull('revoked_at')->get()
                 ->each(fn (StaffSession $session) => $session->revoke(StaffSession::REVOKED_PASSWORD_RESET));

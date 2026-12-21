@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Http\Controllers\Admin\Audit\ListAuditEntriesController;
+use App\Modules\Identity\Http\Controllers\Admin\Audit\ShowAuditEntryController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\ForgotPasswordController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\LoginController;
 use App\Modules\Identity\Http\Controllers\Admin\Auth\LogoutController;
@@ -57,4 +59,10 @@ Route::prefix('access')->name('access.')->middleware('auth:staff')->group(functi
     Route::get('roles/{role}', ShowRoleController::class)->middleware('staff.permission:access.roles.view')->name('roles.show');
     Route::patch('roles/{role}', UpdateRoleController::class)->middleware('staff.permission:access.roles.edit')->name('roles.update');
     Route::delete('roles/{role}', DeleteRoleController::class)->middleware('staff.permission:access.roles.delete')->name('roles.destroy');
+});
+
+// Audit log (KAN-161)  ->  /admin/v1/access/audit-log. Read-only: entries are never edited or deleted.
+Route::prefix('access/audit-log')->name('access.audit.')->middleware(['auth:staff', 'staff.permission:access.audit.view'])->group(function (): void {
+    Route::get('/', ListAuditEntriesController::class)->name('index');
+    Route::get('{audit_entry}', ShowAuditEntryController::class)->name('show');
 });
