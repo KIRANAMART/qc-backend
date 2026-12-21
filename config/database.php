@@ -95,7 +95,9 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => 'public',
+            // public first (framework tables), then each module's own schema, so `migrate:fresh` and
+            // RefreshDatabase also drop module tables (KAN-158). Module code always names its schema.
+            'search_path' => 'public,cart,catalog,delivery,identity,inventory,notifications,orders,partners,payments,pricing,reporting,stores,support',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 

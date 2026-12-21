@@ -3,11 +3,15 @@
 declare(strict_types=1);
 
 use App\Http\Api\ApiGroup;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /*
  * KAN-46: openapi/*.json is the API contract that the typed clients (@kiranamart/api-*) are built from.
  * It must match the code; if this fails, run `php artisan api:openapi` and commit the files.
  */
+
+// Scramble reads column types of models from the database, so the schema must be migrated.
+uses(RefreshDatabase::class);
 
 it('has committed OpenAPI files that match the code', function (): void {
     $this->artisan('api:openapi', ['--check' => true])->assertSuccessful();

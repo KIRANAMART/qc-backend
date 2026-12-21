@@ -26,6 +26,8 @@ Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image
 - A module owns its tables. **No cross-module joins or Eloquent relations across modules.** Talk to another module only through its public interface (service/contract) or internal events.
 - API groups per app with URL versioning: `/customer/v1`, `/vendor/v1`, `/admin/v1`, later `/rider/v1`, `/store/v1`, `/partner/v1`. Every endpoint is described in OpenAPI.
 - Routes, middleware, rate limits and error format: [docs/api-conventions.md](docs/api-conventions.md) (KAN-72). URL shape `/{app}/v1/{module-prefix}/{resource}`; module endpoints live in `app/Modules/<Module>/Http/routes/{app}_v1.php` with a prefix from `config/api.php`; `RouteConventionTest` enforces it. Errors are problem+json from `App\Http\Api\ProblemRenderer`. Rate limit counters need Redis (`CACHE_LIMITER_STORE`).
+- Staff auth (KAN-158): `/admin/v1/auth/*`, guard `auth:staff` (opaque bearer tokens, `identity.staff_sessions`), lockout and refresh-token rotation: [docs/staff-auth.md](docs/staff-auth.md). First user: `php artisan identity:create-staff`.
+- Module tables live in their own Postgres schema (`identity.staff_users`); `config/database.php` `search_path` lists every module schema so `migrate:fresh` drops them too.
 - Events between modules go through the transactional outbox (KAN-45): `RecordOutboxEvent` inside the DB transaction, consumers extend `IdempotentConsumer`. Never call SQS or another module's listener directly after a write.
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
