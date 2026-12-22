@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Application\Stores;
 
 use App\Modules\Stores\Domain\Enums\StoreType;
-use App\Modules\Stores\Domain\GeoPoint;
+use App\Support\Geo\GeoPoint;
 
 /** The checked fields of the shared create / edit form (STR-W2). The city is only chosen on create. */
 final readonly class StoreData

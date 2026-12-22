@@ -10,6 +10,335 @@
         }
     ],
     "paths": {
+        "/addresses": {
+            "get": {
+                "operationId": "customer.v1.addresses.index",
+                "description": "The default first, then the last used. No pages: meta.limit (10) is the most an account can keep.\n\"delivery\" is checked now for every address, not read from an old result.",
+                "summary": "List your saved addresses",
+                "tags": [
+                    "Addresses",
+                    "ListAddresses"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomerAddressResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "limit": {
+                                                    "type": "integer",
+                                                    "const": 10
+                                                }
+                                            },
+                                            "required": [
+                                                "limit"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "customer.v1.addresses.store",
+                "description": "The first one becomes the default. A place we do not deliver to can be saved, \"delivery\" says so.\n409 ADDRESS_LIMIT_REACHED when 10 are saved.",
+                "summary": "Save an address",
+                "tags": [
+                    "Addresses",
+                    "CreateAddress"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveAddressRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerAddressResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/addresses/{address}": {
+            "get": {
+                "operationId": "customer.v1.addresses.show",
+                "description": "404 for an address of someone else.",
+                "summary": "Show one of your addresses",
+                "tags": [
+                    "Addresses",
+                    "ShowAddress"
+                ],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "in": "path",
+                        "required": true,
+                        "description": "The address ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerAddressResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "customer.v1.addresses.update",
+                "description": "Send every field of the form. A moved pin is checked again. Orders already placed keep the old\naddress. 404 for an address of someone else.",
+                "summary": "Change an address",
+                "tags": [
+                    "Addresses",
+                    "UpdateAddress"
+                ],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "in": "path",
+                        "required": true,
+                        "description": "The address ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveAddressRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerAddressResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "customer.v1.addresses.destroy",
+                "description": "When it was the default, the last used of the others becomes the default. Orders keep their copy.\n404 for an address of someone else.",
+                "summary": "Delete an address",
+                "tags": [
+                    "Addresses",
+                    "DeleteAddress"
+                ],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "in": "path",
+                        "required": true,
+                        "description": "The address ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/addresses/{address}/make-default": {
+            "post": {
+                "operationId": "customer.v1.addresses.make-default",
+                "description": "The old default loses the flag, there is always exactly one. 404 for an address of someone else.",
+                "summary": "Make an address the default",
+                "tags": [
+                    "Addresses",
+                    "MakeAddressDefault"
+                ],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "in": "path",
+                        "required": true,
+                        "description": "The address ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerAddressResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/addresses/{address}/use": {
+            "post": {
+                "operationId": "customer.v1.addresses.use",
+                "description": "Call it when the customer picks a saved address in the location picker or at checkout. The last used\naddress is the location on a new device. 404 for an address of someone else.",
+                "summary": "Remember that an address was chosen",
+                "tags": [
+                    "Addresses",
+                    "UseAddress"
+                ],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "in": "path",
+                        "required": true,
+                        "description": "The address ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CustomerAddressResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerAddressResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/otp/request": {
             "post": {
                 "operationId": "customer.v1.auth.otp.request",
@@ -798,6 +1127,70 @@
                 },
                 "security": []
             }
+        },
+        "/stores/service-requests": {
+            "post": {
+                "operationId": "customer.v1.stores.service-requests.store",
+                "description": "\"Notify me\" on the not-serviceable page. No login needed. A number is saved once per pincode and\ndeleted after 12 months. 409 PLACE_ALREADY_SERVED when a store delivers there by now. At most 5 per\nhour per IP address.",
+                "summary": "Ask for a message when we deliver to a place",
+                "tags": [
+                    "Serviceability",
+                    "CreateServiceRequest"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateServiceRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ServiceRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ServiceRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
         }
     },
     "components": {
@@ -820,6 +1213,16 @@
                 ],
                 "title": "AddPhoneRequest"
             },
+            "AddressLabel": {
+                "type": "string",
+                "description": "\"Save as\" of a customer address. Other has its own name.\n",
+                "enum": [
+                    "home",
+                    "work",
+                    "other"
+                ],
+                "title": "AddressLabel"
+            },
             "CheckServiceabilityRequest": {
                 "type": "object",
                 "properties": {
@@ -840,6 +1243,244 @@
                     "longitude"
                 ],
                 "title": "CheckServiceabilityRequest"
+            },
+            "CreateServiceRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "description": "Indian mobile. No OTP.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "The pin, inside India, with area, city and pincode as the map gives them.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "area": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "consent_text": {
+                        "type": "string",
+                        "description": "The exact words next to the button that the customer agreed to.",
+                        "minLength": 10,
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "phone",
+                    "latitude",
+                    "longitude",
+                    "area",
+                    "pincode",
+                    "consent_text"
+                ],
+                "title": "CreateServiceRequestRequest"
+            },
+            "CustomerAddressResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "$ref": "#/components/schemas/AddressLabel"
+                    },
+                    "custom_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Name of the address, only for label other."
+                    },
+                    "house": {
+                        "type": "string",
+                        "description": "Flat, house or floor."
+                    },
+                    "building_street": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null for a place outside towns."
+                    },
+                    "pincode": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "receiver_name": {
+                        "type": "string"
+                    },
+                    "receiver_phone": {
+                        "type": "string",
+                        "description": "+91XXXXXXXXXX"
+                    },
+                    "is_default": {
+                        "type": "boolean"
+                    },
+                    "last_used_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Last time it was chosen in the location picker or at checkout."
+                    },
+                    "delivery": {
+                        "type": "object",
+                        "description": "Checked now, same fields as stores/serviceability/check. Check again at checkout.",
+                        "properties": {
+                            "serviceable": {
+                                "type": "boolean",
+                                "description": "The customer can order to this address right now."
+                            },
+                            "reason": {
+                                "anyOf": [
+                                    {
+                                        "description": "Null when serviceable. closed: a store delivers there, but not now.",
+                                        "$ref": "#/components/schemas/ServiceabilityReason"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "store": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "open_now": {
+                                        "type": "boolean",
+                                        "description": "Takes orders right now."
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "open_now"
+                                ]
+                            },
+                            "city": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "The nearest city we know, within 50 km.",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "expected_launch_month": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "\"2027-01\", only for coming_soon and when the month is planned."
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "expected_launch_month"
+                                ]
+                            },
+                            "eta_minutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "Delivery time in minutes, only when serviceable."
+                            },
+                            "next_opening_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Indian time, only for closed. Null when nobody knows yet."
+                            },
+                            "closure_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Holiday of today, only for closed."
+                            }
+                        },
+                        "required": [
+                            "serviceable",
+                            "reason",
+                            "store",
+                            "city",
+                            "eta_minutes",
+                            "next_opening_at",
+                            "closure_name"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "custom_label",
+                    "house",
+                    "building_street",
+                    "landmark",
+                    "area",
+                    "city",
+                    "pincode",
+                    "latitude",
+                    "longitude",
+                    "receiver_name",
+                    "receiver_phone",
+                    "is_default",
+                    "last_used_at",
+                    "delivery"
+                ],
+                "title": "CustomerAddressResource"
             },
             "CustomerProfileResource": {
                 "type": "object",
@@ -1128,6 +1769,110 @@
                 ],
                 "title": "ResetPasswordRequest"
             },
+            "SaveAddressRequest": {
+                "type": "object",
+                "description": "Create and update share one form (STR-W4), so they share one request: always send every field.",
+                "properties": {
+                    "label": {
+                        "$ref": "#/components/schemas/AddressLabel"
+                    },
+                    "custom_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The name for label other; null for home and work.",
+                        "minLength": 2,
+                        "maxLength": 20
+                    },
+                    "house": {
+                        "type": "string",
+                        "description": "Flat, house or floor.",
+                        "maxLength": 60
+                    },
+                    "building_street": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 100
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "area": {
+                        "type": "string",
+                        "description": "Area, city and pincode of the pin, as the map gives them. City is empty outside towns.",
+                        "maxLength": 150
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "The pin, inside India.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "receiver_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "receiver_phone": {
+                        "type": "string",
+                        "description": "Indian mobile of who receives the order. No OTP.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "is_default": {
+                        "type": "boolean",
+                        "description": "True makes it the default. False changes nothing: make another address the default instead."
+                    }
+                },
+                "required": [
+                    "label",
+                    "custom_label",
+                    "house",
+                    "building_street",
+                    "landmark",
+                    "area",
+                    "city",
+                    "pincode",
+                    "latitude",
+                    "longitude",
+                    "receiver_name",
+                    "receiver_phone"
+                ],
+                "title": "SaveAddressRequest"
+            },
+            "ServiceRequestResource": {
+                "type": "object",
+                "properties": {
+                    "already_requested": {
+                        "type": "boolean",
+                        "description": "True only for a signed-in customer whose own verified mobile was on the list before. Always false for others."
+                    }
+                },
+                "required": [
+                    "already_requested"
+                ],
+                "title": "ServiceRequestResource"
+            },
             "ServiceabilityReason": {
                 "type": "string",
                 "description": "Why a customer can't order to a place now.   outside      no store delivers there   coming_soon  the city is announced but not live yet   closed       a store delivers there, but takes no orders now (hours, holiday or switched off)\n",
@@ -1338,6 +2083,25 @@
             },
             "AuthenticationException": {
                 "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {

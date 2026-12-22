@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Application\Stores;
 
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
+use App\Support\Geo\GeoPoint;
 use Illuminate\Validation\ValidationException;
 
 /**

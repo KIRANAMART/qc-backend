@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Domain\Models;
 
 use App\Modules\Identity\Contracts\BelongsToCityOrStore;
-use App\Modules\Stores\Domain\Casts\PostgisPoint;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
 use App\Modules\Stores\Domain\Enums\StoreType;
-use App\Modules\Stores\Domain\GeoPoint;
+use App\Support\Geo\GeoPoint;
+use App\Support\Geo\PostgisPoint;
 use Database\Factories\DarkStoreFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;

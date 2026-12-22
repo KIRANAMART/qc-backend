@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Modules\Stores\Domain\Casts\PostgisPoint;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\DarkStore;
+use App\Support\Geo\GeoPoint;
+use App\Support\Geo\PostgisPoint;
 
 it('rounds to 6 decimals and measures distance in kilometres', function (): void {
     $bengaluru = new GeoPoint(12.97160049, 77.5946);

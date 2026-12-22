@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Application\ServiceAreas;
 
-use App\Modules\Stores\Domain\Casts\PostgisPoint;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\ServiceArea;
+use App\Support\Geo\PostgisPoint;
 use Illuminate\Database\Eloquent\Builder;
 
 /** GET /admin/v1/stores/{id}/service-area: the saved area and the ones around it, which it may not overlap. */

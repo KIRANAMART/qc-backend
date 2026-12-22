@@ -7,17 +7,20 @@ namespace App\Modules\Identity;
 use App\Modules\Identity\Application\Access\CityHeadDirectory;
 use App\Modules\Identity\Application\Access\ResolvesStaffAccess;
 use App\Modules\Identity\Application\Access\RoleAccessResolver;
+use App\Modules\Identity\Application\Access\SignedInCustomer;
 use App\Modules\Identity\Application\Access\SignedInStaffMember;
 use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\ChecksVendorStatus;
+use App\Modules\Identity\Contracts\CurrentCustomer;
 use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Identity\Contracts\CurrentStaffScope;
 use App\Modules\Identity\Contracts\FindsCityHeads;
 use App\Modules\Identity\Contracts\RecordAudit;
 use App\Modules\Identity\Domain\Models\AuditEntry;
+use App\Modules\Identity\Domain\Models\CustomerAddress;
 use App\Modules\Identity\Domain\Models\Role;
 use App\Modules\Identity\Domain\Models\StaffUser;
 use App\Modules\Identity\Domain\Models\VendorUser;
@@ -46,6 +49,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         // Staff scope and city heads for other modules (KAN-259).
         $this->app->bind(CurrentStaffScope::class, SignedInStaffScope::class);
         $this->app->bind(CurrentStaffMember::class, SignedInStaffMember::class);
+        $this->app->bind(CurrentCustomer::class, SignedInCustomer::class);
         $this->app->bind(FindsCityHeads::class, CityHeadDirectory::class);
         // Shared audit log for every module (KAN-161).
         $this->app->bind(RecordAudit::class, AuditTrail::class);
@@ -91,6 +95,11 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         Route::model('audit_entry', AuditEntry::class);
         Route::pattern('vendor_user', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');
         Route::model('vendor_user', VendorUser::class);
+        // Only among the addresses of the signed-in customer, so an id of someone else is a 404 on every route (KAN-262).
+        Route::pattern('address', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');
+        Route::bind('address', fn (string $id): CustomerAddress => CustomerAddress::query()
+            ->ownedBy((string) Auth::guard('customer')->id())
+            ->findOrFail($id));
 
         if ($this->app->runningInConsole()) {
             $this->commands([CreateStaffUserCommand::class, CreateVendorOwnerCommand::class, SyncAccessCommand::class, ArchiveAuditCommand::class]);

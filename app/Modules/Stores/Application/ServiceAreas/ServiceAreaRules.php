@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Application\ServiceAreas;
 
-use App\Modules\Stores\Domain\Casts\PostgisPoint;
 use App\Modules\Stores\Domain\Casts\PostgisPolygon;
 use App\Modules\Stores\Domain\Enums\ServiceAreaMode;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\ServiceAreaShape;
+use App\Support\Geo\GeoPoint;
+use App\Support\Geo\PostgisPoint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

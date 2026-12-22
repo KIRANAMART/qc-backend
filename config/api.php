@@ -12,7 +12,7 @@ return [
      * A prefix belongs to exactly one module. "health" is reserved for the group health check.
      */
     'modules' => [
-        'Identity' => ['auth', 'access'],
+        'Identity' => ['auth', 'access', 'addresses'],
         'Catalog' => ['catalog'],
         'Inventory' => ['inventory'],
         'Stores' => ['stores'],
@@ -50,6 +50,9 @@ return [
         // OTP send (SMS/WhatsApp cost money): route middleware throttle:auth.otp
         'otp_per_phone_per_hour' => (int) env('RATE_LIMIT_OTP_PER_PHONE', 5),
         'otp_per_ip_per_hour' => (int) env('RATE_LIMIT_OTP_PER_IP', 20),
+
+        // "Notify me when you deliver here": route middleware throttle:service-requests
+        'service_requests_per_ip_per_hour' => (int) env('RATE_LIMIT_SERVICE_REQUESTS_PER_IP', 5),
     ],
 
     /*

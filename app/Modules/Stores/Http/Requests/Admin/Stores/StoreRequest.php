@@ -6,7 +6,7 @@ namespace App\Modules\Stores\Http\Requests\Admin\Stores;
 
 use App\Modules\Stores\Application\Stores\StoreData;
 use App\Modules\Stores\Domain\Enums\StoreType;
-use App\Modules\Stores\Domain\GeoPoint;
+use App\Support\Geo\GeoPoint;
 use App\Support\Phone\IndianMobile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;

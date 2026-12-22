@@ -7,10 +7,10 @@ namespace App\Modules\Stores\Application\ServiceAreas;
 use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Stores\Application\Stores\StoreAudit;
 use App\Modules\Stores\Domain\Enums\ServiceAreaMode;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\ServiceArea;
 use App\Modules\Stores\Domain\ServiceAreaShape;
+use App\Support\Geo\GeoPoint;
 use Illuminate\Support\Facades\DB;
 
 /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
 use App\Modules\Stores\Contracts\Serviceability\ServiceabilityReason;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
+use App\Support\Geo\GeoPoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\ServiceArea;
+use App\Support\Geo\GeoPoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 

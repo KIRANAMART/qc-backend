@@ -17,6 +17,7 @@ use Illuminate\Support\ServiceProvider;
  *   auth.login                           login endpoints: per IP + per identifier (email/phone)
  *   auth.otp                             OTP send endpoints: per phone + per IP, per hour
  *   auth.password                        forgot/reset password: per identifier + per IP, per hour
+ *   service-requests                     "notify me when you deliver here": per IP, per hour (KAN-262)
  *
  * Over the limit Laravel throws ThrottleRequestsException; ProblemRenderer turns it into
  * 429 problem+json (code RATE_LIMITED) with Retry-After.
@@ -59,6 +60,9 @@ final class RateLimitServiceProvider extends ServiceProvider
 
             return $limits;
         });
+
+        RateLimiter::for('service-requests', fn (Request $request): Limit => Limit::perHour($this->limit('service_requests_per_ip_per_hour'))
+            ->by('service-requests|'.$request->ip()));
     }
 
     private function limit(string $key): int

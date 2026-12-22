@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Domain;
 
 use App\Modules\Stores\Domain\Enums\ServiceAreaMode;
+use App\Support\Geo\GeoPoint;
 
 /**
  * A service area as staff save it: a circle around the store, or a drawn shape. Both become one closed

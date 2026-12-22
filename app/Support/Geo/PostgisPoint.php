@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\Casts;
+namespace App\Support\Geo;
 
-use App\Modules\Stores\Domain\GeoPoint;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;

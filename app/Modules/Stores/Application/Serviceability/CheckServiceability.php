@@ -10,13 +10,13 @@ use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
 use App\Modules\Stores\Contracts\Serviceability\NearestCity;
 use App\Modules\Stores\Contracts\Serviceability\Serviceability;
 use App\Modules\Stores\Contracts\Serviceability\ServiceableStore;
-use App\Modules\Stores\Domain\Casts\PostgisPoint;
 use App\Modules\Stores\Domain\Enums\CityStatus;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\Geo\GeoPoint;
+use App\Support\Geo\PostgisPoint;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

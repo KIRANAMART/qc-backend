@@ -7,7 +7,6 @@ namespace Database\Factories;
 use App\Modules\Stores\Domain\Enums\StoreCloseReason;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
 use App\Modules\Stores\Domain\Enums\StoreType;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\ServiceArea;
@@ -16,6 +15,7 @@ use App\Modules\Stores\Domain\Models\StoreTimings;
 use App\Modules\Stores\Domain\OpeningHours\DayHours;
 use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
 use App\Modules\Stores\Domain\ServiceAreaShape;
+use App\Support\Geo\GeoPoint;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

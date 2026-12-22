@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Http\Requests\Admin\ServiceAreas;
 
 use App\Modules\Stores\Domain\Enums\ServiceAreaMode;
-use App\Modules\Stores\Domain\GeoPoint;
+use App\Support\Geo\GeoPoint;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

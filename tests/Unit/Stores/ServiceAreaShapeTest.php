@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Stores\Domain\Casts\PostgisPolygon;
-use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\ServiceAreaShape;
+use App\Support\Geo\GeoPoint;
 
 it('makes a circle whose corners are all at the radius', function (): void {
     $centre = new GeoPoint(12.9719, 77.6412);

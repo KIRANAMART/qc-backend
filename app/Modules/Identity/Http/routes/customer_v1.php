@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\CreateAddressController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\DeleteAddressController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\ListAddressesController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\MakeAddressDefaultController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\ShowAddressController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\UpdateAddressController;
+use App\Modules\Identity\Http\Controllers\Customer\Addresses\UseAddressController;
 use App\Modules\Identity\Http\Controllers\Customer\Auth\AddPhoneController;
 use App\Modules\Identity\Http\Controllers\Customer\Auth\ForgotPasswordController;
 use App\Modules\Identity\Http\Controllers\Customer\Auth\GoogleSignInController;
@@ -44,4 +51,16 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::patch('me', UpdateProfileController::class)->name('me.update');
         Route::post('me/phone', AddPhoneController::class)->name('me.phone');
     });
+});
+
+// Address book (KAN-262)  ->  /customer/v1/addresses   Rules: docs/customer-addresses.md
+// {address} is looked up among the addresses of the signed-in customer only (IdentityServiceProvider).
+Route::middleware('auth:customer')->prefix('addresses')->name('addresses.')->group(function (): void {
+    Route::get('/', ListAddressesController::class)->name('index');
+    Route::post('/', CreateAddressController::class)->name('store');
+    Route::get('{address}', ShowAddressController::class)->name('show');
+    Route::patch('{address}', UpdateAddressController::class)->name('update');
+    Route::delete('{address}', DeleteAddressController::class)->name('destroy');
+    Route::post('{address}/make-default', MakeAddressDefaultController::class)->name('make-default');
+    Route::post('{address}/use', UseAddressController::class)->name('use');
 });

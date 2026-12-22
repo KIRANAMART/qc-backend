@@ -42,7 +42,7 @@ Store numbers in the response come from `Application/Cities/CountDarkStores` (to
 
 - **Tables**: `stores.dark_stores` and `stores.store_status_changes` (append-only, one row per use of the switch).
 - **Code**: city code + next number (`BLR-07`), given on create, never changed or reused. `CreateStore` locks the city row, so two new stores can't get the same number and the city code can't change meanwhile.
-- **Location**: `geography(Point, 4326)`, GiST index, distances in metres. In PHP it is a `GeoPoint` (cast `PostgisPoint`). Longitude is x, latitude is y. The pin must be within 50 km of the city centre; a pin that was not moved is not checked again.
+- **Location**: `geography(Point, 4326)`, GiST index, distances in metres. In PHP it is a `GeoPoint` (cast `App\Support\Geo\PostgisPoint`). Longitude is x, latitude is y. The pin must be within 50 km of the city centre; a pin that was not moved is not checked again.
 - **Unique**: the name inside its city, ignoring case (400 on `name`, the message has the code of the other store).
 - **Status**: `setup` (never opened), `open`, `closed`. Only the switch changes it, timings never do.
   - Open needs a service area and timings, else 409 `STORE_NOT_READY`. Already open: 409 `STORE_ALREADY_OPEN`.
@@ -103,9 +103,19 @@ Scope: platform staff see every store, a city head the stores of their cities, a
 - It is a POST so the exact location of a customer never lands in a URL or access log. Sentry gets no request bodies either (`config/sentry.php`).
 - A test with 500 stores keeps the median under 50 ms.
 
+## Service requests, "Notify me" (KAN-262)
+
+`POST /customer/v1/stores/service-requests` with `phone`, `latitude`, `longitude`, `area`, `city` (or null), `pincode` and `consent_text` (the words next to the button). No login, 5 per hour per IP address (`throttle:service-requests`).
+
+- Table `stores.service_requests`, one row per mobile and pincode. Asking again renews the consent text and the 12 months.
+- A place that a store delivers to, also one that is closed now: 409 `PLACE_ALREADY_SERVED`.
+- `already_requested` is true only for a signed-in customer with that verified mobile (`Identity\Contracts\CurrentCustomer`). Guests always get false, so nobody can test whether a number is known.
+- `model:prune` deletes numbers after 12 months (daily, `routes/console.php`).
+- Not built: sending the SMS and deleting the number after it, and an admin list. Find who waits inside a new area with `ST_Covers(boundary, location::geometry)`.
+
 ### For later tickets
 - **Orders module**: lock `type` after the first order of a store, and show the number of orders in progress in the close, timings and closure dialogs.
-- **KAN-262** (addresses): count the saved addresses that a smaller area leaves out, for the "Make the area smaller?" dialog.
+- **Service area screen**: count the saved addresses (`identity.customer_addresses.location`) that a smaller area leaves out, for the "Make the area smaller?" dialog. Needs an Identity contract and a preview endpoint; not built yet.
 
 ## Tests
-`tests/Feature/Stores/` (`CitiesTest`, `DarkStoresTest`, `ServiceAreaTest`, `TimingsTest`, `ServiceabilityTest`), `tests/Unit/Stores/`. Shared helpers: `tests/Support/stores.php`. `DarkStore::factory()->open()->servingWithin(3)->openDaily()` makes a store that takes orders; `Tests\Fakes\FakeStoreSetup` only fakes the setup steps.
+`tests/Feature/Stores/` (`CitiesTest`, `DarkStoresTest`, `ServiceAreaTest`, `TimingsTest`, `ServiceabilityTest`, `ServiceRequestsTest`), `tests/Unit/Stores/`. Shared helpers: `tests/Support/stores.php`. `DarkStore::factory()->open()->servingWithin(3)->openDaily()` makes a store that takes orders; `Tests\Fakes\FakeStoreSetup` only fakes the setup steps.

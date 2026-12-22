@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain;
+namespace App\Support\Geo;
 
 /** A point on the map (WGS 84), rounded to 6 decimals (about 10 cm). */
 final readonly class GeoPoint
