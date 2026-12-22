@@ -110,7 +110,7 @@ final class VendorResource extends JsonResource
             ],
             'approved_by_name' => $vendor->approved_by_name,
             'approved_at' => $vendor->approved_at->toIso8601String(),
-            /** What staff did since the approval, newest first, at most 10. All of it: audit log. */
+            /** What staff and the vendor changed since the approval, newest first, at most 10. All of it: audit log. */
             'history' => VendorEventResource::collection($vendor->events),
             /** @var int Send it back when you save the edit form. */
             'version' => $vendor->version,

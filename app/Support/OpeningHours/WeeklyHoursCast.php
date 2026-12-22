@@ -22,10 +22,14 @@ final class WeeklyHoursCast implements CastsAttributes
     }
 
     /** @param  array<string, mixed>  $attributes */
-    public function set(Model $model, string $key, mixed $value, array $attributes): string
+    public function set(Model $model, string $key, mixed $value, array $attributes): ?string
     {
+        if ($value === null) {
+            return null;
+        }
+
         if (! $value instanceof WeeklyHours) {
-            throw new InvalidArgumentException("Set [{$key}] to WeeklyHours.");
+            throw new InvalidArgumentException("Set [{$key}] to WeeklyHours or null.");
         }
 
         return $value->toJson();

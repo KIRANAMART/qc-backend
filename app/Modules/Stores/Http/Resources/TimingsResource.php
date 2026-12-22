@@ -7,7 +7,6 @@ namespace App\Modules\Stores\Http\Resources;
 use App\Http\Resources\DayHoursResource;
 use App\Modules\Stores\Application\Timings\TimingsView;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
-use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,7 +34,7 @@ final class TimingsResource extends JsonResource
             /** Null until the first save. */
             'hours' => $timings === null ? null : [
                 /** @var list<DayHoursResource> Monday to Sunday. */
-                'days' => self::days($timings->week),
+                'days' => DayHoursResource::week($timings->week),
                 'updated_by' => $timings->updated_by_name,
                 'updated_at' => $timings->updated_at->toIso8601String(),
                 /** @var int Send it back when you save the hours. */
@@ -57,16 +56,5 @@ final class TimingsResource extends JsonResource
                 'closure_name' => $now->closureName,
             ],
         ];
-    }
-
-    /** @return list<DayHoursResource> */
-    private static function days(WeeklyHours $week): array
-    {
-        $days = [];
-        foreach ($week->days as $weekday => $hours) {
-            $days[] = new DayHoursResource($weekday, $hours);
-        }
-
-        return $days;
     }
 }

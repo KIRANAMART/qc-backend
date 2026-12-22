@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Http\Requests\Admin\Timings;
 
 use App\Modules\Stores\Application\Timings\ClosureData;
+use App\Support\OpeningHours\ClosedDaysInput;
 use App\Support\OpeningHours\OpeningCalendar;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
@@ -14,10 +14,6 @@ use Illuminate\Validation\Validator;
 /** Shared rules of adding and changing a holiday closure. "Today" is the Indian day. */
 abstract class ClosureRequest extends FormRequest
 {
-    public const MAX_DAYS_AHEAD = 365;
-
-    public const MAX_DAYS_LONG = 30;
-
     /** Y-m-d first day of the closure that is edited: a running one may keep it. Null for a new closure. */
     abstract protected function savedStart(): ?string;
 
@@ -32,7 +28,7 @@ abstract class ClosureRequest extends FormRequest
     public function rules(): array
     {
         $today = OpeningCalendar::today();
-        $last = CarbonImmutable::parse($today)->addDays(self::MAX_DAYS_AHEAD)->toDateString();
+        $last = ClosedDaysInput::lastDay();
         $startUnchanged = $this->savedStart() !== null && $this->input('starts_on') === $this->savedStart();
 
         return [
@@ -53,13 +49,9 @@ abstract class ClosureRequest extends FormRequest
                 return;
             }
 
-            $days = 1 + (int) CarbonImmutable::parse($this->string('starts_on')->toString())
-                ->diffInDays(CarbonImmutable::parse($this->string('ends_on')->toString()));
-
-            if ($days < 1) {
-                $validator->errors()->add('ends_on', 'The last day must be the first day or later.');
-            } elseif ($days > self::MAX_DAYS_LONG) {
-                $validator->errors()->add('ends_on', 'A closure can be at most '.self::MAX_DAYS_LONG.' days long.');
+            $problem = ClosedDaysInput::lengthProblem($this->string('starts_on')->toString(), $this->string('ends_on')->toString());
+            if ($problem !== null) {
+                $validator->errors()->add('ends_on', $problem);
             }
         }];
     }
@@ -67,11 +59,7 @@ abstract class ClosureRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return [
-            'name.*' => 'Enter 2 to 40 letters.',
-            'starts_on.*' => 'Pick a day from today up to '.self::MAX_DAYS_AHEAD.' days ahead.',
-            'ends_on.*' => 'Pick a day from today up to '.self::MAX_DAYS_AHEAD.' days ahead.',
-        ];
+        return ClosedDaysInput::messages();
     }
 
     public function closureData(): ClosureData

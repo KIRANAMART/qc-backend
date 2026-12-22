@@ -24,6 +24,12 @@ final class VendorException extends ProblemException
         return new self(409, 'VENDOR_VERSION_CONFLICT', 'Someone else changed this vendor. Reload it and try again.');
     }
 
+    /** The same conflict, in the words of the vendor portal. */
+    public static function profileChangedByOthers(): self
+    {
+        return new self(409, 'VENDOR_VERSION_CONFLICT', 'These details were changed a moment ago. Reload them and try again.');
+    }
+
     public static function openOrders(int $count): self
     {
         $orders = $count === 1 ? '1 order is' : "{$count} orders are";

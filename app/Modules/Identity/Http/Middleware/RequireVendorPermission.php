@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Http\Middleware;
 
 use App\Http\Api\ProblemException;
-use App\Modules\Identity\Application\VendorAuth\BelongsToVendor;
+use App\Modules\Identity\Contracts\BelongsToVendor;
 use App\Modules\Identity\Domain\Models\VendorUser;
 use Closure;
 use Illuminate\Http\Request;

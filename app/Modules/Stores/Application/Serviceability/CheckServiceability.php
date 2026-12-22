@@ -7,9 +7,11 @@ namespace App\Modules\Stores\Application\Serviceability;
 use App\Modules\Stores\Application\Stores\StoreRules;
 use App\Modules\Stores\Application\Timings\LoadClosedDays;
 use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
+use App\Modules\Stores\Contracts\Serviceability\FindsVendorLocations;
 use App\Modules\Stores\Contracts\Serviceability\NearestCity;
 use App\Modules\Stores\Contracts\Serviceability\Serviceability;
 use App\Modules\Stores\Contracts\Serviceability\ServiceableStore;
+use App\Modules\Stores\Contracts\Serviceability\ServiceableVendorLocation;
 use App\Modules\Stores\Domain\Enums\CityStatus;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
 use App\Modules\Stores\Domain\Models\City;
@@ -21,18 +23,40 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * To order, all must be true: a service area covers the point, its city is live, the store is switched
- * on, the time is inside its hours and there is no holiday closure today (STR-W3, STR-W4).
+ * on, the time is inside its hours and there is no holiday closure today (STR-W3, STR-W4). Vendor locations
+ * have their own circles and hours, and need a live city too (KAN-317).
  */
 final class CheckServiceability implements ChecksServiceability
 {
     public function __construct(
         private readonly LoadClosedDays $closedDays,
+        private readonly FindsVendorLocations $vendors,
         private readonly int $etaMinutes,
     ) {}
 
     public function at(float $latitude, float $longitude): Serviceability
     {
-        $point = new GeoPoint($latitude, $longitude);
+        return $this->ownStores(new GeoPoint($latitude, $longitude))
+            ->withVendorLocations($this->vendorLocations($latitude, $longitude));
+    }
+
+    /** @return list<ServiceableVendorLocation> */
+    private function vendorLocations(float $latitude, float $longitude): array
+    {
+        $locations = $this->vendors->deliveringTo($latitude, $longitude);
+        if ($locations === []) {
+            return [];
+        }
+
+        $cities = array_unique(array_map(fn (ServiceableVendorLocation $location): string => $location->cityId, $locations));
+        $live = City::query()->whereKey($cities)->where('status', CityStatus::Live)->pluck('id')->all();
+
+        return array_values(array_filter($locations,
+            fn (ServiceableVendorLocation $location): bool => in_array($location->cityId, $live, true)));
+    }
+
+    private function ownStores(GeoPoint $point): Serviceability
+    {
         $store = $this->storeCovering($point);
 
         if ($store !== null) {

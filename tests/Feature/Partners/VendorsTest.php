@@ -8,7 +8,6 @@ use App\Modules\Identity\Domain\Models\VendorPasswordReset;
 use App\Modules\Identity\Domain\Models\VendorUser;
 use App\Modules\Notifications\Contracts\SmsSender;
 use App\Modules\Partners\Application\Vendors\VendorException;
-use App\Modules\Partners\Contracts\CountsOpenVendorOrders;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Enums\VendorStatus;
@@ -31,20 +30,6 @@ beforeEach(function (): void {
     $this->sms = new FakeSmsSender;
     $this->app->instance(SmsSender::class, $this->sms);
 });
-
-/** Orders module stand-in. */
-function vendorHasOpenOrders(int $count): void
-{
-    app()->instance(CountsOpenVendorOrders::class, new class($count) implements CountsOpenVendorOrders
-    {
-        public function __construct(private int $count) {}
-
-        public function forVendor(string $vendorId): int
-        {
-            return $this->count;
-        }
-    });
-}
 
 // ---------- list
 

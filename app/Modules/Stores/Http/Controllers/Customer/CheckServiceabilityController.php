@@ -16,8 +16,9 @@ final class CheckServiceabilityController
     /**
      * Check if we deliver to a place.
      *
-     * Always 200: serviceable, or the reason why not. POST, so the exact location of a customer never lands
-     * in a URL or an access log. Nothing is saved. Ask again on a new visit and at checkout.
+     * Always 200: serviceable by our own stores, or the reason why not, and the vendors that deliver there.
+     * POST, so the exact location of a customer never lands in a URL or an access log. Nothing is saved. Ask
+     * again on a new visit and at checkout.
      *
      * @unauthenticated
      */

@@ -9,6 +9,8 @@ use InvalidArgumentException;
 /** Opening hours for Monday (1) to Sunday (7); null = closed that day. */
 final readonly class WeeklyHours
 {
+    private const DAY_NAMES = [1 => 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
     /** @var array<int, DayHours|null> ISO weekday 1 to 7, in order */
     public array $days;
 
@@ -35,6 +37,21 @@ final readonly class WeeklyHours
     public function on(int $weekday): ?DayHours
     {
         return $this->days[$weekday];
+    }
+
+    /** @return array<string, string> for the audit log: "monday" => "06:00 to 00:00" */
+    public function describe(): array
+    {
+        $days = [];
+        foreach ($this->days as $weekday => $hours) {
+            $days[self::DAY_NAMES[$weekday]] = match (true) {
+                $hours === null => 'closed',
+                $hours->isAllDay() => '24 hours',
+                default => DayHours::time($hours->opens).' to '.DayHours::time($hours->closes),
+            };
+        }
+
+        return $days;
     }
 
     public function toJson(): string

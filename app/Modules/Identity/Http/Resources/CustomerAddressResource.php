@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http\Resources;
 
+use App\Http\Resources\ServiceableVendorLocationResource;
 use App\Modules\Identity\Application\CustomerAddresses\AddressDelivery;
 use DateTimeInterface;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ final class CustomerAddressResource extends JsonResource
             'last_used_at' => $address->last_used_at?->toIso8601ZuluString(),
             /** Checked now, same fields as stores/serviceability/check. Check again at checkout. */
             'delivery' => [
-                /** @var bool The customer can order to this address right now. */
+                /** @var bool The customer can order from our own store to this address right now. */
                 'serviceable' => $delivery->serviceable,
                 /** Null when serviceable. closed: a store delivers there, but not now. */
                 'reason' => $delivery->reason,
@@ -70,6 +71,8 @@ final class CustomerAddressResource extends JsonResource
                 'next_opening_at' => $delivery->nextOpeningAt?->format(DateTimeInterface::ATOM),
                 /** @var string|null Holiday of today, only for closed. */
                 'closure_name' => $delivery->closureName,
+                /** @var list<ServiceableVendorLocationResource> Vendors that deliver there, open now first, then the nearest. Also filled when no own store does. */
+                'vendor_locations' => ServiceableVendorLocationResource::list($delivery->vendorLocations),
             ],
         ];
     }

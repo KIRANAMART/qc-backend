@@ -13,4 +13,9 @@ final class NoVendorOrdersYet implements CountsOpenVendorOrders
     {
         return 0;
     }
+
+    public function byLocation(string $vendorId): array
+    {
+        return [];
+    }
 }

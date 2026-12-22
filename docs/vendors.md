@@ -34,7 +34,7 @@ Shop name, what it sells, shop contact, delivery mode. Everything else was check
 
 - Shop name: unique in the city, ignoring case. Checked here only; approving an application does not check it yet.
 - `basic_medicines` needs a drug licence that has not ended, food an FSSAI licence. Only checked for what is added.
-- The delivery mode changes only when no order is open. The owner gets an SMS and email.
+- The delivery mode changes only when no order is open. The owner gets an SMS and email. A change to `dark_store_stock` switches all locations off.
 
 ## Error codes (409)
 
@@ -55,9 +55,9 @@ Shop name, what it sells, shop contact, delivery mode. Everything else was check
 
 ## For later tickets
 
-- **KAN-317** writes the locations: the tables and `VendorLocation` are here. Serviceability must leave out locations of suspended vendors (`vendors.status`).
+- **KAN-317 (done):** the vendor writes its own profile and locations: [vendor-locations.md](vendor-locations.md).
 - **Catalog (KAN-82):** hide the products of a vendor on `partners.vendor_suspended.v1`, show them again on `partners.vendor_reactivated.v1`. There are no products yet, so nothing is hidden today.
-- **Orders (KAN-86):** bind `Partners\Contracts\CountsOpenVendorOrders`. Until then `open_orders` is 0.
-- **KAN-319:** `open_orders`, `licence_ends_on` and `suspension` feed the dialogs. `history` starts after the approval; `approved_at` and `approved_by_name` are its last line.
+- **Orders (KAN-86):** bind `Partners\Contracts\CountsOpenVendorOrders`. Until then `open_orders` is 0. It also counts for each location (`byLocation`).
+- **KAN-319:** `open_orders`, `licence_ends_on` and `suspension` feed the dialogs. `history` starts after the approval and has the vendor's own changes too (`by_vendor`, `location_name`); `approved_at` and `approved_by_name` are its last line.
 
 Tests: `tests/Feature/Partners/VendorsTest.php`, `SuspendVendorTest.php`, `VendorLocationsTest.php`.

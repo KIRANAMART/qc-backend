@@ -285,6 +285,85 @@
                 }
             }
         },
+        "/partners/profile": {
+            "get": {
+                "operationId": "vendor.v1.partners.profile.show",
+                "description": "Shop, business, licences and setup steps. The owner also gets the owner and bank details; the account number\nis always masked. Needs permission profile.view (owner, manager).",
+                "summary": "Show your business profile",
+                "tags": [
+                    "Business profile",
+                    "ShowOwnProfile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "vendor.v1.partners.profile.update",
+                "description": "Everything else was checked with documents, or our staff change it. 409 VENDOR_VERSION_CONFLICT when someone\nchanged the vendor since you loaded it. Needs permission profile.manage (owner).",
+                "summary": "Update your shop name, phone and email",
+                "tags": [
+                    "Business profile",
+                    "UpdateOwnProfile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOwnProfileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/stores/cities": {
             "get": {
                 "operationId": "vendor.v1.stores.cities.index",
@@ -345,6 +424,335 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/partners/locations": {
+            "get": {
+                "operationId": "vendor.v1.partners.locations.index",
+                "description": "All of them, A to Z, without paging. meta.limit is how many you can have. Needs permission locations.view\n(owner, manager).",
+                "summary": "List your locations",
+                "tags": [
+                    "Locations",
+                    "ListLocations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OwnLocationResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "limit": {
+                                                    "type": "integer",
+                                                    "const": 20
+                                                }
+                                            },
+                                            "required": [
+                                                "limit"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vendor.v1.partners.locations.store",
+                "description": "Address and pin are enough: without hours or delivery area it is in setup. A complete one starts closed, until\nyou switch it on. With delivery_mode dark_store_stock send null for the area and hours and no closures. 409\nLOCATION_LIMIT_REACHED after 20 locations. Needs permission locations.manage (owner).",
+                "summary": "Add a location",
+                "tags": [
+                    "Locations",
+                    "CreateLocation"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateLocationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/locations/{vendorLocation}": {
+            "get": {
+                "operationId": "vendor.v1.partners.locations.show",
+                "description": "404 for a location of another vendor. Needs permission locations.view (owner, manager).",
+                "summary": "Show one of your locations",
+                "tags": [
+                    "Locations",
+                    "ShowLocation"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorLocation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor location ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "vendor.v1.partners.locations.update",
+                "description": "The whole form in one save: address, pin, delivery area, hours and closed days. New orders follow it at once,\nopen orders go on. 409 LOCATION_VERSION_CONFLICT when it changed since you loaded it. Needs permission\nlocations.manage (owner); 404 for a location of another vendor.",
+                "summary": "Update a location",
+                "tags": [
+                    "Locations",
+                    "UpdateLocation"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorLocation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor location ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateLocationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "vendor.v1.partners.locations.destroy",
+                "description": "409 LOCATION_SWITCHED_ON while it takes orders, LOCATION_HAS_OPEN_ORDERS (with open_orders) until the last order\nis finished. Needs permission locations.manage (owner); 404 for a location of another vendor.",
+                "summary": "Remove a location",
+                "tags": [
+                    "Locations",
+                    "RemoveLocation"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorLocation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor location ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/locations/{vendorLocation}/switch-on": {
+            "post": {
+                "operationId": "vendor.v1.partners.locations.switch-on",
+                "description": "Customers in the delivery area can order within the hours. 409 LOCATION_NOT_READY while hours or delivery area are\nmissing, LOCATION_TAKES_NO_ORDERS with stock in our dark stores. Switching on twice is fine. Needs permission\nlocations.switch (owner, manager); 404 for a location of another vendor.",
+                "summary": "Start taking orders at a location",
+                "tags": [
+                    "Locations",
+                    "SwitchOnLocation"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorLocation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor location ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/locations/{vendorLocation}/switch-off": {
+            "post": {
+                "operationId": "vendor.v1.partners.locations.switch-off",
+                "description": "No new orders until someone switches it on again; open orders go on. 409 LOCATION_TAKES_NO_ORDERS with stock in our\ndark stores. Switching off twice is fine. Needs permission locations.switch (owner, manager); 404 for a location\nof another vendor.",
+                "summary": "Stop taking orders at a location",
+                "tags": [
+                    "Locations",
+                    "SwitchOffLocation"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorLocation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor location ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -1501,6 +1909,167 @@
                 ],
                 "title": "CityStatus"
             },
+            "CreateLocationRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "For your staff and riders; customers see the shop name. Unique within your locations, ignoring case.",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "building_street": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 160
+                    },
+                    "area": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "The shop door, within 50 km of the city centre. Saved with 6 decimals.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10-digit mobile number. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "radius_km": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Kilometres around the pin, steps of 0.1. Null together with delivery_minutes: not set yet."
+                    },
+                    "delivery_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The promise to customers from order to door, steps of 5.",
+                        "minimum": 15,
+                        "maximum": 120
+                    },
+                    "hours": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "All seven days, or null when they are not set yet.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "weekday": {
+                                    "type": "integer",
+                                    "description": "1 = Monday to 7 = Sunday.",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                },
+                                "mode": {
+                                    "description": "hours: opens_at to closes_at. all_day: 24 hours. closed: no orders that day.",
+                                    "$ref": "#/components/schemas/DayMode"
+                                },
+                                "opens_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Indian time, steps of 15 minutes. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                },
+                                "closes_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Later than opens_at. 00:00 = midnight at the end of that day. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                }
+                            },
+                            "required": [
+                                "weekday",
+                                "mode"
+                            ]
+                        },
+                        "minItems": 7,
+                        "maxItems": 7,
+                        "uniqueItems": true
+                    },
+                    "closures": {
+                        "type": "array",
+                        "description": "All running and planned closed days: one that is missing here is removed. They can't overlap.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "description": "Shown to customers: \"Closed for Diwali\".",
+                                    "minLength": 2,
+                                    "maxLength": 40
+                                },
+                                "starts_on": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "First day (Indian day), from today up to 365 days ahead. One that runs now keeps its first day."
+                                },
+                                "ends_on": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "Last day, included. At most 30 days in total."
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "starts_on",
+                                "ends_on"
+                            ]
+                        },
+                        "maxItems": 50
+                    }
+                },
+                "required": [
+                    "name",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "radius_km",
+                    "delivery_minutes",
+                    "hours",
+                    "closures"
+                ],
+                "title": "CreateLocationRequest"
+            },
             "CreateVendorStaffRequest": {
                 "type": "object",
                 "properties": {
@@ -1524,7 +2093,7 @@
                     },
                     "role": {
                         "type": "string",
-                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff. Owner change goes through support.   manager  orders and inventory; sees the staff list.   packer   pick and pack only; no Staff page, lands on Orders.\n",
+                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                         "enum": [
                             "manager",
                             "packer"
@@ -1537,6 +2106,49 @@
                     "role"
                 ],
                 "title": "CreateVendorStaffRequest"
+            },
+            "DayHoursResource": {
+                "type": "object",
+                "properties": {
+                    "weekday": {
+                        "type": "integer",
+                        "description": "1 = Monday to 7 = Sunday."
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/DayMode"
+                    },
+                    "opens_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"06:00\", only for mode hours."
+                    },
+                    "closes_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"00:00\" = midnight at the end of the day. Only for mode hours."
+                    }
+                },
+                "required": [
+                    "weekday",
+                    "mode",
+                    "opens_at",
+                    "closes_at"
+                ],
+                "title": "DayHoursResource"
+            },
+            "DayMode": {
+                "type": "string",
+                "description": "One weekday in the opening hours form (STR-W3).\n",
+                "enum": [
+                    "hours",
+                    "all_day",
+                    "closed"
+                ],
+                "title": "DayMode"
             },
             "DeactivateVendorStaffRequest": {
                 "type": "object",
@@ -1632,6 +2244,16 @@
                     "Puducherry"
                 ],
                 "title": "IndianState"
+            },
+            "LicenceStatus": {
+                "type": "string",
+                "description": "Is a licence still valid today (Indian day)? Nothing stops by itself when it ends; our staff decide.\n| |\n|---|\n| `valid` <br/>  |\n| `ending` <br/> Ends within 30 days. |\n| `ended` <br/>  |",
+                "enum": [
+                    "valid",
+                    "ending",
+                    "ended"
+                ],
+                "title": "LicenceStatus"
             },
             "LoginRequest": {
                 "type": "object",
@@ -2108,6 +2730,488 @@
                 ],
                 "title": "OwnApplicationResource"
             },
+            "OwnLocationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "building_street": {
+                        "type": "string"
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "pincode": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "contact_name": {
+                        "type": "string"
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "+91XXXXXXXXXX"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "description": "setup = hours or delivery area missing, closed = switched off, open = switched on.\n| |\n|---|\n| `setup` <br/> Hours, radius or delivery time are missing. |\n| `open` <br/> Switched on. It takes orders only inside its hours. |\n| `closed` <br/> Switched off by the vendor, or never switched on. |",
+                                "$ref": "#/components/schemas/VendorLocationStatus"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "switched": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Who used the switch last. Null when nobody did yet.",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "by_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Null when our staff changed how you deliver."
+                            },
+                            "by_me": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "by_name",
+                            "by_me"
+                        ]
+                    },
+                    "radius_km": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Kilometres around the pin, straight line."
+                    },
+                    "delivery_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "What customers are promised."
+                    },
+                    "hours": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Monday to Sunday.",
+                        "items": {
+                            "$ref": "#/components/schemas/DayHoursResource"
+                        }
+                    },
+                    "closures": {
+                        "type": "array",
+                        "description": "Running and planned closed days, soonest first.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "starts_on": {
+                                    "type": "string"
+                                },
+                                "ends_on": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "starts_on",
+                                "ends_on"
+                            ]
+                        }
+                    },
+                    "now": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the hours and closed days mean at this moment. Null without hours.",
+                        "properties": {
+                            "within_hours": {
+                                "type": "boolean",
+                                "description": "Says nothing about the status: a closed location can be within its hours."
+                            },
+                            "closes_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the hours end, only within the hours. Null when it is 24 hours every day."
+                            },
+                            "opens_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the hours start again, only outside the hours."
+                            },
+                            "closure_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Name of the closed day today."
+                            }
+                        },
+                        "required": [
+                            "within_hours",
+                            "closes_at",
+                            "opens_at",
+                            "closure_name"
+                        ]
+                    },
+                    "open_orders": {
+                        "type": "integer",
+                        "description": "Orders placed here and not finished. 0 until the Orders module exists."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you save the form."
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "status",
+                    "switched",
+                    "radius_km",
+                    "delivery_minutes",
+                    "hours",
+                    "closures",
+                    "now",
+                    "open_orders",
+                    "version",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "OwnLocationResource"
+            },
+            "OwnProfileResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "\"VN-000012\""
+                    },
+                    "shop": {
+                        "type": "object",
+                        "description": "The part the owner can change.",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "Mobile or landline, +91XXXXXXXXXX. For our staff and riders."
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "phone",
+                            "email"
+                        ]
+                    },
+                    "sells": {
+                        "type": "array",
+                        "description": "Changed by our staff only.",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductGroup"
+                        }
+                    },
+                    "delivery_mode": {
+                        "$ref": "#/components/schemas/DeliveryMode"
+                    },
+                    "business": {
+                        "type": "object",
+                        "description": "Checked with documents, read only.",
+                        "properties": {
+                            "legal_name": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "$ref": "#/components/schemas/BusinessType"
+                            },
+                            "building_street": {
+                                "type": "string",
+                                "description": "The shop address of the application: use it to fill in the first location."
+                            },
+                            "area": {
+                                "type": "string"
+                            },
+                            "pincode": {
+                                "type": "string"
+                            },
+                            "city": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "All locations are in this city, within 50 km of its centre.",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "latitude": {
+                                        "type": "number"
+                                    },
+                                    "longitude": {
+                                        "type": "number"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "state",
+                                    "latitude",
+                                    "longitude"
+                                ]
+                            },
+                            "gstin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "pan": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "legal_name",
+                            "type",
+                            "building_street",
+                            "area",
+                            "pincode",
+                            "city",
+                            "gstin",
+                            "pan"
+                        ]
+                    },
+                    "fssai_licence": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "status: null when nothing you sell needs it.",
+                        "properties": {
+                            "number": {
+                                "type": "string"
+                            },
+                            "valid_until": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/LicenceStatus"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "valid_until",
+                            "status"
+                        ]
+                    },
+                    "drug_licence": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "status: null when nothing you sell needs it.",
+                        "properties": {
+                            "number": {
+                                "type": "string"
+                            },
+                            "valid_until": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/LicenceStatus"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "valid_until",
+                            "status"
+                        ]
+                    },
+                    "owner": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The owner's login. Null for everyone but the owner.",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "phone",
+                            "email"
+                        ]
+                    },
+                    "bank_account": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null for everyone but the owner.",
+                        "properties": {
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "account_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Always masked."
+                            },
+                            "ifsc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "account_number",
+                            "ifsc"
+                        ]
+                    },
+                    "setup": {
+                        "type": "object",
+                        "description": "The \"Get ready to sell\" steps. Products come with the Catalog module.",
+                        "properties": {
+                            "password_set": {
+                                "type": "boolean"
+                            },
+                            "location_ready": {
+                                "type": "boolean",
+                                "description": "One location has hours, radius and delivery time (dark_store_stock: just one location)."
+                            }
+                        },
+                        "required": [
+                            "password_set",
+                            "location_ready"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you save."
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "shop",
+                    "sells",
+                    "delivery_mode",
+                    "business",
+                    "fssai_licence",
+                    "drug_licence",
+                    "owner",
+                    "bank_account",
+                    "setup",
+                    "version",
+                    "updated_at"
+                ],
+                "title": "OwnProfileResource"
+            },
             "ProductGroup": {
                 "type": "string",
                 "description": "What a vendor sells. It decides which licences are needed.\n",
@@ -2502,6 +3606,207 @@
                 },
                 "title": "SubmitApplicationRequest"
             },
+            "UpdateLocationRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "For your staff and riders; customers see the shop name. Unique within your locations, ignoring case.",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "building_street": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 160
+                    },
+                    "area": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "pincode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "The shop door, within 50 km of the city centre. Saved with 6 decimals.",
+                        "minimum": 6,
+                        "maximum": 38
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": 68,
+                        "maximum": 98
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10-digit mobile number. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "radius_km": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Kilometres around the pin, steps of 0.1. Null together with delivery_minutes: not set yet."
+                    },
+                    "delivery_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The promise to customers from order to door, steps of 5.",
+                        "minimum": 15,
+                        "maximum": 120
+                    },
+                    "hours": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "All seven days, or null when they are not set yet.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "weekday": {
+                                    "type": "integer",
+                                    "description": "1 = Monday to 7 = Sunday.",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                },
+                                "mode": {
+                                    "description": "hours: opens_at to closes_at. all_day: 24 hours. closed: no orders that day.",
+                                    "$ref": "#/components/schemas/DayMode"
+                                },
+                                "opens_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Indian time, steps of 15 minutes. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                },
+                                "closes_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Later than opens_at. 00:00 = midnight at the end of that day. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                }
+                            },
+                            "required": [
+                                "weekday",
+                                "mode"
+                            ]
+                        },
+                        "minItems": 7,
+                        "maxItems": 7,
+                        "uniqueItems": true
+                    },
+                    "closures": {
+                        "type": "array",
+                        "description": "All running and planned closed days: one that is missing here is removed. They can't overlap.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "description": "Shown to customers: \"Closed for Diwali\".",
+                                    "minLength": 2,
+                                    "maxLength": 40
+                                },
+                                "starts_on": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "First day (Indian day), from today up to 365 days ahead. One that runs now keeps its first day."
+                                },
+                                "ends_on": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "Last day, included. At most 30 days in total."
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "starts_on",
+                                "ends_on"
+                            ]
+                        },
+                        "maxItems": 50
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 LOCATION_VERSION_CONFLICT when it changed since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "name",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "contact_name",
+                    "contact_phone",
+                    "radius_km",
+                    "delivery_minutes",
+                    "hours",
+                    "closures",
+                    "version"
+                ],
+                "title": "UpdateLocationRequest"
+            },
+            "UpdateOwnProfileRequest": {
+                "type": "object",
+                "properties": {
+                    "shop_name": {
+                        "type": "string",
+                        "description": "Customers see it at once. Unique in the city, ignoring case.",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10 digits, mobile or landline with area code. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[1-9]\\d{9}$"
+                    },
+                    "contact_email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Not used for sign-in.",
+                        "maxLength": 191
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 VENDOR_VERSION_CONFLICT when someone changed the vendor since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "shop_name",
+                    "contact_phone",
+                    "contact_email",
+                    "version"
+                ],
+                "title": "UpdateOwnProfileRequest"
+            },
             "UpdateVendorStaffRequest": {
                 "type": "object",
                 "properties": {
@@ -2525,7 +3830,7 @@
                     },
                     "role": {
                         "type": "string",
-                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff. Owner change goes through support.   manager  orders and inventory; sees the staff list.   packer   pick and pack only; no Staff page, lands on Orders.\n",
+                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                         "enum": [
                             "manager",
                             "packer"
@@ -2589,6 +3894,16 @@
                     "rejected"
                 ],
                 "title": "VendorApplicationStatus"
+            },
+            "VendorLocationStatus": {
+                "type": "string",
+                "description": "Worked out from the row, never stored (VendorLocation::status).\n| |\n|---|\n| `setup` <br/> Hours, radius or delivery time are missing. |\n| `open` <br/> Switched on. It takes orders only inside its hours. |\n| `closed` <br/> Switched off by the vendor, or never switched on. |",
+                "enum": [
+                    "setup",
+                    "open",
+                    "closed"
+                ],
+                "title": "VendorLocationStatus"
             },
             "VendorProfileResource": {
                 "type": "object",
@@ -2663,7 +3978,7 @@
             },
             "VendorRole": {
                 "type": "string",
-                "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff. Owner change goes through support.   manager  orders and inventory; sees the staff list.   packer   pick and pack only; no Staff page, lands on Orders.\n",
+                "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                 "enum": [
                     "owner",
                     "manager",

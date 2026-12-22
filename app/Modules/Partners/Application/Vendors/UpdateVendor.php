@@ -49,10 +49,21 @@ final class UpdateVendor
             $this->audit->record('updated', $vendor, $before, $after);
 
             if (in_array('delivery_mode', $changed, true)) {
+                if (! $vendor->delivery_mode->usesOwnLocations()) {
+                    $this->switchOffLocations($vendor);
+                }
                 $this->tell->deliveryChanged($vendor);
             }
 
             return $vendor;
         });
+    }
+
+    /** So they don't take orders again by themselves when the vendor later sells from its own shops again. */
+    private function switchOffLocations(Vendor $vendor): void
+    {
+        $vendor->locations()->where('switched_on', true)->update([
+            'switched_on' => false, 'switched_at' => now(), 'switched_by_id' => null, 'switched_by_name' => null,
+        ]);
     }
 }

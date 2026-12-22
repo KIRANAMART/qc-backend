@@ -6,11 +6,16 @@ namespace App\Modules\Stores\Contracts\Serviceability;
 
 use DateTimeImmutable;
 
-/** Answer of ChecksServiceability. Build it with the named constructors. */
+/**
+ * Answer of ChecksServiceability. Build it with the named constructors.
+ *
+ * Two answers in one, because they are independent (decision D12): serviceable, reason, store and the rest are
+ * about our own dark stores. vendorLocations are the vendors that deliver there, also where no dark store does.
+ */
 final readonly class Serviceability
 {
     private function __construct(
-        /** An order to this place is possible right now. */
+        /** An order from our own store to this place is possible right now. */
         public bool $serviceable,
         /** Null when serviceable. */
         public ?ServiceabilityReason $reason,
@@ -24,7 +29,16 @@ final readonly class Serviceability
         public ?DateTimeImmutable $nextOpeningAt = null,
         /** Holiday of today, for "Closed for Diwali". */
         public ?string $closureName = null,
+        /** @var list<ServiceableVendorLocation> open now first, then the nearest; can be filled for every reason */
+        public array $vendorLocations = [],
     ) {}
+
+    /** @param  list<ServiceableVendorLocation>  $vendorLocations */
+    public function withVendorLocations(array $vendorLocations): self
+    {
+        return new self($this->serviceable, $this->reason, $this->store, $this->city, $this->etaMinutes,
+            $this->nextOpeningAt, $this->closureName, $vendorLocations);
+    }
 
     public static function open(ServiceableStore $store, NearestCity $city, int $etaMinutes): self
     {

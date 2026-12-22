@@ -6,14 +6,13 @@ namespace App\Modules\Stores\Application\Timings;
 
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
+use App\Support\OpeningHours\ClosedDaysInput;
 use App\Support\OpeningHours\OpeningCalendar;
 use Illuminate\Support\Facades\DB;
 
 /** POST /admin/v1/stores/{id}/closures */
 final class AddClosure
 {
-    public const MAX_PLANNED = 50;
-
     public function __construct(
         private readonly ClosureRules $rules,
         private readonly ClosureAudit $audit,
@@ -24,8 +23,8 @@ final class AddClosure
         return DB::transaction(function () use ($store, $data): StoreClosure {
             $store = DarkStore::query()->lockForUpdate()->findOrFail($store->id);
 
-            if ($store->closures()->where('ends_on', '>=', OpeningCalendar::today())->count() >= self::MAX_PLANNED) {
-                throw TimingsException::tooManyClosures(self::MAX_PLANNED);
+            if ($store->closures()->where('ends_on', '>=', OpeningCalendar::today())->count() >= ClosedDaysInput::MAX_PLANNED) {
+                throw TimingsException::tooManyClosures(ClosedDaysInput::MAX_PLANNED);
             }
 
             $this->rules->check($store, $data);

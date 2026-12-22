@@ -23,8 +23,8 @@ Vendor portal users sign in against the Identity module. Each user belongs to ex
 
 | Role | Permissions |
 |---|---|
-| owner (one per vendor, DB unique index) | `staff.view`, `staff.manage`, `orders.view`, `orders.manage`, `orders.pack`, `inventory.view`, `inventory.manage` |
-| manager | everything except `staff.manage` |
+| owner (one per vendor, DB unique index) | `staff.view`, `staff.manage`, `orders.view`, `orders.manage`, `orders.pack`, `inventory.view`, `inventory.manage`, `profile.view`, `profile.manage`, `locations.view`, `locations.switch`, `locations.manage` |
+| manager | everything except `staff.manage`, `profile.manage` and `locations.manage` |
 | packer | `orders.view`, `orders.pack` (no Staff page) |
 
 Only the owner adds, edits, deactivates or reactivates staff (ticket AC; the wireframe let managers add packers, the AC wins). The owner account can't be changed or deactivated from the portal: owner change goes through support.
@@ -32,7 +32,7 @@ Only the owner adds, edits, deactivates or reactivates staff (ticket AC; the wir
 ## Vendor scoping (for every later vendor endpoint)
 
 - Routes: `->middleware(['auth:vendor', 'vendor.permission:<code>'])`.
-- A record owned by a vendor implements `App\Modules\Identity\Application\VendorAuth\BelongsToVendor`. If a bound route parameter belongs to another vendor, the middleware answers 404 `NOT_FOUND` (not 403, so ids can't be probed).
+- A record owned by a vendor implements `App\Modules\Identity\Contracts\BelongsToVendor`. If a bound route parameter belongs to another vendor, the middleware answers 404 `NOT_FOUND` (not 403, so ids can't be probed).
 - Lists filter by `$request->user('vendor')->vendor_id` in the query. Never accept `vendor_id` from the client.
 - Suspended vendor: `Identity\Contracts\ChecksVendorStatus` is asked on login, refresh and every request. The Partners module answers (KAN-315, [vendors.md](vendors.md)). Suspending also ends all sessions of the vendor (`EndsVendorSessions`).
 

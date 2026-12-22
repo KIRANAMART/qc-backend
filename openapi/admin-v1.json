@@ -8391,10 +8391,17 @@
                     },
                     "changed_fields": {
                         "type": "array",
-                        "description": "Field names of the edit form; empty for other types. The values are in the audit log.",
+                        "description": "Field names of the edit form (edited, location_edited); empty for other types. The values are in the audit log.",
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "location_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only for the location types: its name at that time."
                     },
                     "reason": {
                         "anyOf": [
@@ -8420,6 +8427,10 @@
                             "null"
                         ]
                     },
+                    "by_vendor": {
+                        "type": "boolean",
+                        "description": "Done by the vendor in the vendor portal, not by our staff."
+                    },
                     "happened_at": {
                         "type": "string"
                     }
@@ -8428,9 +8439,11 @@
                     "id",
                     "type",
                     "changed_fields",
+                    "location_name",
                     "reason",
                     "note",
                     "by_name",
+                    "by_vendor",
                     "happened_at"
                 ],
                 "title": "VendorEventResource"
@@ -8440,7 +8453,10 @@
                 "enum": [
                     "edited",
                     "suspended",
-                    "reactivated"
+                    "reactivated",
+                    "location_added",
+                    "location_edited",
+                    "location_removed"
                 ],
                 "title": "VendorEventType"
             },
@@ -9101,7 +9117,7 @@
                     },
                     "history": {
                         "type": "array",
-                        "description": "What staff did since the approval, newest first, at most 10. All of it: audit log.",
+                        "description": "What staff and the vendor changed since the approval, newest first, at most 10. All of it: audit log.",
                         "items": {
                             "$ref": "#/components/schemas/VendorEventResource"
                         }

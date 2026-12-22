@@ -90,6 +90,7 @@ it('saves an address with its delivery result, the first one as default', functi
             'eta_minutes' => 15,
             'next_opening_at' => null,
             'closure_name' => null,
+            'vendor_locations' => [],
         ],
     ]]);
     expect($address->customer_id)->toBe($this->neha->id)

@@ -8,7 +8,6 @@ use App\Http\Resources\DayHoursResource;
 use App\Modules\Partners\Domain\Enums\VendorLocationStatus;
 use App\Modules\Partners\Domain\Models\VendorLocation;
 use App\Modules\Partners\Domain\Models\VendorLocationClosure;
-use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -48,7 +47,7 @@ final class VendorLocationResource extends JsonResource
             /** @var int|null What customers are promised. */
             'delivery_minutes' => $this->takesOrders ? $location->delivery_minutes : null,
             /** @var list<DayHoursResource>|null Monday to Sunday. */
-            'hours' => $hours === null ? null : self::days($hours),
+            'hours' => $hours === null ? null : DayHoursResource::week($hours),
             /** @var list<array{name: string, starts_on: string, ends_on: string}> Running and planned closed days, soonest first. */
             'closures' => $this->takesOrders ? array_values($location->currentClosures->map(fn (VendorLocationClosure $closure): array => [
                 'name' => $closure->name,
@@ -73,16 +72,5 @@ final class VendorLocationResource extends JsonResource
             'created_at' => $location->created_at->toIso8601String(),
             'updated_at' => $location->updated_at->toIso8601String(),
         ];
-    }
-
-    /** @return list<DayHoursResource> */
-    private static function days(WeeklyHours $week): array
-    {
-        $days = [];
-        foreach ($week->days as $weekday => $hours) {
-            $days[] = new DayHoursResource($weekday, $hours);
-        }
-
-        return $days;
     }
 }

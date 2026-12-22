@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Application\Stores;
 
+use App\Modules\Stores\Contracts\Cities\CitySummary;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Support\Geo\GeoPoint;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class StoreRules
 {
-    public const MAX_KM_FROM_CITY_CENTRE = 50;
+    public const MAX_KM_FROM_CITY_CENTRE = CitySummary::MAX_KM_FROM_CENTRE;
 
     public function check(City $city, StoreData $data, ?DarkStore $saved = null): void
     {

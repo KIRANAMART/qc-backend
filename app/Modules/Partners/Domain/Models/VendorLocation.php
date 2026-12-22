@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Partners\Domain\Models;
 
+use App\Modules\Identity\Contracts\BelongsToVendor;
 use App\Modules\Partners\Domain\Enums\VendorLocationStatus;
 use App\Support\Geo\GeoPoint;
 use App\Support\Geo\PostgisPoint;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -39,15 +41,23 @@ use Illuminate\Support\Carbon;
  * @property float|null $radius_km
  * @property int|null $delivery_minutes
  * @property WeeklyHours|null $opening_hours
+ * @property Carbon|null $switched_at last time the switch changed; null = never
+ * @property string|null $switched_by_id vendor user; null when our staff changed how the vendor delivers
+ * @property string|null $switched_by_name
  * @property string|null $created_by_name
  * @property int $version
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Vendor $vendor
  * @property-read Collection<int, VendorLocationClosure> $currentClosures
  */
 #[UseFactory(VendorLocationFactory::class)]
-final class VendorLocation extends Model
+final class VendorLocation extends Model implements BelongsToVendor
 {
+    public const MIN_RADIUS_KM = 0.5;
+
+    public const MAX_RADIUS_KM = 10;
+
     /** @use HasFactory<VendorLocationFactory> */
     use HasFactory, HasUlids;
 
@@ -66,8 +76,20 @@ final class VendorLocation extends Model
             'radius_km' => 'float',
             'delivery_minutes' => 'integer',
             'opening_hours' => WeeklyHoursCast::class,
+            'switched_at' => 'datetime',
             'version' => 'integer',
         ];
+    }
+
+    public function vendorId(): string
+    {
+        return $this->vendor_id;
+    }
+
+    /** @return BelongsTo<Vendor, $this> */
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
     public function status(): VendorLocationStatus

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Domain\Models;
 
-use App\Modules\Identity\Application\VendorAuth\BelongsToVendor;
+use App\Modules\Identity\Contracts\BelongsToVendor;
 use App\Modules\Identity\Domain\Enums\VendorRole;
 use App\Modules\Identity\Domain\Enums\VendorUserStatus;
 use Database\Factories\VendorUserFactory;

@@ -6,9 +6,9 @@ namespace App\Modules\Identity\Domain\Enums;
 
 /**
  * Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.
- *   owner    one per vendor, made at vendor onboarding; manages staff. Owner change goes through support.
- *   manager  orders and inventory; sees the staff list.
- *   packer   pick and pack only; no Staff page, lands on Orders.
+ *   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.
+ *   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.
+ *   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.
  */
 enum VendorRole: string
 {
@@ -28,11 +28,15 @@ enum VendorRole: string
                 'staff.view', 'staff.manage',
                 'orders.view', 'orders.manage', 'orders.pack',
                 'inventory.view', 'inventory.manage',
+                'profile.view', 'profile.manage',
+                'locations.view', 'locations.switch', 'locations.manage',
             ],
             self::Manager => [
                 'staff.view',
                 'orders.view', 'orders.manage', 'orders.pack',
                 'inventory.view', 'inventory.manage',
+                'profile.view',
+                'locations.view', 'locations.switch',
             ],
             self::Packer => ['orders.view', 'orders.pack'],
         };

@@ -8,15 +8,12 @@ use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Stores\Application\Stores\StoreAudit;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreTimings;
-use App\Support\OpeningHours\DayHours;
 use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Support\Facades\DB;
 
 /** PUT /admin/v1/stores/{id}/timings: all seven days together. The store status never changes here. */
 final class SaveOpeningHours
 {
-    private const DAY_NAMES = [1 => 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-
     public function __construct(
         private readonly StoreAudit $audit,
         private readonly CurrentStaffMember $staff,
@@ -34,9 +31,9 @@ final class SaveOpeningHours
                 throw TimingsException::hoursChangedByOthers();
             }
 
-            $before = $timings->exists ? self::snapshot($timings->week) : [];
+            $before = $timings->exists ? $timings->week->describe() : [];
 
-            if (self::snapshot($week) === $before) {
+            if ($week->describe() === $before) {
                 return;
             }
 
@@ -46,22 +43,7 @@ final class SaveOpeningHours
             $timings->updated_by_name = $this->staff->name();
             $timings->save();
 
-            $this->audit->change('store.hours_saved', $store, $before, self::snapshot($week));
+            $this->audit->change('store.hours_saved', $store, $before, $week->describe());
         });
-    }
-
-    /** @return array<string, string> "monday" => "06:00 to 00:00" */
-    private static function snapshot(WeeklyHours $week): array
-    {
-        $days = [];
-        foreach ($week->days as $weekday => $hours) {
-            $days[self::DAY_NAMES[$weekday]] = match (true) {
-                $hours === null => 'closed',
-                $hours->isAllDay() => '24 hours',
-                default => DayHours::time($hours->opens).' to '.DayHours::time($hours->closes),
-            };
-        }
-
-        return $days;
     }
 }

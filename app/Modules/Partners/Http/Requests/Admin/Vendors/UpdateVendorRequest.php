@@ -7,28 +7,13 @@ namespace App\Modules\Partners\Http\Requests\Admin\Vendors;
 use App\Modules\Partners\Application\Vendors\VendorData;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\ProductGroup;
-use App\Support\Phone\IndianPhone;
+use App\Modules\Partners\Http\Requests\CleansShopDetails;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class UpdateVendorRequest extends FormRequest
 {
-    protected function prepareForValidation(): void
-    {
-        $clean = [];
-        if (is_string($this->input('shop_name'))) {
-            $clean['shop_name'] = Str::squish($this->input('shop_name'));
-        }
-        if (is_string($this->input('contact_email'))) {
-            $clean['contact_email'] = mb_strtolower(trim($this->input('contact_email')));
-        }
-        if (is_string($this->input('contact_phone'))) {
-            $clean['contact_phone'] = IndianPhone::normalise($this->input('contact_phone')) ?? $this->input('contact_phone');
-        }
-
-        $this->merge($clean);
-    }
+    use CleansShopDetails;
 
     /** @return array<string, mixed> */
     public function rules(): array

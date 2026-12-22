@@ -9,18 +9,20 @@ use App\Modules\Partners\Domain\Enums\DocumentType;
 use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Support\OpeningHours\OpeningCalendar;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Rules of the edit form that need the database. Only what changes is checked, so an old value never blocks an edit. */
 final class VendorRules
 {
-    public function __construct(private readonly CountsOpenVendorOrders $orders) {}
+    public function __construct(
+        private readonly CountsOpenVendorOrders $orders,
+        private readonly ShopNames $names,
+    ) {}
 
     public function check(Vendor $vendor, VendorData $data): void
     {
         $errors = array_filter([
-            'shop_name' => $this->nameTaken($vendor, $data->shopName) ? 'This city already has a vendor with this name.' : null,
+            'shop_name' => $this->names->takenByAnother($vendor, $data->shopName) ? 'This city already has a vendor with this name.' : null,
             'sells' => $this->missingLicence($vendor, $data->sells),
         ]);
         if ($errors !== []) {
@@ -34,22 +36,6 @@ final class VendorRules
                 throw VendorException::openOrders($open);
             }
         }
-    }
-
-    private function nameTaken(Vendor $vendor, string $name): bool
-    {
-        if (mb_strtolower($name) === mb_strtolower($vendor->shop_name)) {
-            return false;
-        }
-
-        // Two vendors of a city can't take the same name at the same moment: the second waits here.
-        DB::statement('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["partners.vendor_names.{$vendor->city_id}"]);
-
-        return Vendor::query()
-            ->where('city_id', $vendor->city_id)
-            ->whereKeyNot($vendor->id)
-            ->whereRaw('lower(shop_name) = lower(?)', [$name])
-            ->exists();
     }
 
     /** @param  list<ProductGroup>  $sells */

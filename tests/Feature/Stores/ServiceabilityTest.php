@@ -50,6 +50,7 @@ it('finds the store whose area has the point, without a login', function (): voi
         'eta_minutes' => 15,
         'next_opening_at' => null,
         'closure_name' => null,
+        'vendor_locations' => [],
     ]]);
     check(12.9116, 77.65)->assertJsonPath('data.store.id', $south->id);
 });

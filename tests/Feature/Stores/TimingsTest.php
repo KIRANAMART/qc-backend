@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Domain\Models\AuditEntry;
-use App\Modules\Stores\Application\Timings\AddClosure;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
+use App\Support\OpeningHours\ClosedDaysInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -178,7 +178,7 @@ it('rejects closures that share a day, but not neighbours or other stores', func
 
 it('stops at 50 planned closures; past ones do not count', function (): void {
     $store = DarkStore::factory()->create();
-    foreach (range(1, AddClosure::MAX_PLANNED) as $i) {
+    foreach (range(1, ClosedDaysInput::MAX_PLANNED) as $i) {
         $day = CarbonImmutable::parse('2026-12-20')->addDays($i * 2)->toDateString();
         StoreClosure::query()->create(['store_id' => $store->id, 'name' => "Day {$i}", 'starts_on' => $day, 'ends_on' => $day]);
     }

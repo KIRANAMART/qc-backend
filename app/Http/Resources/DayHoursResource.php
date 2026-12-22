@@ -6,6 +6,7 @@ namespace App\Http\Resources;
 
 use App\Support\OpeningHours\DayHours;
 use App\Support\OpeningHours\DayMode;
+use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,17 @@ final class DayHoursResource extends JsonResource
     {
         // Not $hours: a resource around null becomes null, and a closed day would be gone.
         parent::__construct($weekday);
+    }
+
+    /** @return list<self> Monday to Sunday */
+    public static function week(WeeklyHours $week): array
+    {
+        $days = [];
+        foreach ($week->days as $weekday => $hours) {
+            $days[] = new self($weekday, $hours);
+        }
+
+        return $days;
     }
 
     /** @return array<string, mixed> */

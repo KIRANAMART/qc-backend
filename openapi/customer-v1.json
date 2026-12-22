@@ -1086,7 +1086,7 @@
         "/stores/serviceability/check": {
             "post": {
                 "operationId": "customer.v1.stores.serviceability.check",
-                "description": "Always 200: serviceable, or the reason why not. POST, so the exact location of a customer never lands\nin a URL or an access log. Nothing is saved. Ask again on a new visit and at checkout.",
+                "description": "Always 200: serviceable by our own stores, or the reason why not, and the vendors that deliver there.\nPOST, so the exact location of a customer never lands in a URL or an access log. Nothing is saved. Ask\nagain on a new visit and at checkout.",
                 "summary": "Check if we deliver to a place",
                 "tags": [
                     "Serviceability",
@@ -1366,7 +1366,7 @@
                         "properties": {
                             "serviceable": {
                                 "type": "boolean",
-                                "description": "The customer can order to this address right now."
+                                "description": "The customer can order from our own store to this address right now."
                             },
                             "reason": {
                                 "anyOf": [
@@ -1449,6 +1449,13 @@
                                     "null"
                                 ],
                                 "description": "Holiday of today, only for closed."
+                            },
+                            "vendor_locations": {
+                                "type": "array",
+                                "description": "Vendors that deliver there, open now first, then the nearest. Also filled when no own store does.",
+                                "items": {
+                                    "$ref": "#/components/schemas/ServiceableVendorLocationResource"
+                                }
                             }
                         },
                         "required": [
@@ -1458,7 +1465,8 @@
                             "city",
                             "eta_minutes",
                             "next_opening_at",
-                            "closure_name"
+                            "closure_name",
+                            "vendor_locations"
                         ]
                     }
                 },
@@ -1875,7 +1883,7 @@
             },
             "ServiceabilityReason": {
                 "type": "string",
-                "description": "Why a customer can't order to a place now.   outside      no store delivers there   coming_soon  the city is announced but not live yet   closed       a store delivers there, but takes no orders now (hours, holiday or switched off)\n",
+                "description": "Why a customer can't order from our own stores to a place now. Vendors may still deliver there.   outside      no store delivers there   coming_soon  the city is announced but not live yet   closed       a store delivers there, but takes no orders now (hours, holiday or switched off)\n",
                 "enum": [
                     "outside",
                     "coming_soon",
@@ -1888,12 +1896,12 @@
                 "properties": {
                     "serviceable": {
                         "type": "boolean",
-                        "description": "The customer can order to this place right now."
+                        "description": "The customer can order from our own store to this place right now."
                     },
                     "reason": {
                         "anyOf": [
                             {
-                                "description": "Null when serviceable. outside: no store delivers there. coming_soon: the city is not live yet. closed: a store delivers there, but not now.",
+                                "description": "Null when serviceable. outside: no own store delivers there. coming_soon: the city is not live yet. closed: a store delivers there, but not now.",
                                 "$ref": "#/components/schemas/ServiceabilityReason"
                             },
                             {
@@ -1972,6 +1980,13 @@
                             "null"
                         ],
                         "description": "Holiday of today: \"Closed for Diwali\". Only for closed."
+                    },
+                    "vendor_locations": {
+                        "type": "array",
+                        "description": "Vendors that deliver there, open now first, then the nearest. Also filled when no own store does.",
+                        "items": {
+                            "$ref": "#/components/schemas/ServiceableVendorLocationResource"
+                        }
                     }
                 },
                 "required": [
@@ -1981,9 +1996,57 @@
                     "city",
                     "eta_minutes",
                     "next_opening_at",
-                    "closure_name"
+                    "closure_name",
+                    "vendor_locations"
                 ],
                 "title": "ServiceabilityResource"
+            },
+            "ServiceableVendorLocationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vendor_id": {
+                        "type": "string",
+                        "description": "One vendor can have several locations in the list."
+                    },
+                    "shop_name": {
+                        "type": "string"
+                    },
+                    "open_now": {
+                        "type": "boolean",
+                        "description": "Takes orders right now."
+                    },
+                    "eta_minutes": {
+                        "type": "integer",
+                        "description": "The vendor's own promise, from order to door."
+                    },
+                    "next_opening_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Indian time, only while it is not open now."
+                    },
+                    "closure_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Closed day of today: \"Closed for Diwali\"."
+                    }
+                },
+                "required": [
+                    "id",
+                    "vendor_id",
+                    "shop_name",
+                    "open_now",
+                    "eta_minutes",
+                    "next_opening_at",
+                    "closure_name"
+                ],
+                "title": "ServiceableVendorLocationResource"
             },
             "TokenRequest": {
                 "type": "object",
