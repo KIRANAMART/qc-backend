@@ -57,11 +57,13 @@ return new class extends Migration
             $table->timestampTz('approved_at');
             $table->timestampsTz();
         });
+
+        // Belongs to the column, so it goes away with the table (migrate:fresh drops tables, not lone sequences).
+        DB::statement('ALTER SEQUENCE partners.vendor_number OWNED BY partners.vendors.number');
     }
 
     public function down(): void
     {
         Schema::dropIfExists('partners.vendors');
-        DB::statement('DROP SEQUENCE IF EXISTS partners.vendor_number');
     }
 };

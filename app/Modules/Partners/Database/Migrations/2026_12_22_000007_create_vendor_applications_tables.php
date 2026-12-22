@@ -65,6 +65,9 @@ return new class extends Migration
             $table->index(['city_id', 'status']);
         });
 
+        // Belongs to the column, so it goes away with the table (migrate:fresh drops tables, not lone sequences).
+        DB::statement('ALTER SEQUENCE partners.vendor_application_number OWNED BY partners.vendor_applications.number');
+
         Schema::table('partners.vendor_applications', function (Blueprint $table): void {
             $table->foreign('previous_application_id')->references('id')->on('partners.vendor_applications')->nullOnDelete();
         });
@@ -114,6 +117,5 @@ return new class extends Migration
         Schema::dropIfExists('partners.vendor_application_events');
         Schema::dropIfExists('partners.vendor_application_documents');
         Schema::dropIfExists('partners.vendor_applications');
-        DB::statement('DROP SEQUENCE IF EXISTS partners.vendor_application_number');
     }
 };

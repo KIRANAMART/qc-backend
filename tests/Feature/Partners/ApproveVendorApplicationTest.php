@@ -14,6 +14,7 @@ use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorApplication;
 use App\Support\Outbox\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\Fakes\FakeSmsSender;
 
@@ -147,3 +148,10 @@ it('creates nothing when the owner has another vendor login', function (string $
     expectNothingCreated($application);
     expect(VendorUser::query()->count())->toBe(1);
 })->with([['phone', 'VENDOR_LOGIN_PHONE_TAKEN'], ['email', 'VENDOR_LOGIN_EMAIL_TAKEN']]);
+
+it('ties each number sequence to its table, so migrate:fresh can run again', function (string $table, string $sequence): void {
+    expect(DB::scalar('select pg_get_serial_sequence(?, ?)', [$table, 'number']))->toBe($sequence);
+})->with([
+    ['partners.vendor_applications', 'partners.vendor_application_number'],
+    ['partners.vendors', 'partners.vendor_number'],
+]);
