@@ -285,6 +285,41 @@
                 }
             }
         },
+        "/stores/cities": {
+            "get": {
+                "operationId": "vendor.v1.stores.cities.index",
+                "description": "Live and coming soon cities, A to Z. No login needed.",
+                "summary": "List the cities a shop can register in",
+                "tags": [
+                    "Cities",
+                    "ListCities"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CityOptionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CityOptionResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "vendor.v1.health",
@@ -791,10 +826,681 @@
                     }
                 }
             }
+        },
+        "/partners/registration/otp/request": {
+            "post": {
+                "operationId": "vendor.v1.partners.registration.otp.request",
+                "description": "SMS with a 6-digit code, valid 5 minutes. A new code after 30 s (429 OTP_RESEND_TOO_SOON), at most 3\nresends in 15 minutes (429 OTP_RESEND_LIMIT), 5 codes per number and 20 per IP per hour (429). A number\nlocked after 5 wrong codes gets 423 OTP_LOCKED. The answer never tells if the number is a vendor.",
+                "summary": "Send a code to register or to come back",
+                "tags": [
+                    "Vendor registration",
+                    "RequestRegistrationCode"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestRegistrationCodeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`RegistrationCodeSentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RegistrationCodeSentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/partners/registration/otp/verify": {
+            "post": {
+                "operationId": "vendor.v1.partners.registration.otp.verify",
+                "description": "Starts an application, or opens the one this number has (is_new = false). Wrong code: 400 OTP_INVALID;\nexpired or used: 400 OTP_EXPIRED; 5 wrong codes lock the number for 15 minutes (423 OTP_LOCKED). A number\nthat has a vendor login gets 409 VENDOR_LOGIN_EXISTS.",
+                "summary": "Start or open the application with the code",
+                "tags": [
+                    "Vendor registration",
+                    "VerifyRegistrationCode"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyRegistrationCodeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OpenedApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OpenedApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/partners/registration/logout": {
+            "post": {
+                "operationId": "vendor.v1.partners.registration.logout",
+                "description": "Ends this session. Everything saved stays; coming back needs a new code.",
+                "summary": "Exit",
+                "tags": [
+                    "Vendor registration",
+                    "EndRegistrationSession"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/application": {
+            "get": {
+                "operationId": "vendor.v1.partners.application.show",
+                "description": "For the form (status draft) and the status page (everything else).",
+                "summary": "Show the own application and its status",
+                "tags": [
+                    "Vendor registration",
+                    "ShowOwnApplication"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/business": {
+            "patch": {
+                "operationId": "vendor.v1.partners.application.business.update",
+                "description": "Shop name, city, address, what they sell and who delivers.\nFields you leave out stay as they are. Also for fixing what staff asked for: a detail that is not in\nopen_items gets 409 VENDOR_APPLICATION_ITEM_LOCKED. After submit: 409 VENDOR_APPLICATION_ALREADY_SUBMITTED\nor VENDOR_APPLICATION_ALREADY_DECIDED.",
+                "summary": "Save the business step",
+                "tags": [
+                    "Vendor registration",
+                    "SaveBusinessStep"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBusinessRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/owner": {
+            "patch": {
+                "operationId": "vendor.v1.partners.application.owner.update",
+                "description": "Name and email of the owner. The mobile is the one confirmed with the code.\nFields you leave out stay as they are. Also for fixing what staff asked for: a detail that is not in\nopen_items gets 409 VENDOR_APPLICATION_ITEM_LOCKED. After submit: 409 VENDOR_APPLICATION_ALREADY_SUBMITTED\nor VENDOR_APPLICATION_ALREADY_DECIDED.",
+                "summary": "Save the owner step",
+                "tags": [
+                    "Vendor registration",
+                    "SaveOwnerStep"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveOwnerRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/documents": {
+            "patch": {
+                "operationId": "vendor.v1.partners.application.documents.update",
+                "description": "The numbers typed next to the files. A missing file is an error too when complete = true; its field is the document type.\nFields you leave out stay as they are. Also for fixing what staff asked for: a detail that is not in\nopen_items gets 409 VENDOR_APPLICATION_ITEM_LOCKED. After submit: 409 VENDOR_APPLICATION_ALREADY_SUBMITTED\nor VENDOR_APPLICATION_ALREADY_DECIDED.",
+                "summary": "Save the documents step",
+                "tags": [
+                    "Vendor registration",
+                    "SaveDocumentsStep"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveDocumentsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/bank": {
+            "patch": {
+                "operationId": "vendor.v1.partners.application.bank.update",
+                "description": "Account and IFSC. The bank proof must be uploaded when complete = true.\nFields you leave out stay as they are. Also for fixing what staff asked for: a detail that is not in\nopen_items gets 409 VENDOR_APPLICATION_ITEM_LOCKED. After submit: 409 VENDOR_APPLICATION_ALREADY_SUBMITTED\nor VENDOR_APPLICATION_ALREADY_DECIDED.",
+                "summary": "Save the bank step",
+                "tags": [
+                    "Vendor registration",
+                    "SaveBankStep"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBankRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/submit": {
+            "post": {
+                "operationId": "vendor.v1.partners.application.submit",
+                "description": "Every step is checked again: 409 VENDOR_APPLICATION_INCOMPLETE has missing[] with step, item, field and\nmessage. The first time both boxes must be ticked (400). After a change request every asked item must be\nchanged, else 409 VENDOR_APPLICATION_NOT_ALL_FIXED with items[]. Sent already, for example from another\ntab: 409 VENDOR_APPLICATION_ALREADY_SUBMITTED. The owner gets an SMS and an email.",
+                "summary": "Submit, or send again after changes",
+                "tags": [
+                    "Vendor registration",
+                    "SubmitOwnApplication"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubmitApplicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/start-new": {
+            "post": {
+                "operationId": "vendor.v1.partners.application.start-new",
+                "description": "The typed details are copied, the files must be uploaded again. 409 VENDOR_APPLICATION_NOT_REJECTED when\nthe last application was not rejected.",
+                "summary": "Start a new application after a reject",
+                "tags": [
+                    "Vendor registration",
+                    "StartNewApplication"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`OwnApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/uploads": {
+            "post": {
+                "operationId": "vendor.v1.partners.application.uploads.store",
+                "description": "PDF, JPG or PNG, up to 5 MB, one file per document. Then PUT the file to the url and call\nuploads/{upload}/complete. The link works for 5 minutes; after that ask for a new one.",
+                "summary": "Get a link to upload a file",
+                "tags": [
+                    "Vendor registration",
+                    "StartDocumentUpload"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartDocumentUploadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`UploadLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UploadLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/uploads/{upload}/complete": {
+            "post": {
+                "operationId": "vendor.v1.partners.application.uploads.complete",
+                "description": "Checks the size and what is really inside the file, then it replaces the old one. 400 DOCUMENT_TOO_LARGE,\nDOCUMENT_TYPE_NOT_ALLOWED or DOCUMENT_LOCKED (a PDF with a password): the file is deleted, ask for a new\nlink. 409 DOCUMENT_NOT_UPLOADED when nothing arrived.",
+                "summary": "Finish an upload",
+                "tags": [
+                    "Vendor registration",
+                    "FinishDocumentUpload"
+                ],
+                "parameters": [
+                    {
+                        "name": "upload",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`OwnApplicationDocumentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnApplicationDocumentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/application/documents/{document}/link": {
+            "post": {
+                "operationId": "vendor.v1.partners.application.documents.link",
+                "description": "Works for 5 minutes. 404 for a file of another application, and for a file that was replaced.",
+                "summary": "Get a link to view an own file",
+                "tags": [
+                    "Vendor registration",
+                    "LinkToOwnDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ViewLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ViewLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "AddressProofType": {
+                "type": "string",
+                "description": "Accepted proofs of the shop address. Aadhaar is left out on purpose.\n",
+                "enum": [
+                    "electricity_bill",
+                    "rent_agreement"
+                ],
+                "title": "AddressProofType"
+            },
+            "BusinessType": {
+                "type": "string",
+                "enum": [
+                    "proprietorship",
+                    "partnership",
+                    "llp",
+                    "private_limited",
+                    "other"
+                ],
+                "title": "BusinessType"
+            },
+            "ChangeItem": {
+                "type": "string",
+                "description": "What staff can ask the vendor to change: a file together with the numbers typed next to it, or one of the other typed details. The file items have the same values as DocumentType.\n",
+                "enum": [
+                    "gst_certificate",
+                    "pan_card",
+                    "fssai_licence",
+                    "bank_proof",
+                    "address_proof",
+                    "drug_licence",
+                    "shop_name",
+                    "legal_name",
+                    "business_type",
+                    "city",
+                    "shop_address",
+                    "sells",
+                    "delivery_mode",
+                    "owner_name",
+                    "owner_email"
+                ],
+                "title": "ChangeItem"
+            },
+            "ChangeReason": {
+                "type": "string",
+                "description": "Why something must be changed. The vendor sees it. Other needs a message.\n",
+                "enum": [
+                    "unreadable",
+                    "expired",
+                    "details_do_not_match",
+                    "wrong_document",
+                    "other"
+                ],
+                "title": "ChangeReason"
+            },
+            "CityOptionResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/IndianState"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/CityStatus"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "state",
+                    "status"
+                ],
+                "title": "CityOptionResource"
+            },
+            "CityStatus": {
+                "type": "string",
+                "description": "Live = customers in the city can order. Coming soon = they see the \"coming soon\" page (STR-W1).\n",
+                "enum": [
+                    "coming_soon",
+                    "live"
+                ],
+                "title": "CityStatus"
+            },
             "CreateVendorStaffRequest": {
                 "type": "object",
                 "properties": {
@@ -847,6 +1553,29 @@
                 ],
                 "title": "DeactivateVendorStaffRequest"
             },
+            "DeliveryMode": {
+                "type": "string",
+                "description": "Who brings the vendor's orders to the customer.\n| |\n|---|\n| `own_delivery` <br/> The vendor's own riders, from the shop. |\n| `company_delivery` <br/> Our riders pick up at the shop; the vendor pays for it. |\n| `dark_store_stock` <br/> The vendor keeps stock in our dark store, we deliver. |",
+                "enum": [
+                    "own_delivery",
+                    "company_delivery",
+                    "dark_store_stock"
+                ],
+                "title": "DeliveryMode"
+            },
+            "DocumentType": {
+                "type": "string",
+                "description": "The KYC files of an application, in the order staff check them.\n",
+                "enum": [
+                    "gst_certificate",
+                    "pan_card",
+                    "fssai_licence",
+                    "bank_proof",
+                    "address_proof",
+                    "drug_licence"
+                ],
+                "title": "DocumentType"
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -860,6 +1589,49 @@
                     "identifier"
                 ],
                 "title": "ForgotPasswordRequest"
+            },
+            "IndianState": {
+                "type": "string",
+                "description": "The 28 states and 8 union territories of India. The value is the name people see.\n",
+                "enum": [
+                    "Andhra Pradesh",
+                    "Arunachal Pradesh",
+                    "Assam",
+                    "Bihar",
+                    "Chhattisgarh",
+                    "Goa",
+                    "Gujarat",
+                    "Haryana",
+                    "Himachal Pradesh",
+                    "Jharkhand",
+                    "Karnataka",
+                    "Kerala",
+                    "Madhya Pradesh",
+                    "Maharashtra",
+                    "Manipur",
+                    "Meghalaya",
+                    "Mizoram",
+                    "Nagaland",
+                    "Odisha",
+                    "Punjab",
+                    "Rajasthan",
+                    "Sikkim",
+                    "Tamil Nadu",
+                    "Telangana",
+                    "Tripura",
+                    "Uttar Pradesh",
+                    "Uttarakhand",
+                    "West Bengal",
+                    "Andaman and Nicobar Islands",
+                    "Chandigarh",
+                    "Dadra and Nagar Haveli and Daman and Diu",
+                    "Delhi",
+                    "Jammu and Kashmir",
+                    "Ladakh",
+                    "Lakshadweep",
+                    "Puducherry"
+                ],
+                "title": "IndianState"
             },
             "LoginRequest": {
                 "type": "object",
@@ -896,6 +1668,458 @@
                 ],
                 "title": "MessageResource"
             },
+            "OpenedApplicationResource": {
+                "type": "object",
+                "properties": {
+                    "token_type": {
+                        "type": "string",
+                        "const": "Bearer"
+                    },
+                    "access_token": {
+                        "type": "string",
+                        "description": "Opens only this vendor's application, never the portal. Ends after 8 hours without a request."
+                    },
+                    "expires_at": {
+                        "type": "string"
+                    },
+                    "is_new": {
+                        "type": "boolean",
+                        "description": "false = \"Welcome back\"."
+                    },
+                    "application": {
+                        "$ref": "#/components/schemas/OwnApplicationResource"
+                    }
+                },
+                "required": [
+                    "token_type",
+                    "access_token",
+                    "expires_at",
+                    "is_new",
+                    "application"
+                ],
+                "title": "OpenedApplicationResource"
+            },
+            "OwnApplicationDocumentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/DocumentType"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "mime_type": {
+                        "type": "string"
+                    },
+                    "size_bytes": {
+                        "type": "integer"
+                    },
+                    "uploaded_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "file_name",
+                    "mime_type",
+                    "size_bytes",
+                    "uploaded_at"
+                ],
+                "title": "OwnApplicationDocumentResource"
+            },
+            "OwnApplicationEventResource": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "description": "What it became. submitted with a submit_count of 2 or more = \"Sent again\".",
+                        "$ref": "#/components/schemas/VendorApplicationStatus"
+                    },
+                    "submit_count": {
+                        "type": "integer"
+                    },
+                    "changes_count": {
+                        "type": "integer",
+                        "description": "How many things were asked for; 0 for other steps."
+                    },
+                    "happened_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status",
+                    "submit_count",
+                    "changes_count",
+                    "happened_at"
+                ],
+                "title": "OwnApplicationEventResource"
+            },
+            "OwnApplicationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"VA-000131\"; null until the first submit."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/VendorApplicationStatus"
+                    },
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "2 or more with status submitted = \"Sent again\"."
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "saved_at": {
+                        "type": "string",
+                        "description": "The last save."
+                    },
+                    "complete_steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RegistrationStep"
+                        }
+                    },
+                    "next_step": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Go on here. Null when it is not a draft.",
+                        "enum": [
+                            "business",
+                            "owner",
+                            "documents",
+                            "bank",
+                            "review",
+                            null
+                        ]
+                    },
+                    "open_items": {
+                        "type": "array",
+                        "description": "What can change now: everything in a draft, the asked items while changes are requested, else nothing.",
+                        "items": {
+                            "$ref": "#/components/schemas/ChangeItem"
+                        }
+                    },
+                    "business": {
+                        "type": "object",
+                        "properties": {
+                            "shop_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "legal_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "business_type": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/BusinessType"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "city_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "city_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "building_street": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "area": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "pincode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sells": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductGroup"
+                                }
+                            },
+                            "delivery_mode": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/DeliveryMode"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "shop_name",
+                            "legal_name",
+                            "business_type",
+                            "city_id",
+                            "city_name",
+                            "building_street",
+                            "area",
+                            "pincode",
+                            "sells",
+                            "delivery_mode"
+                        ]
+                    },
+                    "owner": {
+                        "type": "object",
+                        "properties": {
+                            "owner_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "owner_phone": {
+                                "type": "string",
+                                "description": "Confirmed with a code. Can't change."
+                            },
+                            "owner_email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "owner_name",
+                            "owner_phone",
+                            "owner_email"
+                        ]
+                    },
+                    "documents": {
+                        "type": "object",
+                        "properties": {
+                            "gstin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Capitals: \"29ABCDE1234F1Z5\"."
+                            },
+                            "pan": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address_proof_type": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/AddressProofType"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "drug_licence_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drug_licence_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "gstin",
+                            "pan",
+                            "fssai_number",
+                            "fssai_valid_until",
+                            "address_proof_type",
+                            "drug_licence_number",
+                            "drug_licence_valid_until"
+                        ]
+                    },
+                    "bank": {
+                        "type": "object",
+                        "properties": {
+                            "bank_account_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "bank_account_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Always masked: \"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20224321\"."
+                            },
+                            "bank_ifsc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "bank_account_name",
+                            "bank_account_number",
+                            "bank_ifsc"
+                        ]
+                    },
+                    "required_files": {
+                        "type": "array",
+                        "description": "The files this business must send. bank_proof belongs to the bank step.",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentType"
+                        }
+                    },
+                    "files": {
+                        "type": "array",
+                        "description": "The newest file of each required kind.",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnApplicationDocumentResource"
+                        }
+                    },
+                    "requested_changes": {
+                        "type": "array",
+                        "description": "What staff asked for, word for word. fixed = the vendor changed it since.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "item": {
+                                    "$ref": "#/components/schemas/ChangeItem"
+                                },
+                                "reason": {
+                                    "$ref": "#/components/schemas/ChangeReason"
+                                },
+                                "message": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "fixed": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "item",
+                                "reason",
+                                "message",
+                                "fixed"
+                            ]
+                        }
+                    },
+                    "reject_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RejectReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When it was approved or rejected."
+                    },
+                    "history": {
+                        "type": "array",
+                        "description": "Newest first.",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnApplicationEventResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "submit_count",
+                    "submitted_at",
+                    "saved_at",
+                    "complete_steps",
+                    "next_step",
+                    "open_items",
+                    "business",
+                    "owner",
+                    "documents",
+                    "bank",
+                    "required_files",
+                    "files",
+                    "requested_changes",
+                    "reject_reason",
+                    "decided_at",
+                    "history"
+                ],
+                "title": "OwnApplicationResource"
+            },
+            "ProductGroup": {
+                "type": "string",
+                "description": "What a vendor sells. It decides which licences are needed.\n",
+                "enum": [
+                    "grocery",
+                    "fruits_vegetables",
+                    "dairy",
+                    "frozen",
+                    "basic_medicines"
+                ],
+                "title": "ProductGroup"
+            },
             "RefreshTokenRequest": {
                 "type": "object",
                 "properties": {
@@ -908,6 +2132,69 @@
                     "refresh_token"
                 ],
                 "title": "RefreshTokenRequest"
+            },
+            "RegistrationCodeSentResource": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string"
+                    },
+                    "resend_available_at": {
+                        "type": "string",
+                        "description": "Show \"Send a new code\" from this time (30 s)."
+                    },
+                    "resends_left": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "phone",
+                    "expires_at",
+                    "resend_available_at",
+                    "resends_left"
+                ],
+                "title": "RegistrationCodeSentResource"
+            },
+            "RegistrationStep": {
+                "type": "string",
+                "description": "The steps of the registration form that save something. The last one, review, only sends.\n",
+                "enum": [
+                    "business",
+                    "owner",
+                    "documents",
+                    "bank"
+                ],
+                "title": "RegistrationStep"
+            },
+            "RejectReason": {
+                "type": "string",
+                "description": "Why an application was rejected. The vendor sees it, the internal note never.\n",
+                "enum": [
+                    "fake_document",
+                    "not_eligible",
+                    "duplicate_application",
+                    "city_not_planned",
+                    "vendor_withdrew",
+                    "other"
+                ],
+                "title": "RejectReason"
+            },
+            "RequestRegistrationCodeRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "description": "The owner's 10-digit Indian mobile number, with or without +91. It becomes the login.",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    }
+                },
+                "required": [
+                    "phone"
+                ],
+                "title": "RequestRegistrationCodeRequest"
             },
             "ResetPasswordRequest": {
                 "type": "object",
@@ -933,6 +2220,287 @@
                     "password_confirmation"
                 ],
                 "title": "ResetPasswordRequest"
+            },
+            "SaveBankRequest": {
+                "type": "object",
+                "properties": {
+                    "bank_account_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As the bank has it.",
+                        "maxLength": 120
+                    },
+                    "bank_account_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "9 to 18 digits. Leave it out to keep the saved number, which is only shown masked.",
+                        "maxLength": 18
+                    },
+                    "bank_account_number_confirmation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The number typed again. Needed whenever bank_account_number is sent, also with complete = false."
+                    },
+                    "bank_ifsc": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "11 characters, the 5th is a zero.",
+                        "maxLength": 11
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "description": "true = \"Save and continue\": the whole step must be right, else 400 and nothing is saved.\nfalse = \"Save and exit\": keep what is typed."
+                    }
+                },
+                "required": [
+                    "complete"
+                ],
+                "title": "SaveBankRequest"
+            },
+            "SaveBusinessRequest": {
+                "type": "object",
+                "properties": {
+                    "shop_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Customers see this.",
+                        "maxLength": 60
+                    },
+                    "legal_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As on the GST certificate.",
+                        "maxLength": 120
+                    },
+                    "business_type": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/BusinessType"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "city_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "From GET /stores/cities."
+                    },
+                    "building_street": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 160
+                    },
+                    "area": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "pincode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 6
+                    },
+                    "sells": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Food needs an FSSAI licence, basic_medicines a drug licence.",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductGroup"
+                        },
+                        "uniqueItems": true
+                    },
+                    "delivery_mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DeliveryMode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "description": "true = \"Save and continue\": the whole step must be right, else 400 and nothing is saved.\nfalse = \"Save and exit\": keep what is typed."
+                    }
+                },
+                "required": [
+                    "complete"
+                ],
+                "title": "SaveBusinessRequest"
+            },
+            "SaveDocumentsRequest": {
+                "type": "object",
+                "description": "The numbers typed next to the files. The files themselves: POST /partners/application/uploads.",
+                "properties": {
+                    "gstin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "15 letters and numbers.",
+                        "maxLength": 15
+                    },
+                    "pan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Characters 3 to 12 of the GSTIN.",
+                        "maxLength": 10
+                    },
+                    "fssai_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "14 digits. Only when they sell food.",
+                        "maxLength": 14
+                    },
+                    "fssai_valid_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "address_proof_type": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressProofType"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "drug_licence_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As printed. Only when they sell basic medicines.",
+                        "maxLength": 50
+                    },
+                    "drug_licence_valid_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "description": "true = \"Save and continue\": the whole step must be right, else 400 and nothing is saved.\nfalse = \"Save and exit\": keep what is typed."
+                    }
+                },
+                "required": [
+                    "complete"
+                ],
+                "title": "SaveDocumentsRequest"
+            },
+            "SaveOwnerRequest": {
+                "type": "object",
+                "description": "The mobile is the one confirmed with a code, so it is not in here.",
+                "properties": {
+                    "owner_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As on the PAN card.",
+                        "maxLength": 120
+                    },
+                    "owner_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Status messages go here and by SMS.",
+                        "maxLength": 191
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "description": "true = \"Save and continue\": the whole step must be right, else 400 and nothing is saved.\nfalse = \"Save and exit\": keep what is typed."
+                    }
+                },
+                "required": [
+                    "complete"
+                ],
+                "title": "SaveOwnerRequest"
+            },
+            "StartDocumentUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/DocumentType"
+                    },
+                    "file_name": {
+                        "type": "string",
+                        "description": "Shown to the vendor and to staff.",
+                        "maxLength": 191
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "description": "The type of the file. The server looks inside the file again after the upload.",
+                        "enum": [
+                            "application/pdf",
+                            "image/jpeg",
+                            "image/png"
+                        ]
+                    },
+                    "size_bytes": {
+                        "type": "integer",
+                        "description": "Up to 5 MB (5242880 bytes).",
+                        "minimum": 1,
+                        "maximum": 5242880
+                    }
+                },
+                "required": [
+                    "type",
+                    "file_name",
+                    "content_type",
+                    "size_bytes"
+                ],
+                "title": "StartDocumentUploadRequest"
+            },
+            "SubmitApplicationRequest": {
+                "type": "object",
+                "properties": {
+                    "details_confirmed": {
+                        "type": "boolean",
+                        "description": "\"These details and files are true and belong to this business.\" Needed the first time only."
+                    },
+                    "terms_accepted": {
+                        "type": "boolean",
+                        "description": "\"I agree to the vendor terms.\" Needed the first time only."
+                    }
+                },
+                "title": "SubmitApplicationRequest"
             },
             "UpdateVendorStaffRequest": {
                 "type": "object",
@@ -970,6 +2538,57 @@
                     "role"
                 ],
                 "title": "UpdateVendorStaffRequest"
+            },
+            "UploadLinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "const": "PUT"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Send the file itself as the body, without our access token."
+                    },
+                    "headers": {
+                        "type": "object",
+                        "properties": {
+                            "Content-Type": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "Content-Type"
+                        ]
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "id",
+                    "method",
+                    "url",
+                    "headers",
+                    "expires_at"
+                ],
+                "title": "UploadLinkResource"
+            },
+            "VendorApplicationStatus": {
+                "type": "string",
+                "description": "The state machine of a vendor application (KAN-335): draft \u2500\u2500\u25ba submitted \u2500\u2500\u25ba approved               \u25b2  \u2502  \u2514\u2500\u2500\u2500\u2500\u25ba rejected               \u2502  \u25bc        changes_requested  \"Resubmitted\" in the admin web is submitted with a submit count of 2 or more, not a status of its own.\n",
+                "enum": [
+                    "draft",
+                    "submitted",
+                    "changes_requested",
+                    "approved",
+                    "rejected"
+                ],
+                "title": "VendorApplicationStatus"
             },
             "VendorProfileResource": {
                 "type": "object",
@@ -1175,6 +2794,43 @@
                     "inactive"
                 ],
                 "title": "VendorUserStatus"
+            },
+            "VerifyRegistrationCodeRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "pattern": "^\\+91[6-9]\\d{9}$"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "The 6-digit code from the SMS.",
+                        "pattern": "^\\d{6}$"
+                    }
+                },
+                "required": [
+                    "phone",
+                    "code"
+                ],
+                "title": "VerifyRegistrationCodeRequest"
+            },
+            "ViewLinkResource": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "Opens the file in the browser. Don't save it: ask for a new one each time."
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "url",
+                    "expires_at"
+                ],
+                "title": "ViewLinkResource"
             }
         },
         "responses": {

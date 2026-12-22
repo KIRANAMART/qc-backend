@@ -29,6 +29,11 @@ final class VendorPeopleDirectory implements FindsVendorPeople
         return $this->people(VendorUser::query()->where('vendor_id', $vendorId)->where('role', VendorRole::Owner))[0] ?? null;
     }
 
+    public function byPhone(string $phone): ?VendorPerson
+    {
+        return $this->people(VendorUser::query()->where('phone', $phone))[0] ?? null;
+    }
+
     public function vendorIdOfOwner(string $phone): ?string
     {
         return VendorUser::query()->where('phone', $phone)->where('role', VendorRole::Owner)->first()?->vendor_id;

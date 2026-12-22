@@ -11,6 +11,7 @@ use App\Modules\Identity\Application\Access\SignedInCustomer;
 use App\Modules\Identity\Application\Access\SignedInStaffMember;
 use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
+use App\Modules\Identity\Application\CustomerAuth\ApplicantMobileCodes;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\EndVendorSessions;
@@ -18,6 +19,7 @@ use App\Modules\Identity\Application\VendorStaff\InviteVendorOwnerAgain;
 use App\Modules\Identity\Application\VendorStaff\VendorOwnerAccounts;
 use App\Modules\Identity\Application\VendorStaff\VendorPeopleDirectory;
 use App\Modules\Identity\Contracts\ChecksVendorStatus;
+use App\Modules\Identity\Contracts\ConfirmsApplicantMobile;
 use App\Modules\Identity\Contracts\CreatesVendorOwner;
 use App\Modules\Identity\Contracts\CurrentCustomer;
 use App\Modules\Identity\Contracts\CurrentStaffMember;
@@ -65,6 +67,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(ChecksVendorStatus::class, AllVendorsActive::class);
         // The first login of a new vendor, made when staff approve its application (KAN-314).
         $this->app->bind(CreatesVendorOwner::class, VendorOwnerAccounts::class);
+        // SMS code for a business that registers as a vendor (KAN-316).
+        $this->app->bind(ConfirmsApplicantMobile::class, ApplicantMobileCodes::class);
         // Suspend a vendor, show its people, invite its owner again: used by the Partners module (KAN-315).
         $this->app->bind(EndsVendorSessions::class, EndVendorSessions::class);
         $this->app->bind(FindsVendorPeople::class, VendorPeopleDirectory::class);

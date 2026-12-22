@@ -6,12 +6,15 @@ namespace App\Modules\Partners\Domain\Models;
 
 use App\Modules\Identity\Contracts\BelongsToCityOrStore;
 use App\Modules\Partners\Domain\Casts\ProductGroups;
+use App\Modules\Partners\Domain\Enums\AddressProofType;
 use App\Modules\Partners\Domain\Enums\BusinessType;
+use App\Modules\Partners\Domain\Enums\ChangeItem;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\DocumentMark;
 use App\Modules\Partners\Domain\Enums\DocumentType;
 use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Enums\VendorApplicationStatus;
+use App\Modules\Partners\Domain\RequestedChange;
 use Database\Factories\VendorApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,6 +54,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $bank_account_name
  * @property string|null $bank_account_number
  * @property string|null $bank_ifsc
+ * @property AddressProofType|null $address_proof_type
+ * @property list<string> $fixed_items ChangeItem values the vendor changed since staff asked for changes
+ * @property Carbon|null $terms_accepted_at
  * @property Carbon|null $submitted_at the last submit
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -72,12 +78,12 @@ final class VendorApplication extends Model implements BelongsToCityOrStore
     protected $fillable = ['shop_name', 'legal_name', 'business_type', 'city_id', 'building_street', 'area', 'pincode',
         'sells', 'delivery_mode', 'owner_name', 'owner_phone', 'owner_email', 'gstin', 'pan', 'fssai_number',
         'fssai_valid_until', 'drug_licence_number', 'drug_licence_valid_until', 'bank_account_name',
-        'bank_account_number', 'bank_ifsc'];
+        'bank_account_number', 'bank_ifsc', 'address_proof_type'];
 
     protected $hidden = ['gstin', 'gstin_hash', 'pan', 'pan_hash', 'fssai_number', 'drug_licence_number',
         'bank_account_name', 'bank_account_number', 'bank_ifsc'];
 
-    protected $attributes = ['status' => 'draft', 'submit_count' => 0, 'sells' => '[]'];
+    protected $attributes = ['status' => 'draft', 'submit_count' => 0, 'sells' => '[]', 'fixed_items' => '[]'];
 
     protected function casts(): array
     {
@@ -97,6 +103,9 @@ final class VendorApplication extends Model implements BelongsToCityOrStore
             'bank_account_name' => 'encrypted',
             'bank_account_number' => 'encrypted',
             'bank_ifsc' => 'encrypted',
+            'address_proof_type' => AddressProofType::class,
+            'fixed_items' => 'array',
+            'terms_accepted_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }
@@ -127,6 +136,58 @@ final class VendorApplication extends Model implements BelongsToCityOrStore
     public function allDocumentsOk(): bool
     {
         return $this->documentsOk() === count($this->requiredDocuments());
+    }
+
+    /** The vendor may type and upload: a draft, or staff asked for changes. */
+    public function isEditable(): bool
+    {
+        return $this->status->canBecome(VendorApplicationStatus::Submitted);
+    }
+
+    /**
+     * What staff asked for last. Empty unless the application waits for changes.
+     *
+     * @return list<RequestedChange>
+     */
+    public function requestedChanges(): array
+    {
+        return $this->status === VendorApplicationStatus::ChangesRequested ? $this->latestEvent?->changes() ?? [] : [];
+    }
+
+    /**
+     * What the vendor may change now. A draft: everything. While changes are requested: the asked items, and
+     * every needed file that is missing (when "What you sell" changed, a new licence is needed).
+     *
+     * @return list<ChangeItem>
+     */
+    public function openItems(): array
+    {
+        if ($this->status === VendorApplicationStatus::Draft) {
+            return ChangeItem::cases();
+        }
+        if ($this->status !== VendorApplicationStatus::ChangesRequested) {
+            return [];
+        }
+
+        $asked = array_map(fn (RequestedChange $change): ChangeItem => $change->item, $this->requestedChanges());
+        $fixed = array_map(ChangeItem::from(...), $this->fixed_items);
+        $missing = array_map(ChangeItem::forDocument(...), array_filter(
+            $this->requiredDocuments(), fn (DocumentType $type): bool => $this->currentDocument($type) === null));
+
+        return array_values(array_filter(ChangeItem::cases(), fn (ChangeItem $item): bool => in_array($item, [...$asked, ...$fixed, ...$missing], true)));
+    }
+
+    public function currentDocument(DocumentType $type): ?VendorApplicationDocument
+    {
+        return $this->documents->firstWhere('type', $type);
+    }
+
+    /** The vendor changed this item after staff asked for changes. */
+    public function markFixed(ChangeItem $item): void
+    {
+        if ($this->status === VendorApplicationStatus::ChangesRequested) {
+            $this->fixed_items = array_values(array_unique([...$this->fixed_items, $item->value]));
+        }
     }
 
     /**

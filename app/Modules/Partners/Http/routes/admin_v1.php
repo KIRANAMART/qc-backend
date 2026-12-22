@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Partners\Http\Controllers\Admin\Applications\ApproveApplicationController;
+use App\Modules\Partners\Http\Controllers\Admin\Applications\LinkToDocumentController;
 use App\Modules\Partners\Http\Controllers\Admin\Applications\ListApplicationsController;
 use App\Modules\Partners\Http\Controllers\Admin\Applications\MarkDocumentController;
 use App\Modules\Partners\Http\Controllers\Admin\Applications\RejectApplicationController;
@@ -28,6 +29,7 @@ Route::prefix('partners/applications')->name('partners.applications.')->middlewa
 
     Route::middleware('staff.permission:partners.onboarding.approve')->group(function (): void {
         Route::patch('{vendor_application}/documents/{document}', MarkDocumentController::class)->name('documents.update');
+        Route::post('{vendor_application}/documents/{document}/link', LinkToDocumentController::class)->name('documents.link');
         Route::post('{vendor_application}/reveal-bank-account', RevealBankAccountController::class)->name('reveal-bank-account');
         Route::post('{vendor_application}/request-changes', RequestChangesController::class)->name('request-changes');
         Route::post('{vendor_application}/approve', ApproveApplicationController::class)->name('approve');

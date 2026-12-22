@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A KYC file, without a link to open it: links come with the files themselves (KAN-316).
+ * A KYC file. Open it with a link from documents/{document}/link, which works for 5 minutes (KAN-316).
  *
  * @property VendorApplicationDocument $resource
  */

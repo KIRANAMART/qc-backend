@@ -37,6 +37,11 @@ enum VendorApplicationStatus: string
         return in_array($status, $this->next(), true);
     }
 
+    public function isDraft(): bool
+    {
+        return $this === self::Draft;
+    }
+
     /** Approved and rejected are final. */
     public function isFinal(): bool
     {

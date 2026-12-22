@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Modules\Partners\Application\Applications\SubmitApplication;
+use App\Modules\Partners\Domain\Enums\AddressProofType;
 use App\Modules\Partners\Domain\Enums\BusinessType;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\DocumentMark;
@@ -44,6 +45,7 @@ final class VendorApplicationFactory extends Factory
             'pan' => $pan,
             'fssai_number' => '11226999000123',
             'fssai_valid_until' => now()->addYear()->toDateString(),
+            'address_proof_type' => AddressProofType::ElectricityBill,
             'bank_account_name' => 'Lakshmi Rao',
             'bank_account_number' => '000012344321',
             'bank_ifsc' => 'TEST0000000',

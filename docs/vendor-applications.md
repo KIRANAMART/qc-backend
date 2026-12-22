@@ -1,6 +1,6 @@
 # Vendor applications and KYC review (KAN-314)
 
-How a business becomes a vendor. Code: `app/Modules/Partners`, tables in the Postgres schema `partners`. Defaults come from the wireframes VND-W1 (KAN-310) and VND-W3 (KAN-312). The vendor's side (register, upload files, send) is KAN-316.
+How a business becomes a vendor. Code: `app/Modules/Partners`, tables in the Postgres schema `partners`. Defaults come from the wireframes VND-W1 (KAN-310) and VND-W3 (KAN-312). The vendor's side (register, upload files, send): [vendor-registration.md](vendor-registration.md).
 
 ## States
 
@@ -48,10 +48,10 @@ One transaction: vendor (`partners.vendors`, number `VN-000012`), owner login (`
 ## Files
 
 - `DocumentType::requiredFor()` is the only place that says which files are needed: GST certificate, PAN card, bank proof, address proof; FSSAI licence when they sell food; drug licence when they sell medicines.
-- **Not confirmed yet:** the GST certificate is always required, so a shop without a GSTIN can't join. To allow it, change that method (the columns `gstin` are nullable already) and the form in KAN-316.
+- **Not confirmed yet:** the GST certificate is always required, so a shop without a GSTIN can't join. To allow it, change that method (the columns `gstin` are nullable already) and the GSTIN rule in `ApplicationProblems`.
 - A newer file gets its own row and sets `replaced_at` on the old one; only one current file per kind (unique index).
 - Asking for a change marks the file `needs_change`. When the vendor sends the application again, those files go back to `to_check`, files marked OK stay OK.
-- This API lists files but gives no link to open them. Upload and 5-minute links are KAN-316.
+- `POST .../documents/{document}/link` gives a link that opens the file for 5 minutes. It needs `partners.onboarding.approve` and writes the audit entry `vendor_application.document_opened`.
 
 ## Private data
 
@@ -60,7 +60,6 @@ One transaction: vendor (`partners.vendors`, number `VN-000012`), owner login (`
 
 ## For later tickets
 
-- KAN-316: call `SubmitApplication` after checking that nothing is missing. Save GSTIN and PAN in capitals. Reset the mark of a file when a number typed next to it changes. Send "we got it" by SMS and email.
 - KAN-322: set `VENDOR_APPLICATION_URL` in qc-gitops for dev.
 
 ## Try it without the vendor portal

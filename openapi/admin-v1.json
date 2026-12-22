@@ -3191,6 +3191,63 @@
                 }
             }
         },
+        "/partners/applications/{vendorApplication}/documents/{document}/link": {
+            "post": {
+                "operationId": "admin.v1.partners.applications.documents.link",
+                "description": "Works for 5 minutes. Each call is written to the audit log. 404 when the vendor replaced the file. Needs\npermission partners.onboarding.approve: the files show the numbers that are masked for everyone else.",
+                "summary": "Get a link to view a file of a vendor application",
+                "tags": [
+                    "Vendor applications",
+                    "LinkToDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ViewLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ViewLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/partners/applications/{vendorApplication}/reveal-bank-account": {
             "post": {
                 "operationId": "admin.v1.partners.applications.reveal-bank-account",
@@ -4130,6 +4187,15 @@
                     "ends_on"
                 ],
                 "title": "AddClosureRequest"
+            },
+            "AddressProofType": {
+                "type": "string",
+                "description": "Accepted proofs of the shop address. Aadhaar is left out on purpose.\n",
+                "enum": [
+                    "electricity_bill",
+                    "rent_agreement"
+                ],
+                "title": "AddressProofType"
             },
             "ApproveApplicationRequest": {
                 "type": "object",
@@ -8064,6 +8130,17 @@
                                     "null"
                                 ]
                             },
+                            "address_proof_type": {
+                                "anyOf": [
+                                    {
+                                        "description": "What the address proof is.",
+                                        "$ref": "#/components/schemas/AddressProofType"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
                             "drug_licence_number": {
                                 "type": [
                                     "string",
@@ -8091,6 +8168,7 @@
                             "pan",
                             "fssai_number",
                             "fssai_valid_until",
+                            "address_proof_type",
                             "drug_licence_number",
                             "drug_licence_valid_until"
                         ]
@@ -9072,6 +9150,24 @@
                     "suspended"
                 ],
                 "title": "VendorStatus"
+            },
+            "ViewLinkResource": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "Opens the file in the browser. Don't save it: ask for a new one each time."
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "url",
+                    "expires_at"
+                ],
+                "title": "ViewLinkResource"
             }
         },
         "responses": {

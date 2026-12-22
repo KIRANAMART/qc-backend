@@ -34,6 +34,7 @@ Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image
 - Events between modules go through the transactional outbox (KAN-45): `RecordOutboxEvent` inside the DB transaction, consumers extend `IdempotentConsumer`. Never call SQS or another module's listener directly after a write.
 - Vendor applications (KAN-314, `app/Modules/Partners`): status changes only through `ApplicationFlow`; rules in [docs/vendor-applications.md](docs/vendor-applications.md).
 - Vendors (KAN-315, `app/Modules/Partners`): list, edit, suspend and reactivate for admins, vendor locations read only; rules in [docs/vendors.md](docs/vendors.md). Shared opening hours: `app/Support/OpeningHours`.
+- Vendor registration and KYC files (KAN-316, `app/Modules/Partners`): `/vendor/v1/partners/registration/*` and `/application/*`, guard `auth:vendor-applicant` (SMS code, no login yet); the application always comes from the session. Rules of a complete application only in `ApplicationProblems`; files are private, opened only with 5-minute links: [docs/vendor-registration.md](docs/vendor-registration.md).
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
 

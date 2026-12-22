@@ -53,6 +53,9 @@ return [
 
         // "Notify me when you deliver here": route middleware throttle:service-requests
         'service_requests_per_ip_per_hour' => (int) env('RATE_LIMIT_SERVICE_REQUESTS_PER_IP', 5),
+
+        // Upload links of one vendor application: route middleware throttle:partners.uploads
+        'vendor_uploads_per_hour' => (int) env('RATE_LIMIT_VENDOR_UPLOADS_PER_HOUR', 60),
     ],
 
     /*

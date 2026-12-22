@@ -60,6 +60,24 @@ return [
             'report' => false,
         ],
 
+        // Private bucket for files people upload (KAN-316): OCI Object Storage through its S3 API, bucket
+        // kiranamart-dev-media. Never public: files open only with links that end after a few minutes.
+        'media' => [
+            'driver' => 's3',
+            'key' => env('MEDIA_ACCESS_KEY_ID'),
+            'secret' => env('MEDIA_SECRET_ACCESS_KEY'),
+            'region' => env('MEDIA_REGION', 'ap-mumbai-1'),
+            'bucket' => env('MEDIA_BUCKET'),
+            // https://<namespace>.compat.objectstorage.ap-mumbai-1.oraclecloud.com
+            'endpoint' => env('MEDIA_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            // The checksum headers new AWS SDKs add by themselves are an AWS extra that other S3 APIs may refuse.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

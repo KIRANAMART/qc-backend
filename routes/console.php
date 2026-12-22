@@ -18,5 +18,8 @@ Schedule::command('model:prune', ['--model' => [OutboxMessage::class]])->daily()
 // "Notify me when you deliver here" (KAN-262): mobile numbers are kept 12 months.
 Schedule::command('model:prune', ['--model' => [ServiceRequest::class]])->dailyAt('02:45')->timezone('Asia/Kolkata')->onOneServer();
 
+// Vendor applications nobody sent (KAN-316): deleted with their files 30 days after the last save.
+Schedule::command('partners:delete-old-drafts')->dailyAt('03:15')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
+
 // Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
 Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

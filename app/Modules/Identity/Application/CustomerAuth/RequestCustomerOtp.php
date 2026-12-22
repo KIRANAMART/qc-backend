@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\CustomerAuth;
 
+use App\Modules\Identity\Domain\Enums\OtpPurpose;
 use App\Modules\Identity\Domain\Models\CustomerOtp;
 use App\Modules\Notifications\Contracts\SmsSender;
 use Carbon\CarbonInterface;
@@ -19,12 +20,12 @@ final class RequestCustomerOtp
 {
     public function __construct(private readonly SmsSender $sms) {}
 
-    public function __invoke(string $phone): OtpSent
+    public function __invoke(string $phone, OtpPurpose $purpose = OtpPurpose::CustomerLogin): OtpSent
     {
         $config = config('identity.customer');
         $code = str_pad((string) random_int(0, 10 ** $config['otp_length'] - 1), $config['otp_length'], '0', STR_PAD_LEFT);
 
-        $result = DB::transaction(function () use ($phone, $code, $config): OtpSent|CustomerAuthException {
+        $result = DB::transaction(function () use ($phone, $code, $config, $purpose): OtpSent|CustomerAuthException {
             CustomerOtp::query()->insertOrIgnore(['phone' => $phone, 'created_at' => now(), 'updated_at' => now()]);
             /** @var CustomerOtp $otp */
             $otp = CustomerOtp::query()->where('phone', $phone)->lockForUpdate()->firstOrFail();
@@ -50,7 +51,7 @@ final class RequestCustomerOtp
             }
 
             $otp->forceFill([
-                'code_hash' => CustomerOtp::hashCode($phone, $code),
+                'code_hash' => CustomerOtp::hashCode($phone, $code, $purpose),
                 'expires_at' => now()->addMinutes($config['otp_minutes']),
                 'failed_attempts' => 0,
                 'send_count' => $otp->send_count + 1,
@@ -69,7 +70,7 @@ final class RequestCustomerOtp
             throw $result;
         }
 
-        $this->sms->send($phone, "{$code} is your KiranaMart login code. It expires in {$config['otp_minutes']} minutes. Never share it with anyone.");
+        $this->sms->send($phone, $purpose->smsText($code, (int) $config['otp_minutes']));
 
         return $result;
     }

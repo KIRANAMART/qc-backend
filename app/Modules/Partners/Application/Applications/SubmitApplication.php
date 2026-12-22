@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The vendor sends the application, the first time or again after changes. The first time it gets its
- * number (VA-000131). A file staff asked about must be checked again; files marked OK stay OK. The endpoint, and the check that nothing is missing, come in KAN-316.
+ * number (VA-000131). A file staff asked about must be checked again; files marked OK stay OK.
+ * Registration\SendApplication checks first that nothing is missing.
  */
 final class SubmitApplication
 {

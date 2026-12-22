@@ -61,6 +61,8 @@ final class VendorApplicationResource extends JsonResource
                 'pan' => $number($application->pan),
                 'fssai_number' => $number($application->fssai_number),
                 'fssai_valid_until' => $application->fssai_valid_until?->toDateString(),
+                /** What the address proof is. */
+                'address_proof_type' => $application->address_proof_type,
                 'drug_licence_number' => $number($application->drug_licence_number),
                 'drug_licence_valid_until' => $application->drug_licence_valid_until?->toDateString(),
             ],

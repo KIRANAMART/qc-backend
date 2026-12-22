@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\CustomerAuth;
 
+use App\Modules\Identity\Domain\Enums\OtpPurpose;
 use App\Modules\Identity\Domain\Models\CustomerOtp;
 use Illuminate\Support\Facades\DB;
 
@@ -14,9 +15,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class CheckCustomerOtp
 {
-    public function __invoke(string $phone, string $code): void
+    public function __invoke(string $phone, string $code, OtpPurpose $purpose = OtpPurpose::CustomerLogin): void
     {
-        $error = DB::transaction(function () use ($phone, $code): ?CustomerAuthException {
+        $error = DB::transaction(function () use ($phone, $code, $purpose): ?CustomerAuthException {
             $otp = CustomerOtp::query()->where('phone', $phone)->lockForUpdate()->first();
 
             if ($otp !== null && $otp->isLocked()) {
@@ -27,7 +28,7 @@ final class CheckCustomerOtp
                 return CustomerAuthException::otpExpired();
             }
 
-            if (! hash_equals($otp->code_hash, CustomerOtp::hashCode($phone, $code))) {
+            if (! hash_equals($otp->code_hash, CustomerOtp::hashCode($phone, $code, $purpose))) {
                 $attempts = $otp->failed_attempts + 1;
                 $max = (int) config('identity.customer.otp_max_attempts');
 

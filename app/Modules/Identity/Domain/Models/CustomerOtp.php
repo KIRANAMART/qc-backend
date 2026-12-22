@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Domain\Models;
 
+use App\Modules\Identity\Domain\Enums\OtpPurpose;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -37,9 +38,11 @@ final class CustomerOtp extends Model
     }
 
     /** HMAC with the app key: a leaked table does not reveal codes, even though they are only 6 digits. */
-    public static function hashCode(string $phone, string $code): string
+    public static function hashCode(string $phone, string $code, OtpPurpose $purpose = OtpPurpose::CustomerLogin): string
     {
-        return hash_hmac('sha256', $phone.'|'.$code, (string) config('app.key'));
+        $purposePart = $purpose === OtpPurpose::CustomerLogin ? '' : '|'.$purpose->value;
+
+        return hash_hmac('sha256', $phone.'|'.$code.$purposePart, (string) config('app.key'));
     }
 
     public function isLocked(): bool

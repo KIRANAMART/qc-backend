@@ -57,6 +57,11 @@ return [
         'vendor' => [
             'driver' => 'vendor-token',
         ],
+
+        // A business that registers as a vendor, signed in with an SMS code: opens only its own application (KAN-316).
+        'vendor-applicant' => [
+            'driver' => 'vendor-applicant-token',
+        ],
     ],
 
     /*

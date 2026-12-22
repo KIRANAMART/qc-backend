@@ -12,6 +12,9 @@ interface FindsVendorPeople
 
     public function ownerOf(string $vendorId): ?VendorPerson;
 
+    /** @param  string  $phone  +91XXXXXXXXXX, one login has one number */
+    public function byPhone(string $phone): ?VendorPerson;
+
     /** @param  string  $phone  +91XXXXXXXXXX */
     public function vendorIdOfOwner(string $phone): ?string;
 }

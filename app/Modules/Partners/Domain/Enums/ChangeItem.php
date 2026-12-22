@@ -33,6 +33,37 @@ enum ChangeItem: string
         return DocumentType::tryFrom($this->value);
     }
 
+    /**
+     * The typed details that belong to this item. Every detail belongs to exactly one item.
+     *
+     * @return non-empty-list<string> columns of vendor_applications
+     */
+    public function fields(): array
+    {
+        return match ($this) {
+            self::GstCertificate => ['gstin'],
+            self::PanCard => ['pan'],
+            self::FssaiLicence => ['fssai_number', 'fssai_valid_until'],
+            self::BankProof => ['bank_account_name', 'bank_account_number', 'bank_ifsc'],
+            self::AddressProof => ['address_proof_type'],
+            self::DrugLicence => ['drug_licence_number', 'drug_licence_valid_until'],
+            self::ShopName => ['shop_name'],
+            self::LegalName => ['legal_name'],
+            self::BusinessType => ['business_type'],
+            self::City => ['city_id'],
+            self::ShopAddress => ['building_street', 'area', 'pincode'],
+            self::Sells => ['sells'],
+            self::DeliveryMode => ['delivery_mode'],
+            self::OwnerName => ['owner_name'],
+            self::OwnerEmail => ['owner_email'],
+        };
+    }
+
+    public static function forDocument(DocumentType $type): self
+    {
+        return self::from($type->value);
+    }
+
     public function label(): string
     {
         return match ($this) {
