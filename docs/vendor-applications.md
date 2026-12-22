@@ -58,9 +58,9 @@ One transaction: vendor (`partners.vendors`, number `VN-000012`), owner login (`
 - GSTIN, PAN, licence numbers and bank details are encrypted with `APP_KEY` (Laravel `encrypted` cast). The search for a used GSTIN or PAN compares a keyed hash (`HashesTaxIds`), also made with `APP_KEY`. **Changing `APP_KEY` makes these values unreadable and the hashes wrong**: put the old key in `APP_PREVIOUS_KEYS` and save all rows again.
 - Audit entries (`vendor_application.*`, `vendor.created`), events, SMS and emails never contain these numbers, and not what staff typed to the vendor.
 
-## For later tickets
+## On dev (KAN-322)
 
-- KAN-322: set `VENDOR_APPLICATION_URL` in qc-gitops for dev.
+qc-gitops `envs/dev/qc-backend/values.yaml` sets `VENDOR_APPLICATION_URL` (status page in SMS and emails) and the private bucket for the files (`VENDOR_DOCUMENTS_DISK=media`, `MEDIA_*`). How to check the bucket: qc-gitops `docs/kyc-files.md`. The whole review, from submit to the owner's first sign-in, is tested by qc-admin-web `pnpm test:e2e:dev vendor-applications`.
 
 ## Try it without the vendor portal
 

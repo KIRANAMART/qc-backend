@@ -75,10 +75,14 @@ final class DocumentFiles
         }
     }
 
+    /**
+     * One request per file. deleteDirectory() sends S3 "DeleteObjects" with a CRC32 checksum, and Oracle's S3 API
+     * documents only CRC32C, SHA-256 or MD5 for that request (KAN-322).
+     */
     public function deleteAllOf(string $applicationId): void
     {
-        if ($this->disk()->deleteDirectory(self::ROOT."/{$applicationId}") === false) {
-            throw new \RuntimeException('KYC files could not be deleted.');
+        foreach ($this->disk()->allFiles(self::ROOT."/{$applicationId}") as $key) {
+            $this->delete($key);
         }
     }
 

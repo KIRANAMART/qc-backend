@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Modules\Partners\Application\Documents\DocumentFiles;
 use App\Modules\Partners\Domain\Models\VendorApplicantSession;
 use App\Modules\Partners\Domain\Models\VendorApplication;
 use App\Modules\Partners\Domain\Models\VendorApplicationDocument;
 use App\Modules\Partners\Domain\Models\VendorApplicationUpload;
 use App\Modules\Stores\Domain\Models\City;
+use Aws\CommandInterface;
+use Aws\Result;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -189,4 +194,26 @@ it('deletes drafts nobody touched for 30 days, unfinished uploads and ended sess
         ->and(kycFiles())->toBe([])
         ->and(VendorApplicationUpload::query()->count())->toBe(0)
         ->and(VendorApplicantSession::query()->count())->toBe(0);
+});
+
+it('deletes the files of a draft in the bucket one by one', function (): void {
+    $sent = [];
+    config(['partners.documents.disk' => 'media', 'filesystems.disks.media' => [
+        ...config('filesystems.disks.media'), 'key' => 'key', 'secret' => 'secret', 'bucket' => 'kyc', 'endpoint' => 'https://storage.test',
+        // Answers instead of the storage: two files, everything else works.
+        'handler' => function (CommandInterface $command) use (&$sent): PromiseInterface {
+            $sent[] = trim($command->getName().' '.($command['Key'] ?? ''));
+
+            return Create::promiseFor(new Result(str_starts_with($command->getName(), 'List')
+                ? ['Contents' => [['Key' => 'vendor-applications/a1/pan.pdf'], ['Key' => 'vendor-applications/a1/incoming/u1']], 'IsTruncated' => false]
+                : []));
+        },
+    ]]);
+    Storage::forgetDisk('media');
+
+    app(DocumentFiles::class)->deleteAllOf('a1');
+    Storage::forgetDisk('media');
+
+    // Not DeleteObjects: Oracle does not document the checksum our SDK adds to it.
+    expect($sent)->toEqualCanonicalizing(['ListObjectsV2', 'DeleteObject vendor-applications/a1/pan.pdf', 'DeleteObject vendor-applications/a1/incoming/u1']);
 });

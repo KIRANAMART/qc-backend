@@ -67,5 +67,5 @@ How a business applies to sell with us, before it has a vendor login. What staff
 ## For later tickets
 
 - KAN-320: keep the token in an httpOnly cookie. Send the file to `url` without our token.
-- KAN-324: set the disk and `MEDIA_*` for dev in qc-gitops (bucket `kiranamart-dev-media`, sealed secret `object-storage-s3`), then check uploads on dev. **Not tested against Oracle yet**, above all whether the browser may send files there directly (CORS). If not, the vendor portal's server can forward the `PUT`; this API stays the same.
+- KAN-324: the disk and `MEDIA_*` for dev are set in qc-gitops since KAN-322 (docs/kyc-files.md there). Still to check on dev: whether the browser may send files straight to Oracle (CORS). If not, the vendor portal's server can forward the `PUT`; this API stays the same.
 - The text of the vendor terms does not exist yet.
