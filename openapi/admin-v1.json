@@ -3421,6 +3421,685 @@
                     }
                 }
             }
+        },
+        "/partners/vendors": {
+            "get": {
+                "operationId": "admin.v1.partners.vendors.index",
+                "description": "Only cities inside your scope, A to Z by shop name; 20 per page (max 100). Needs permission\npartners.vendors.view.",
+                "summary": "List vendors",
+                "tags": [
+                    "Vendors",
+                    "ListVendors"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the shop or legal name, the number (VN-000012), or the full owner mobile.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "delivery_mode",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeliveryMode"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VendorStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Default: name (A to Z).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "locations",
+                                "joined"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "description": "Default: asc.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorListItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorListItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}": {
+            "get": {
+                "operationId": "admin.v1.partners.vendors.show",
+                "description": "Tax, licence, bank and owner details are masked without partners.onboarding.approve (private_masked); with\nit, each call is written to the audit log. Needs permission partners.vendors.view; 404 outside your scope.",
+                "summary": "Show a vendor",
+                "tags": [
+                    "Vendors",
+                    "ShowVendor"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VendorResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.partners.vendors.update",
+                "description": "All fields of the edit form; everything else was checked with documents and can't change here. The owner\ngets an SMS and email when delivery_mode changes. 409 VENDOR_HAS_OPEN_ORDERS when delivery_mode changes\nwhile orders are open, VENDOR_VERSION_CONFLICT when someone else changed the vendor. Needs permission\npartners.vendors.edit; 404 outside your scope.",
+                "summary": "Update a vendor",
+                "tags": [
+                    "Vendors",
+                    "UpdateVendor"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateVendorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/staff": {
+            "get": {
+                "operationId": "admin.v1.partners.vendors.staff.index",
+                "description": "Owner first, then active, invited and inactive people. Mobile numbers are always masked. Read only: the\nowner manages them in the vendor portal. Needs permission partners.vendors.view; 404 outside your scope.",
+                "summary": "List the staff of a vendor",
+                "tags": [
+                    "Vendors",
+                    "ListVendorStaff"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `VendorPersonResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorPersonResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/locations": {
+            "get": {
+                "operationId": "admin.v1.partners.vendors.locations.index",
+                "description": "All of them, A to Z, without paging. Read only: the vendor changes them in the vendor portal. Needs\npermission partners.vendor-locations.view; 404 outside your scope.",
+                "summary": "List the locations and delivery areas of a vendor",
+                "tags": [
+                    "Vendors",
+                    "ListVendorLocations"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `VendorLocationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorLocationResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/resend-owner-invite": {
+            "post": {
+                "operationId": "admin.v1.partners.vendors.resend-owner-invite",
+                "description": "SMS and email with a new set-password link (48 h, single use); the link before stops working. Only for an\nowner who never set a password, else 409 VENDOR_OWNER_NOT_INVITED. 409 VENDOR_SUSPENDED while the vendor\nis suspended. Needs permission partners.vendors.edit; 404 outside your scope.",
+                "summary": "Send the owner a new link",
+                "tags": [
+                    "Vendors",
+                    "ResendOwnerInvite"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VendorResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/suspend": {
+            "post": {
+                "operationId": "admin.v1.partners.vendors.suspend",
+                "description": "At once: all its staff are signed out and can't sign in. Orders already placed are not cancelled\n(open_orders). The owner gets an SMS and email with the reason, never the note. 409\nVENDOR_ALREADY_SUSPENDED when someone was first. Needs permission partners.vendors.approve; 404 outside\nyour scope.",
+                "summary": "Suspend a vendor",
+                "tags": [
+                    "Vendors",
+                    "SuspendVendor"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuspendVendorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/reactivate": {
+            "post": {
+                "operationId": "admin.v1.partners.vendors.reactivate",
+                "description": "Its staff can sign in again with their old passwords; locations come back as they were. The owner gets an\nSMS and email. An ended licence does not block it: check licence_ends_on. 409 VENDOR_NOT_SUSPENDED when\nit is active. Needs permission partners.vendors.approve; 404 outside your scope.",
+                "summary": "Reactivate a vendor",
+                "tags": [
+                    "Vendors",
+                    "ReactivateVendor"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReactivateVendorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/vendors/{vendor}/reveal-bank-account": {
+            "post": {
+                "operationId": "admin.v1.partners.vendors.reveal-bank-account",
+                "description": "Each call is written to the audit log. Needs permission partners.onboarding.approve; 404 outside your scope.",
+                "summary": "Show the full bank account number of a vendor",
+                "tags": [
+                    "Vendors",
+                    "RevealVendorBankAccount"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`BankAccountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BankAccountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -5065,6 +5744,20 @@
                 ],
                 "title": "ProductGroup"
             },
+            "ReactivateVendorRequest": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only.",
+                        "maxLength": 300
+                    }
+                },
+                "title": "ReactivateVendorRequest"
+            },
             "RefreshTokenRequest": {
                 "type": "object",
                 "properties": {
@@ -6117,6 +6810,41 @@
                 ],
                 "title": "StoreType"
             },
+            "SuspendReason": {
+                "type": "string",
+                "description": "Why staff suspended a vendor. The vendor sees it, the internal note never.\n",
+                "enum": [
+                    "food_safety",
+                    "licence_expired",
+                    "wrong_products",
+                    "bad_service",
+                    "payment_concern",
+                    "vendor_asked",
+                    "other"
+                ],
+                "title": "SuspendReason"
+            },
+            "SuspendVendorRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "description": "The vendor sees it in the SMS and email.",
+                        "$ref": "#/components/schemas/SuspendReason"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only. Required when the reason is other.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "SuspendVendorRequest"
+            },
             "TimingsResource": {
                 "type": "object",
                 "properties": {
@@ -6943,6 +7671,54 @@
                 ],
                 "title": "UpdateStoreRequest"
             },
+            "UpdateVendorRequest": {
+                "type": "object",
+                "properties": {
+                    "shop_name": {
+                        "type": "string",
+                        "description": "Customers see it. Unique in the city, ignoring case.",
+                        "minLength": 2,
+                        "maxLength": 60
+                    },
+                    "sells": {
+                        "type": "array",
+                        "description": "basic_medicines needs a drug licence on file, everything else an FSSAI licence.",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductGroup"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "description": "10 digits, mobile or landline with area code. Sent back as +91XXXXXXXXXX.",
+                        "pattern": "^\\+91[1-9]\\d{9}$"
+                    },
+                    "contact_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 191
+                    },
+                    "delivery_mode": {
+                        "description": "Can't change while orders are open.\n\n| |\n|---|\n| `own_delivery` <br/> The vendor's own riders, from the shop. |\n| `company_delivery` <br/> Our riders pick up at the shop; the vendor pays for it. |\n| `dark_store_stock` <br/> The vendor keeps stock in our dark store, we deliver. |",
+                        "$ref": "#/components/schemas/DeliveryMode"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 VENDOR_VERSION_CONFLICT when someone changed the vendor since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "shop_name",
+                    "sells",
+                    "contact_phone",
+                    "contact_email",
+                    "delivery_mode",
+                    "version"
+                ],
+                "title": "UpdateVendorRequest"
+            },
             "VendorApplicationDocumentResource": {
                 "type": "object",
                 "properties": {
@@ -7512,6 +8288,790 @@
                     "rejected"
                 ],
                 "title": "VendorApplicationStatus"
+            },
+            "VendorAttention": {
+                "type": "string",
+                "description": "The one line under the status in the vendors list: what staff should look at first.\n",
+                "enum": [
+                    "suspended",
+                    "licence_ended",
+                    "licence_ending",
+                    "no_location",
+                    "no_location_open",
+                    "some_locations_not_open"
+                ],
+                "title": "VendorAttention"
+            },
+            "VendorEventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/VendorEventType"
+                    },
+                    "changed_fields": {
+                        "type": "array",
+                        "description": "Field names of the edit form; empty for other types. The values are in the audit log.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "description": "Why it was suspended. The vendor sees it.",
+                                "$ref": "#/components/schemas/SuspendReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only."
+                    },
+                    "by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "happened_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "changed_fields",
+                    "reason",
+                    "note",
+                    "by_name",
+                    "happened_at"
+                ],
+                "title": "VendorEventResource"
+            },
+            "VendorEventType": {
+                "type": "string",
+                "enum": [
+                    "edited",
+                    "suspended",
+                    "reactivated"
+                ],
+                "title": "VendorEventType"
+            },
+            "VendorListItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "\"VN-000012\""
+                    },
+                    "shop_name": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "delivery_mode": {
+                        "$ref": "#/components/schemas/DeliveryMode"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/VendorStatus"
+                    },
+                    "locations": {
+                        "type": "object",
+                        "properties": {
+                            "total": {
+                                "type": "integer"
+                            },
+                            "open": {
+                                "type": "integer",
+                                "description": "Always 0 for dark_store_stock: those locations take no orders themselves."
+                            }
+                        },
+                        "required": [
+                            "total",
+                            "open"
+                        ]
+                    },
+                    "attention": {
+                        "anyOf": [
+                            {
+                                "description": "The line under the status, most urgent first. Null when all is fine.",
+                                "$ref": "#/components/schemas/VendorAttention"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "licence_ends_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The first last day of the licences this vendor needs, 2027-01-15."
+                    },
+                    "suspension": {
+                        "anyOf": [
+                            {
+                                "description": "Only while suspended.",
+                                "$ref": "#/components/schemas/VendorEventResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "joined_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "shop_name",
+                    "city",
+                    "delivery_mode",
+                    "status",
+                    "locations",
+                    "attention",
+                    "licence_ends_on",
+                    "suspension",
+                    "joined_at"
+                ],
+                "title": "VendorListItemResource"
+            },
+            "VendorLocationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "building_street": {
+                        "type": "string"
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "pincode": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "description": "open = switched on by the vendor. Null for dark_store_stock.\n| |\n|---|\n| `setup` <br/> Hours, radius or delivery time are missing. |\n| `open` <br/> Switched on. It takes orders only inside its hours. |\n| `closed` <br/> Switched off by the vendor, or never switched on. |",
+                                "$ref": "#/components/schemas/VendorLocationStatus"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "radius_km": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Kilometres around the pin, straight line."
+                    },
+                    "delivery_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "What customers are promised."
+                    },
+                    "hours": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Monday to Sunday.",
+                        "items": {
+                            "$ref": "#/components/schemas/DayHoursResource"
+                        }
+                    },
+                    "closures": {
+                        "type": "array",
+                        "description": "Running and planned closed days, soonest first.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "starts_on": {
+                                    "type": "string"
+                                },
+                                "ends_on": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "starts_on",
+                                "ends_on"
+                            ]
+                        }
+                    },
+                    "now": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the hours and closed days mean at this moment. Null without hours.",
+                        "properties": {
+                            "within_hours": {
+                                "type": "boolean",
+                                "description": "Says nothing about the status: a closed location can be within its hours."
+                            },
+                            "opens_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the hours start again, only outside the hours."
+                            },
+                            "closure_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Name of the closed day today."
+                            }
+                        },
+                        "required": [
+                            "within_hours",
+                            "opens_at",
+                            "closure_name"
+                        ]
+                    },
+                    "contact": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "Always masked."
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "phone"
+                        ]
+                    },
+                    "created_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "building_street",
+                    "area",
+                    "pincode",
+                    "landmark",
+                    "latitude",
+                    "longitude",
+                    "status",
+                    "radius_km",
+                    "delivery_minutes",
+                    "hours",
+                    "closures",
+                    "now",
+                    "contact",
+                    "created_by_name",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "VendorLocationResource"
+            },
+            "VendorLocationStatus": {
+                "type": "string",
+                "description": "Worked out from the row, never stored (VendorLocation::status).\n| |\n|---|\n| `setup` <br/> Hours, radius or delivery time are missing. |\n| `open` <br/> Switched on. It takes orders only inside its hours. |\n| `closed` <br/> Switched off by the vendor, or never switched on. |",
+                "enum": [
+                    "setup",
+                    "open",
+                    "closed"
+                ],
+                "title": "VendorLocationStatus"
+            },
+            "VendorPersonResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "manager",
+                            "packer"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Always masked."
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "invited",
+                            "active",
+                            "inactive"
+                        ]
+                    },
+                    "invite_expired": {
+                        "type": "boolean",
+                        "description": "Only for invited: the set-password link no longer works."
+                    },
+                    "last_login_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "role",
+                    "phone",
+                    "status",
+                    "invite_expired",
+                    "last_login_at"
+                ],
+                "title": "VendorPersonResource"
+            },
+            "VendorResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "\"VN-000012\""
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/VendorStatus"
+                    },
+                    "suspension": {
+                        "anyOf": [
+                            {
+                                "description": "Who suspended it, when and why. Only while suspended.",
+                                "$ref": "#/components/schemas/VendorEventResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "open_orders": {
+                        "type": "integer",
+                        "description": "Orders placed and not finished. 0 until the Orders module exists."
+                    },
+                    "attention": {
+                        "anyOf": [
+                            {
+                                "description": "What to look at first, as in the list.",
+                                "$ref": "#/components/schemas/VendorAttention"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "licence_ends_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The first last day of the licences this vendor needs."
+                    },
+                    "private_masked": {
+                        "type": "boolean",
+                        "description": "Tax, licence, bank and owner details are masked for you."
+                    },
+                    "business": {
+                        "type": "object",
+                        "properties": {
+                            "shop_name": {
+                                "type": "string"
+                            },
+                            "legal_name": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "$ref": "#/components/schemas/BusinessType"
+                            },
+                            "city": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "state": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "state"
+                                ]
+                            },
+                            "building_street": {
+                                "type": "string"
+                            },
+                            "area": {
+                                "type": "string"
+                            },
+                            "pincode": {
+                                "type": "string"
+                            },
+                            "sells": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductGroup"
+                                }
+                            },
+                            "delivery_mode": {
+                                "$ref": "#/components/schemas/DeliveryMode"
+                            },
+                            "gstin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "pan": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drug_licence_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drug_licence_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "shop_name",
+                            "legal_name",
+                            "type",
+                            "city",
+                            "building_street",
+                            "area",
+                            "pincode",
+                            "sells",
+                            "delivery_mode",
+                            "gstin",
+                            "pan",
+                            "fssai_number",
+                            "fssai_valid_until",
+                            "drug_licence_number",
+                            "drug_licence_valid_until"
+                        ]
+                    },
+                    "owner": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The owner's login.",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": "string",
+                                "description": "invited = never set a password.",
+                                "enum": [
+                                    "invited",
+                                    "active",
+                                    "inactive"
+                                ]
+                            },
+                            "invite_expired": {
+                                "type": "boolean",
+                                "description": "The link has expired: offer resend-owner-invite."
+                            },
+                            "invited_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "last_login_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "phone",
+                            "email",
+                            "status",
+                            "invite_expired",
+                            "invited_at",
+                            "last_login_at"
+                        ]
+                    },
+                    "contact": {
+                        "type": "object",
+                        "description": "Of the shop, for our staff and riders.",
+                        "properties": {
+                            "phone": {
+                                "type": "string",
+                                "description": "Mobile or landline, +91XXXXXXXXXX."
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "phone",
+                            "email"
+                        ]
+                    },
+                    "bank_account": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "account_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Always masked. The full number: reveal-bank-account."
+                            },
+                            "ifsc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "account_number",
+                            "ifsc"
+                        ]
+                    },
+                    "setup": {
+                        "type": "object",
+                        "description": "The \"Ready to sell\" steps. Products come with the Catalog module.",
+                        "properties": {
+                            "owner_signed_in": {
+                                "type": "boolean"
+                            },
+                            "location_ready": {
+                                "type": "boolean",
+                                "description": "One location has hours, radius and delivery time (dark_store_stock: just one location)."
+                            }
+                        },
+                        "required": [
+                            "owner_signed_in",
+                            "location_ready"
+                        ]
+                    },
+                    "locations": {
+                        "type": "object",
+                        "properties": {
+                            "total": {
+                                "type": "integer"
+                            },
+                            "open": {
+                                "type": "integer",
+                                "description": "Always 0 for dark_store_stock."
+                            }
+                        },
+                        "required": [
+                            "total",
+                            "open"
+                        ]
+                    },
+                    "application": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string",
+                                "description": "\"VA-000131\""
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "approved_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approved_at": {
+                        "type": "string"
+                    },
+                    "history": {
+                        "type": "array",
+                        "description": "What staff did since the approval, newest first, at most 10. All of it: audit log.",
+                        "items": {
+                            "$ref": "#/components/schemas/VendorEventResource"
+                        }
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you save the edit form."
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "suspension",
+                    "open_orders",
+                    "attention",
+                    "licence_ends_on",
+                    "private_masked",
+                    "business",
+                    "owner",
+                    "contact",
+                    "bank_account",
+                    "setup",
+                    "locations",
+                    "application",
+                    "approved_by_name",
+                    "approved_at",
+                    "history",
+                    "version",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "VendorResource"
+            },
+            "VendorStatus": {
+                "type": "string",
+                "description": "A vendor is never deleted in Release 1. Only SuspendVendor and ReactivateVendor change this.\n| |\n|---|\n| `active` <br/>  |\n| `suspended` <br/> Staff can't sign in, products and locations are hidden, no new orders. |",
+                "enum": [
+                    "active",
+                    "suspended"
+                ],
+                "title": "VendorStatus"
             }
         },
         "responses": {

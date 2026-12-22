@@ -6,7 +6,7 @@ namespace App\Modules\Stores\Application\Timings;
 
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\OpeningCalendar;
 use Illuminate\Support\Facades\DB;
 
 /**

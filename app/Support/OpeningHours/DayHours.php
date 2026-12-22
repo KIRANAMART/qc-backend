@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\OpeningHours;
+namespace App\Support\OpeningHours;
 
 /** Opening period of one day, in minutes from 00:00 Indian time. 1440 = midnight at the end of the day. */
 final readonly class DayHours

@@ -13,4 +13,19 @@ enum DeliveryMode: string
     case CompanyDelivery = 'company_delivery';
     /** The vendor keeps stock in our dark store, we deliver. */
     case DarkStoreStock = 'dark_store_stock';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::OwnDelivery => 'Own delivery',
+            self::CompanyDelivery => 'Company delivery',
+            self::DarkStoreStock => 'Dark store stock',
+        };
+    }
+
+    /** Orders leave from the vendor's shops, each with its own hours and delivery circle. */
+    public function usesOwnLocations(): bool
+    {
+        return $this !== self::DarkStoreStock;
+    }
 }

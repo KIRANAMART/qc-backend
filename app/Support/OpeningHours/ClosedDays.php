@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\OpeningHours;
+namespace App\Support\OpeningHours;
 
 /** A holiday closure: first and last day (included) as Y-m-d, Indian days. */
 final readonly class ClosedDays

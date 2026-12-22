@@ -83,7 +83,7 @@ Scope: platform staff see every store, a city head the stores of their cities, a
 
 - **Hours**: one period per weekday (1 = Monday), steps of 15 minutes, closing later than opening. `00:00` as closing time = midnight at the end of that day. `all_day` = 24 hours. At least one day open. No hours past midnight; end at 00:00 and start the next day at 00:00, that runs through.
 - **Closures**: whole days, last day included, from today to 365 days ahead, at most 30 days long, 50 planned per store, no shared days (400 on `starts_on`). A closure that is over can't change (409 `CLOSURE_IS_OVER`).
-- **Indian time** always: `Domain/OpeningHours/OpeningCalendar` turns hours + closures into "open now" and "opens next at". The server clock stays UTC.
+- **Indian time** always: `App\Support\OpeningHours\OpeningCalendar` (shared with vendor locations) turns hours + closures into "open now" and "opens next at". The server clock stays UTC.
 - Timings never change the open / close switch of the store.
 - Conflicts: 409 `TIMINGS_VERSION_CONFLICT`, `CLOSURE_VERSION_CONFLICT`, `CLOSURE_LIMIT_REACHED`. Audit: `store.hours_saved`, `store.closure_added`, `store.closure_updated`, `store.closure_removed`.
 

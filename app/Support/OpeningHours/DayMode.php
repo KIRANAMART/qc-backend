@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\Enums;
+namespace App\Support\OpeningHours;
 
 /** One weekday in the opening hours form (STR-W3). */
 enum DayMode: string

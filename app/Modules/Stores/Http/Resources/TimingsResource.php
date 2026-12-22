@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Http\Resources;
 
+use App\Http\Resources\DayHoursResource;
 use App\Modules\Stores\Application\Timings\TimingsView;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

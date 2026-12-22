@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Http\Requests\Admin\Timings;
 
 use App\Modules\Stores\Application\Timings\ClosureData;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\OpeningCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;

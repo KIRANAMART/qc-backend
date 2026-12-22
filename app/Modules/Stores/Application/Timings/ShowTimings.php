@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Application\Timings;
 
 use App\Modules\Stores\Domain\Models\DarkStore;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\OpeningCalendar;
 
 /** GET /admin/v1/stores/{id}/timings: hours, closures that are not over, and what they mean right now. */
 final class ShowTimings

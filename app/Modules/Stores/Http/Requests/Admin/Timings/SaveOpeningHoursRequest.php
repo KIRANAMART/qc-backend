@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Http\Requests\Admin\Timings;
 
-use App\Modules\Stores\Domain\Enums\DayMode;
-use App\Modules\Stores\Domain\OpeningHours\DayHours;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\DayHours;
+use App\Support\OpeningHours\DayMode;
+use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;

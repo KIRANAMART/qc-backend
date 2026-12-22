@@ -13,13 +13,19 @@ use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
-use App\Modules\Identity\Application\VendorAuth\ChecksVendorStatus;
+use App\Modules\Identity\Application\VendorAuth\EndVendorSessions;
+use App\Modules\Identity\Application\VendorStaff\InviteVendorOwnerAgain;
 use App\Modules\Identity\Application\VendorStaff\VendorOwnerAccounts;
+use App\Modules\Identity\Application\VendorStaff\VendorPeopleDirectory;
+use App\Modules\Identity\Contracts\ChecksVendorStatus;
 use App\Modules\Identity\Contracts\CreatesVendorOwner;
 use App\Modules\Identity\Contracts\CurrentCustomer;
 use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Identity\Contracts\CurrentStaffScope;
+use App\Modules\Identity\Contracts\EndsVendorSessions;
 use App\Modules\Identity\Contracts\FindsCityHeads;
+use App\Modules\Identity\Contracts\FindsVendorPeople;
+use App\Modules\Identity\Contracts\InvitesVendorOwner;
 use App\Modules\Identity\Contracts\RecordAudit;
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\CustomerAddress;
@@ -55,10 +61,14 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bind(FindsCityHeads::class, CityHeadDirectory::class);
         // Shared audit log for every module (KAN-161).
         $this->app->bind(RecordAudit::class, AuditTrail::class);
-        // Is a vendor allowed to use the portal? Every vendor counts as active until the VND module binds its own check (KAN-163).
+        // Is a vendor allowed to use the portal? The Partners module binds the real check (KAN-315).
         $this->app->bindIf(ChecksVendorStatus::class, AllVendorsActive::class);
         // The first login of a new vendor, made when staff approve its application (KAN-314).
         $this->app->bind(CreatesVendorOwner::class, VendorOwnerAccounts::class);
+        // Suspend a vendor, show its people, invite its owner again: used by the Partners module (KAN-315).
+        $this->app->bind(EndsVendorSessions::class, EndVendorSessions::class);
+        $this->app->bind(FindsVendorPeople::class, VendorPeopleDirectory::class);
+        $this->app->bind(InvitesVendorOwner::class, InviteVendorOwnerAgain::class);
         // Google ID token check for customer sign-in (KAN-162): "none" = off, "google" = real check (KAN-174).
         $this->app->bind(VerifiesGoogleIdToken::class, function (): VerifiesGoogleIdToken {
             $driver = (string) config('identity.customer.google_driver');

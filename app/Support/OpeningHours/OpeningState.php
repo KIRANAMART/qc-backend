@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\OpeningHours;
+namespace App\Support\OpeningHours;
 
 use Carbon\CarbonImmutable;
 
-/** Is a store inside its hours at one moment, and when does that change. Times are Indian time. */
+/** Is a shop inside its hours at one moment, and when does that change. Times are Indian time. */
 final readonly class OpeningState
 {
     public function __construct(

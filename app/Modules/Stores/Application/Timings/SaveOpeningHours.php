@@ -8,8 +8,8 @@ use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Stores\Application\Stores\StoreAudit;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreTimings;
-use App\Modules\Stores\Domain\OpeningHours\DayHours;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\DayHours;
+use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Support\Facades\DB;
 
 /** PUT /admin/v1/stores/{id}/timings: all seven days together. The store status never changes here. */

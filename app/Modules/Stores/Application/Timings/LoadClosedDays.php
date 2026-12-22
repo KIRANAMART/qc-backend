@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Stores\Application\Timings;
 
 use App\Modules\Stores\Domain\Models\StoreClosure;
-use App\Modules\Stores\Domain\OpeningHours\ClosedDays;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\ClosedDays;
+use App\Support\OpeningHours\OpeningCalendar;
 
 /** The running and planned closures of a store, for OpeningCalendar. */
 final class LoadClosedDays

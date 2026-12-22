@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\VendorAuth;
 
+use App\Modules\Identity\Contracts\ChecksVendorStatus;
 use App\Modules\Identity\Domain\Enums\TokenType;
 use App\Modules\Identity\Domain\Models\VendorSession;
 use App\Modules\Identity\Domain\Models\VendorSessionToken;

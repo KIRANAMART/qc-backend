@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores\Domain\Models;
 
-use App\Modules\Stores\Domain\Casts\WeeklyHoursCast;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\WeeklyHoursCast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 

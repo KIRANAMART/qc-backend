@@ -14,9 +14,9 @@ use App\Modules\Stores\Domain\Enums\CityStatus;
 use App\Modules\Stores\Domain\Enums\StoreStatus;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
 use App\Support\Geo\GeoPoint;
 use App\Support\Geo\PostgisPoint;
+use App\Support\OpeningHours\OpeningCalendar;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

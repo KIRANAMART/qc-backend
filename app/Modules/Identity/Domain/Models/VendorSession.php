@@ -37,6 +37,8 @@ final class VendorSession extends Model
 
     public const REVOKED_DEACTIVATED = 'deactivated';
 
+    public const REVOKED_VENDOR_SUSPENDED = 'vendor_suspended';
+
     protected $table = 'identity.vendor_sessions';
 
     protected $fillable = ['vendor_user_id', 'remember', 'ip_address', 'user_agent', 'last_used_at', 'expires_at'];

@@ -34,7 +34,7 @@ Only the owner adds, edits, deactivates or reactivates staff (ticket AC; the wir
 - Routes: `->middleware(['auth:vendor', 'vendor.permission:<code>'])`.
 - A record owned by a vendor implements `App\Modules\Identity\Application\VendorAuth\BelongsToVendor`. If a bound route parameter belongs to another vendor, the middleware answers 404 `NOT_FOUND` (not 403, so ids can't be probed).
 - Lists filter by `$request->user('vendor')->vendor_id` in the query. Never accept `vendor_id` from the client.
-- Suspended vendor: `ChecksVendorStatus` (default `AllVendorsActive`). KAN-315 (suspend a vendor) adds the real check; the interface must then move to `Identity\Contracts`, because other modules may only use contracts; then login, refresh and every token of that vendor stop working.
+- Suspended vendor: `Identity\Contracts\ChecksVendorStatus` is asked on login, refresh and every request. The Partners module answers (KAN-315, [vendors.md](vendors.md)). Suspending also ends all sessions of the vendor (`EndsVendorSessions`).
 
 ## Rules
 

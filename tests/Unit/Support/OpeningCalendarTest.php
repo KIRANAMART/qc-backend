@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Modules\Stores\Domain\OpeningHours\ClosedDays;
-use App\Modules\Stores\Domain\OpeningHours\DayHours;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
-use App\Modules\Stores\Domain\OpeningHours\OpeningState;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Support\OpeningHours\ClosedDays;
+use App\Support\OpeningHours\DayHours;
+use App\Support\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\OpeningState;
+use App\Support\OpeningHours\WeeklyHours;
 use Carbon\CarbonImmutable;
 
 /*

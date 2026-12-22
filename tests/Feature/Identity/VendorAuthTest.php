@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Modules\Identity\Application\VendorAuth\ChecksVendorStatus;
+use App\Modules\Identity\Contracts\ChecksVendorStatus;
 use App\Modules\Identity\Domain\Enums\VendorUserStatus;
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\VendorSession;

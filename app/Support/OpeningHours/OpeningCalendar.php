@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\OpeningHours;
+namespace App\Support\OpeningHours;
 
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
- * Weekly hours + holiday closures of one store => open now, and what comes next. Works in Indian time,
+ * Weekly hours + holiday closures of one shop => open now, and what comes next. Works in Indian time,
  * whatever the server clock uses. The closing minute itself is closed: 06:00 to 23:00 ends at 22:59:59.
  */
 final readonly class OpeningCalendar

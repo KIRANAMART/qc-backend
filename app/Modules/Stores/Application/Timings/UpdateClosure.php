@@ -6,7 +6,7 @@ namespace App\Modules\Stores\Application\Timings;
 
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
-use App\Modules\Stores\Domain\OpeningHours\OpeningCalendar;
+use App\Support\OpeningHours\OpeningCalendar;
 use Illuminate\Support\Facades\DB;
 
 /** PATCH /admin/v1/stores/{id}/closures/{id}: name and days, while it is planned or running. */

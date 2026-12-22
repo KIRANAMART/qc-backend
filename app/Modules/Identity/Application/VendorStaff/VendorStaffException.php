@@ -39,6 +39,11 @@ final class VendorStaffException extends ProblemException
         return new self(409, 'VENDOR_LOGIN_EMAIL_TAKEN', 'This email already belongs to another vendor login.');
     }
 
+    public static function ownerNotInvited(): self
+    {
+        return new self(409, 'VENDOR_OWNER_NOT_INVITED', 'The owner has set a password already. They can use "Forgot password" on the sign-in page.');
+    }
+
     public static function ownerExists(): self
     {
         return new self(409, 'VENDOR_OWNER_EXISTS', 'This vendor already has an owner.');

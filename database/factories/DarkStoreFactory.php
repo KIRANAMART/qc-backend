@@ -12,10 +12,10 @@ use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\ServiceArea;
 use App\Modules\Stores\Domain\Models\StoreStatusChange;
 use App\Modules\Stores\Domain\Models\StoreTimings;
-use App\Modules\Stores\Domain\OpeningHours\DayHours;
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
 use App\Modules\Stores\Domain\ServiceAreaShape;
 use App\Support\Geo\GeoPoint;
+use App\Support\OpeningHours\DayHours;
+use App\Support\OpeningHours\WeeklyHours;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

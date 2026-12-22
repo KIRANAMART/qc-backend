@@ -7,7 +7,7 @@ namespace App\Modules\Stores\Application\Timings;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreClosure;
 use App\Modules\Stores\Domain\Models\StoreTimings;
-use App\Modules\Stores\Domain\OpeningHours\OpeningState;
+use App\Support\OpeningHours\OpeningState;
 
 /** Everything the timings page shows. */
 final readonly class TimingsView

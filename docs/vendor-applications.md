@@ -60,7 +60,6 @@ One transaction: vendor (`partners.vendors`, number `VN-000012`), owner login (`
 
 ## For later tickets
 
-- KAN-315: suspend a vendor. `VendorStatus::Suspended` exists; `ChecksVendorStatus` must move to `Identity\Contracts` first.
 - KAN-316: call `SubmitApplication` after checking that nothing is missing. Save GSTIN and PAN in capitals. Reset the mark of a file when a number typed next to it changes. Send "we got it" by SMS and email.
 - KAN-322: set `VENDOR_APPLICATION_URL` in qc-gitops for dev.
 

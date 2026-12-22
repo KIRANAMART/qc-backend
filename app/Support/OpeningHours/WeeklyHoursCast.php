@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Domain\Casts;
+namespace App\Support\OpeningHours;
 
-use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;

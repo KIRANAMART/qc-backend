@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stores\Http\Resources;
+namespace App\Http\Resources;
 
-use App\Modules\Stores\Domain\Enums\DayMode;
-use App\Modules\Stores\Domain\OpeningHours\DayHours;
+use App\Support\OpeningHours\DayHours;
+use App\Support\OpeningHours\DayMode;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
