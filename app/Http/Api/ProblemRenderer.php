@@ -56,6 +56,11 @@ final class ProblemRenderer
             'request_id' => AssignRequestId::current($request),
         ];
 
+        if ($e instanceof ProblemException) {
+            // Extensions never replace the standard members.
+            $body += $e->extensions();
+        }
+
         if ($errors !== []) {
             $body['errors'] = $errors;
         }

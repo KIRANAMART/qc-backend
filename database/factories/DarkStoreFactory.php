@@ -10,7 +10,12 @@ use App\Modules\Stores\Domain\Enums\StoreType;
 use App\Modules\Stores\Domain\GeoPoint;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
+use App\Modules\Stores\Domain\Models\ServiceArea;
 use App\Modules\Stores\Domain\Models\StoreStatusChange;
+use App\Modules\Stores\Domain\Models\StoreTimings;
+use App\Modules\Stores\Domain\OpeningHours\DayHours;
+use App\Modules\Stores\Domain\OpeningHours\WeeklyHours;
+use App\Modules\Stores\Domain\ServiceAreaShape;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -54,6 +59,25 @@ final class DarkStoreFactory extends Factory
                 'store_id' => $store->id, 'from_status' => StoreStatus::Open, 'to_status' => StoreStatus::Closed,
                 'reason' => $reason, 'changed_by_name' => $by, 'changed_at' => now(),
             ]);
+        });
+    }
+
+    /** With a saved circle around the store. */
+    public function servingWithin(float $radiusKm): self
+    {
+        return $this->afterCreating(function (DarkStore $store) use ($radiusKm): void {
+            (new ServiceArea(['store_id' => $store->id]))
+                ->use(ServiceAreaShape::circle($store->location, $radiusKm), $store->location)
+                ->save();
+        });
+    }
+
+    /** With the same opening hours every day; default 06:00 to midnight. */
+    public function openDaily(string $from = '06:00', string $to = '00:00'): self
+    {
+        return $this->afterCreating(function (DarkStore $store) use ($from, $to): void {
+            StoreTimings::query()->create(['store_id' => $store->id,
+                'week' => WeeklyHours::everyDay(new DayHours(DayHours::minutes($from), DayHours::minutes($to) ?: DayHours::DAY))]);
         });
     }
 

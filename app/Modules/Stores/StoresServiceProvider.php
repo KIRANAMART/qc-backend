@@ -6,8 +6,10 @@ namespace App\Modules\Stores;
 
 use App\Modules\Stores\Application\Cities\CountDarkStores;
 use App\Modules\Stores\Application\Cities\CountsCityStores;
+use App\Modules\Stores\Application\Serviceability\CheckServiceability;
+use App\Modules\Stores\Application\Stores\FindSavedStoreSetup;
 use App\Modules\Stores\Application\Stores\FindsStoreSetup;
-use App\Modules\Stores\Application\Stores\NoStoreSetupYet;
+use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Support\Modules\ModuleServiceProvider;
@@ -18,8 +20,9 @@ final class StoresServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(CountsCityStores::class, CountDarkStores::class);
-        // Service area and timings per store; KAN-261 binds the real one.
-        $this->app->bind(FindsStoreSetup::class, NoStoreSetupYet::class);
+        $this->app->bind(FindsStoreSetup::class, FindSavedStoreSetup::class);
+        $this->app->bind(ChecksServiceability::class, CheckServiceability::class);
+        $this->app->when(CheckServiceability::class)->needs('$etaMinutes')->giveConfig('stores.delivery_minutes');
     }
 
     public function boot(): void
@@ -30,6 +33,8 @@ final class StoresServiceProvider extends ModuleServiceProvider
         Route::model('city', City::class);
         Route::pattern('store', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');
         Route::model('store', DarkStore::class);
+        // Looked up inside its {store} (scopeBindings), so no Route::model here.
+        Route::pattern('closure', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');
     }
 
     protected function moduleName(): string

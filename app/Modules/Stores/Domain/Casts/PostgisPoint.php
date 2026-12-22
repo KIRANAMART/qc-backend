@@ -49,6 +49,12 @@ final class PostgisPoint implements CastsAttributes
             throw new InvalidArgumentException("Set [{$key}] to a GeoPoint.");
         }
 
-        return self::HEADER.strtoupper(bin2hex(pack('ee', $value->longitude, $value->latitude)));
+        return self::encode($value);
+    }
+
+    /** Also usable as a query binding: "?::geography" or "?::geometry". */
+    public static function encode(GeoPoint $point): string
+    {
+        return self::HEADER.strtoupper(bin2hex(pack('ee', $point->longitude, $point->latitude)));
     }
 }

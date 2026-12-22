@@ -30,6 +30,22 @@ final readonly class GeoPoint
         return 2 * self::EARTH_RADIUS_KM * asin(min(1.0, sqrt($a)));
     }
 
+    /** The point this many kilometres away in a compass direction (0 = north, 90 = east). */
+    public function towards(float $degrees, float $kilometres): self
+    {
+        $angle = $kilometres / self::EARTH_RADIUS_KM;
+        $lat = deg2rad($this->latitude);
+        $bearing = deg2rad($degrees);
+
+        $toLat = asin(sin($lat) * cos($angle) + cos($lat) * sin($angle) * cos($bearing));
+        $toLng = deg2rad($this->longitude) + atan2(
+            sin($bearing) * sin($angle) * cos($lat),
+            cos($angle) - sin($lat) * sin($toLat),
+        );
+
+        return new self(rad2deg($toLat), rad2deg($toLng));
+    }
+
     public function equals(self $other): bool
     {
         return $this->latitude === $other->latitude && $this->longitude === $other->longitude;

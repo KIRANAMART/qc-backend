@@ -7,7 +7,7 @@ namespace Tests\Fakes;
 use App\Modules\Stores\Application\Stores\FindsStoreSetup;
 use App\Modules\Stores\Application\Stores\StoreSetup;
 
-/** Setup steps a test sets by hand, until service areas and timings exist (KAN-261). */
+/** Setup steps a test sets by hand, without a real service area and hours. */
 final class FakeStoreSetup implements FindsStoreSetup
 {
     /** @var array<string, StoreSetup> */

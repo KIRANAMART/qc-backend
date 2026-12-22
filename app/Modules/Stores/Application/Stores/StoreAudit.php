@@ -36,7 +36,18 @@ final class StoreAudit
     /** @param  array<string, mixed>  $before */
     public function record(string $action, DarkStore $store, array $before = [], ?string $reason = null): void
     {
-        $this->audit->record('stores', $action, 'store', $store->id, before: $before, after: self::snapshot($store),
+        $this->change($action, $store, $before, self::snapshot($store), $reason);
+    }
+
+    /**
+     * For what belongs to a store but is not a field of it: service area, hours, closures.
+     *
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    public function change(string $action, DarkStore $store, array $before, array $after, ?string $reason = null): void
+    {
+        $this->audit->record('stores', $action, 'store', $store->id, before: $before, after: $after,
             reason: $reason, cityId: $store->city_id, storeId: $store->id);
     }
 }

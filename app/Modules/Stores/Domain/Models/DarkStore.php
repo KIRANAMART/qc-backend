@@ -45,6 +45,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read City $city
  * @property-read StoreStatusChange|null $latestStatusChange
+ * @property-read ServiceArea|null $serviceArea
+ * @property-read StoreTimings|null $timings
  */
 #[UseFactory(DarkStoreFactory::class)]
 final class DarkStore extends Model implements BelongsToCityOrStore
@@ -88,6 +90,24 @@ final class DarkStore extends Model implements BelongsToCityOrStore
     public function latestStatusChange(): HasOne
     {
         return $this->hasOne(StoreStatusChange::class, 'store_id')->latestOfMany('id');
+    }
+
+    /** @return HasOne<ServiceArea, $this> */
+    public function serviceArea(): HasOne
+    {
+        return $this->hasOne(ServiceArea::class, 'store_id');
+    }
+
+    /** @return HasOne<StoreTimings, $this> */
+    public function timings(): HasOne
+    {
+        return $this->hasOne(StoreTimings::class, 'store_id');
+    }
+
+    /** @return HasMany<StoreClosure, $this> */
+    public function closures(): HasMany
+    {
+        return $this->hasMany(StoreClosure::class, 'store_id')->orderBy('starts_on');
     }
 
     public function staffScopeCityId(): string

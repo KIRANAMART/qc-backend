@@ -14,12 +14,14 @@ class ProblemException extends HttpException
 {
     /**
      * @param  array<string, string>  $headers
+     * @param  array<string, mixed>  $extensions  extra members of the problem body (RFC 9457), e.g. which stores overlap
      */
     public function __construct(
         int $status,
         private readonly string $problemCode,
         string $detail,
         array $headers = [],
+        private readonly array $extensions = [],
     ) {
         parent::__construct($status, $detail, null, $headers);
     }
@@ -27,5 +29,11 @@ class ProblemException extends HttpException
     public function problemCode(): string
     {
         return $this->problemCode;
+    }
+
+    /** @return array<string, mixed> */
+    public function extensions(): array
+    {
+        return $this->extensions;
     }
 }

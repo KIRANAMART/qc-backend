@@ -134,7 +134,7 @@ API errors are RFC 9457 `application/problem+json` (`App\Http\Api\ProblemRendere
 | 503 | `DEPENDENCY_UNAVAILABLE` |
 | others | HTTP name in UPPER_SNAKE, e.g. `METHOD_NOT_ALLOWED`, `INTERNAL_SERVER_ERROR` |
 
-Business errors (`STOCK_UNAVAILABLE`, `INVALID_STATE`, ...) come with their modules: throw `App\Http\Api\ProblemException` (or a subclass) with a status and its own `code`, e.g. `ACCOUNT_LOCKED` in docs/staff-auth.md. A 500 never shows the exception message unless `APP_DEBUG=true`.
+Business errors (`STOCK_UNAVAILABLE`, `INVALID_STATE`, ...) come with their modules: throw `App\Http\Api\ProblemException` (or a subclass) with a status and its own `code`, e.g. `ACCOUNT_LOCKED` in docs/staff-auth.md. It can carry extra members for the screen (`extensions`), e.g. which stores overlap in `SERVICE_AREA_OVERLAP`. A 500 never shows the exception message unless `APP_DEBUG=true`.
 
 ## 7. API contract and typed clients (KAN-46)
 

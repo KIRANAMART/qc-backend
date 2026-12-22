@@ -753,6 +753,51 @@
                     }
                 }
             }
+        },
+        "/stores/serviceability/check": {
+            "post": {
+                "operationId": "customer.v1.stores.serviceability.check",
+                "description": "Always 200: serviceable, or the reason why not. POST, so the exact location of a customer never lands\nin a URL or an access log. Nothing is saved. Ask again on a new visit and at checkout.",
+                "summary": "Check if we deliver to a place",
+                "tags": [
+                    "Serviceability",
+                    "CheckServiceability"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CheckServiceabilityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ServiceabilityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ServiceabilityResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
         }
     },
     "components": {
@@ -774,6 +819,27 @@
                     "code"
                 ],
                 "title": "AddPhoneRequest"
+            },
+            "CheckServiceabilityRequest": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "description": "Any place on earth: outside India is simply not served.",
+                        "minimum": -90,
+                        "maximum": 90
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                    }
+                },
+                "required": [
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "CheckServiceabilityRequest"
             },
             "CustomerProfileResource": {
                 "type": "object",
@@ -1061,6 +1127,118 @@
                     "password"
                 ],
                 "title": "ResetPasswordRequest"
+            },
+            "ServiceabilityReason": {
+                "type": "string",
+                "description": "Why a customer can't order to a place now.   outside      no store delivers there   coming_soon  the city is announced but not live yet   closed       a store delivers there, but takes no orders now (hours, holiday or switched off)\n",
+                "enum": [
+                    "outside",
+                    "coming_soon",
+                    "closed"
+                ],
+                "title": "ServiceabilityReason"
+            },
+            "ServiceabilityResource": {
+                "type": "object",
+                "properties": {
+                    "serviceable": {
+                        "type": "boolean",
+                        "description": "The customer can order to this place right now."
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "description": "Null when serviceable. outside: no store delivers there. coming_soon: the city is not live yet. closed: a store delivers there, but not now.",
+                                "$ref": "#/components/schemas/ServiceabilityReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "store": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The store that delivers there, also while it is closed (browsing works). Null for outside and coming_soon.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "open_now": {
+                                "type": "boolean",
+                                "description": "Takes orders right now."
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "open_now"
+                        ]
+                    },
+                    "city": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The nearest city we know, within 50 km.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "expected_launch_month": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "\"2027-01\", only for coming_soon and when the month is planned."
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "expected_launch_month"
+                        ]
+                    },
+                    "eta_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Delivery time in minutes, only when serviceable."
+                    },
+                    "next_opening_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Indian time, only for closed. Null when nobody knows yet (staff switched the store off)."
+                    },
+                    "closure_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Holiday of today: \"Closed for Diwali\". Only for closed."
+                    }
+                },
+                "required": [
+                    "serviceable",
+                    "reason",
+                    "store",
+                    "city",
+                    "eta_minutes",
+                    "next_opening_at",
+                    "closure_name"
+                ],
+                "title": "ServiceabilityResource"
             },
             "TokenRequest": {
                 "type": "object",

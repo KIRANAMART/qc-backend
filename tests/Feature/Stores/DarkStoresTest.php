@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Domain\Models\AuditEntry;
-use App\Modules\Identity\Domain\Models\Role;
-use App\Modules\Identity\Domain\Models\StaffUser;
 use App\Modules\Stores\Application\Stores\FindsStoreSetup;
 use App\Modules\Stores\Application\Stores\StoreSetup;
 use App\Modules\Stores\Contracts\Events\StoreStatusChanged;
@@ -16,43 +14,20 @@ use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Modules\Stores\Domain\Models\StoreStatusChange;
 use App\Support\Outbox\OutboxMessage;
-use Database\Factories\StaffUserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Fakes\FakeStoreSetup;
-use Tests\TestCase;
 
 /*
  * KAN-260 (STR-B2): dark stores API under /admin/v1/stores, with the real roles and scopes.
  */
 
+require_once __DIR__.'/../../Support/stores.php';
+
 uses(RefreshDatabase::class);
 
 const STORES = '/admin/v1/stores';
-
-/** Signs in a new staff user with this system role (or a new role with these permissions) and scope. */
-function storeStaff(string|array $role, string $level = 'platform', array $cities = [], array $stores = [], string $name = 'Ravi Kumar'): TestCase
-{
-    $user = StaffUser::factory()->create([
-        'name' => $name, 'scope_level' => $level, 'scope_city_ids' => $cities, 'scope_store_ids' => $stores,
-    ]);
-
-    if (is_array($role)) {
-        $custom = new Role;
-        $custom->forceFill(['name' => 'Role '.uniqid(), 'code' => uniqid('r'), 'is_system' => false, 'scope_level' => $level])->save();
-        $custom->syncPermissions($role);
-        $user->roles()->attach($custom->id);
-    } else {
-        $user->roles()->attach(Role::query()->where('code', $role)->firstOrFail()->id);
-    }
-
-    $token = test()->postJson('/admin/v1/auth/login', ['identifier' => $user->email, 'password' => StaffUserFactory::PASSWORD])
-        ->assertOk()->json('data.access_token');
-    app('auth')->forgetGuards();
-
-    return test()->withToken($token);
-}
 
 function bengaluru(array $overrides = []): City
 {
@@ -89,14 +64,6 @@ function storesReady(array $stores, bool $serviceArea = true, bool $timings = tr
         $fake->setups[$store->id] = new StoreSetup($serviceArea, $timings);
     }
     app()->instance(FindsStoreSetup::class, $fake);
-}
-
-/** @return array<string, string> field => first message */
-function storeErrors(TestResponse $response): array
-{
-    $response->assertStatus(400)->assertJsonPath('code', 'VALIDATION_FAILED');
-
-    return array_column(array_reverse($response->json('errors')), 'message', 'field');
 }
 
 // ---- List (KAN-284) ----------------------------------------------------------------------------

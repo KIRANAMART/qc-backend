@@ -1826,6 +1826,113 @@
                 }
             }
         },
+        "/stores/{store}/service-area": {
+            "get": {
+                "operationId": "admin.v1.stores.service-area.show",
+                "description": "With the areas of the stores around it, for the map. Needs permission stores.area.view; 404 outside\nyour scope.",
+                "summary": "Show the service area of a store",
+                "tags": [
+                    "Service areas",
+                    "ShowServiceArea"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ServiceAreaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ServiceAreaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin.v1.stores.service-area.update",
+                "description": "Counts for new orders at once. The store must be inside, lines may not cross, every point is within\n10 km (400 on points). 409 SERVICE_AREA_OVERLAP when another store already serves a part of it, with\n\"overlaps\" (store_id, code, name, area_km2); touching borders are fine. 409\nSERVICE_AREA_VERSION_CONFLICT when someone else saved first. Needs permission stores.area.edit; 404\noutside your scope.",
+                "summary": "Save the service area of a store",
+                "tags": [
+                    "Service areas",
+                    "SaveServiceArea"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveServiceAreaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ServiceAreaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ServiceAreaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/access/users": {
             "get": {
                 "operationId": "admin.v1.access.users.index",
@@ -2411,10 +2518,315 @@
                     }
                 }
             }
+        },
+        "/stores/{store}/timings": {
+            "get": {
+                "operationId": "admin.v1.stores.timings.show",
+                "description": "Opening hours, running and planned closures, and what they mean right now. Needs permission\nstores.timings.view; 404 outside your scope.",
+                "summary": "Show the timings of a store",
+                "tags": [
+                    "Store timings",
+                    "ShowTimings"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TimingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TimingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin.v1.stores.timings.update",
+                "description": "All seven days together, one period per day, Indian time. They count at once; the open / close switch\ndoes not change. 409 TIMINGS_VERSION_CONFLICT when someone else saved first. Needs permission\nstores.timings.edit; 404 outside your scope.",
+                "summary": "Save the opening hours of a store",
+                "tags": [
+                    "Store timings",
+                    "SaveOpeningHours"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`TimingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TimingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/stores/{store}/closures": {
+            "post": {
+                "operationId": "admin.v1.stores.closures.store",
+                "description": "Whole Indian days. A closure that starts today stops new orders at once. 400 on starts_on when the days\noverlap another closure, 409 CLOSURE_LIMIT_REACHED at 50 planned ones. Needs permission\nstores.timings.edit; 404 outside your scope.",
+                "summary": "Add a holiday closure",
+                "tags": [
+                    "Store timings",
+                    "AddClosure"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddClosureRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StoreClosureResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreClosureResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/stores/{store}/closures/{closure}": {
+            "patch": {
+                "operationId": "admin.v1.stores.closures.update",
+                "description": "A running closure keeps its first day; an earlier last day (today or later) ends it sooner. 409\nCLOSURE_VERSION_CONFLICT when someone else changed it, CLOSURE_IS_OVER when it is past. Needs\npermission stores.timings.edit; 404 outside your scope.",
+                "summary": "Change a holiday closure",
+                "tags": [
+                    "Store timings",
+                    "UpdateClosure"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "closure",
+                        "in": "path",
+                        "required": true,
+                        "description": "The closure ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateClosureRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StoreClosureResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StoreClosureResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "admin.v1.stores.closures.destroy",
+                "description": "The store takes orders on those days again, in its normal hours; a running closure ends now. 409\nCLOSURE_IS_OVER when it is past. Needs permission stores.timings.edit; 404 outside your scope.",
+                "summary": "Remove a holiday closure",
+                "tags": [
+                    "Store timings",
+                    "RemoveClosure"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "closure",
+                        "in": "path",
+                        "required": true,
+                        "description": "The closure ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "AddClosureRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Shown to customers: \"Closed for Diwali\".",
+                        "minLength": 2,
+                        "maxLength": 40
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "First day (Indian day), from today up to 365 days ahead."
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Last day, included. At most 30 days in total."
+                    }
+                },
+                "required": [
+                    "name",
+                    "starts_on",
+                    "ends_on"
+                ],
+                "title": "AddClosureRequest"
+            },
             "AuditEntryResource": {
                 "type": "object",
                 "properties": {
@@ -3299,6 +3711,49 @@
                 ],
                 "title": "CreateStoreRequest"
             },
+            "DayHoursResource": {
+                "type": "object",
+                "properties": {
+                    "weekday": {
+                        "type": "integer",
+                        "description": "1 = Monday to 7 = Sunday."
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/DayMode"
+                    },
+                    "opens_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"06:00\", only for mode hours."
+                    },
+                    "closes_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"00:00\" = midnight at the end of the day. Only for mode hours."
+                    }
+                },
+                "required": [
+                    "weekday",
+                    "mode",
+                    "opens_at",
+                    "closes_at"
+                ],
+                "title": "DayHoursResource"
+            },
+            "DayMode": {
+                "type": "string",
+                "description": "One weekday in the opening hours form (STR-W3).\n",
+                "enum": [
+                    "hours",
+                    "all_day",
+                    "closed"
+                ],
+                "title": "DayMode"
+            },
             "DeactivateStaffUserRequest": {
                 "type": "object",
                 "properties": {
@@ -3327,6 +3782,22 @@
                     "identifier"
                 ],
                 "title": "ForgotPasswordRequest"
+            },
+            "GeoPointResource": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "GeoPointResource"
             },
             "IndianState": {
                 "type": "string",
@@ -3393,6 +3864,45 @@
                     "password"
                 ],
                 "title": "LoginRequest"
+            },
+            "NeighbourAreaResource": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StoreStatus"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GeoPointResource"
+                        }
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "code",
+                    "name",
+                    "status",
+                    "latitude",
+                    "longitude",
+                    "points"
+                ],
+                "title": "NeighbourAreaResource"
             },
             "PermissionCode": {
                 "type": "string",
@@ -3898,6 +4408,124 @@
                 ],
                 "title": "RoleResource"
             },
+            "SaveOpeningHoursRequest": {
+                "type": "object",
+                "properties": {
+                    "days": {
+                        "type": "array",
+                        "description": "All seven days.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "weekday": {
+                                    "type": "integer",
+                                    "description": "1 = Monday to 7 = Sunday.",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                },
+                                "mode": {
+                                    "description": "hours: opens_at to closes_at. all_day: 24 hours. closed: no orders that day.",
+                                    "$ref": "#/components/schemas/DayMode"
+                                },
+                                "opens_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Indian time, steps of 15 minutes. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                },
+                                "closes_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Later than opens_at. 00:00 = midnight at the end of that day. Required for mode hours.",
+                                    "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$"
+                                }
+                            },
+                            "required": [
+                                "weekday",
+                                "mode"
+                            ]
+                        },
+                        "minItems": 7,
+                        "maxItems": 7,
+                        "uniqueItems": true
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The version you loaded, null for the first hours. 409 TIMINGS_VERSION_CONFLICT when they changed since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "days",
+                    "version"
+                ],
+                "title": "SaveOpeningHoursRequest"
+            },
+            "SaveServiceAreaRequest": {
+                "type": "object",
+                "description": "The service area editor (STR-W3). What needs the map (crossing lines, overlap) is in ServiceAreaRules.",
+                "properties": {
+                    "mode": {
+                        "description": "radius: a circle around the store. shape: drawn by hand.",
+                        "$ref": "#/components/schemas/ServiceAreaMode"
+                    },
+                    "radius_km": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Required for mode radius. 0.5 to 10 km in steps of 0.1."
+                    },
+                    "points": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Required for mode shape. The corners in order; no need to repeat the first one at the end.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "latitude": {
+                                    "type": "number",
+                                    "minimum": 6,
+                                    "maximum": 38
+                                },
+                                "longitude": {
+                                    "type": "number",
+                                    "minimum": 68,
+                                    "maximum": 98
+                                }
+                            },
+                            "required": [
+                                "latitude",
+                                "longitude"
+                            ]
+                        },
+                        "minItems": 3,
+                        "maxItems": 100
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The version you loaded, null for the first area. 409 SERVICE_AREA_VERSION_CONFLICT when it changed since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "mode",
+                    "version"
+                ],
+                "title": "SaveServiceAreaRequest"
+            },
             "ScopeLevel": {
                 "type": "string",
                 "description": "How much data a staff member sees: platform (all cities) > city (their cities) > stores (their stores).\n",
@@ -3907,6 +4535,120 @@
                     "stores"
                 ],
                 "title": "ScopeLevel"
+            },
+            "ServiceAreaMode": {
+                "type": "string",
+                "description": "Radius = a circle around the store pin. Shape = drawn by hand on the map (STR-W3).\n",
+                "enum": [
+                    "radius",
+                    "shape"
+                ],
+                "title": "ServiceAreaMode"
+            },
+            "ServiceAreaResource": {
+                "type": "object",
+                "properties": {
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "$ref": "#/components/schemas/StoreStatus"
+                            },
+                            "latitude": {
+                                "type": "number"
+                            },
+                            "longitude": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name",
+                            "status",
+                            "latitude",
+                            "longitude"
+                        ]
+                    },
+                    "area": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null until the first save.",
+                        "properties": {
+                            "mode": {
+                                "$ref": "#/components/schemas/ServiceAreaMode"
+                            },
+                            "radius_km": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "description": "Only for mode radius."
+                            },
+                            "points": {
+                                "type": "array",
+                                "description": "The corners in order, also for a circle (64 corners). The last one joins the first.",
+                                "items": {
+                                    "$ref": "#/components/schemas/GeoPointResource"
+                                }
+                            },
+                            "area_km2": {
+                                "type": "number"
+                            },
+                            "store_moved": {
+                                "type": "boolean",
+                                "description": "The store pin moved after this area was saved, so check it."
+                            },
+                            "updated_by": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "updated_at": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer",
+                                "description": "Send it back when you save the area."
+                            }
+                        },
+                        "required": [
+                            "mode",
+                            "radius_km",
+                            "points",
+                            "area_km2",
+                            "store_moved",
+                            "updated_by",
+                            "updated_at",
+                            "version"
+                        ]
+                    },
+                    "neighbours": {
+                        "type": "array",
+                        "description": "Areas of all other stores in the city, and of another city when they are within 10 km.",
+                        "items": {
+                            "$ref": "#/components/schemas/NeighbourAreaResource"
+                        }
+                    }
+                },
+                "required": [
+                    "store",
+                    "area",
+                    "neighbours"
+                ],
+                "title": "ServiceAreaResource"
             },
             "StaffProfileResource": {
                 "type": "object",
@@ -4178,6 +4920,38 @@
                     "other"
                 ],
                 "title": "StoreCloseReason"
+            },
+            "StoreClosureResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Customers see \"Closed for <name>\"."
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "description": "First day, 2027-01-26."
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "description": "Last day, included."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back when you change the closure."
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "starts_on",
+                    "ends_on",
+                    "version"
+                ],
+                "title": "StoreClosureResource"
             },
             "StoreListItemResource": {
                 "type": "object",
@@ -4484,6 +5258,128 @@
                 ],
                 "title": "StoreType"
             },
+            "TimingsResource": {
+                "type": "object",
+                "properties": {
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "$ref": "#/components/schemas/StoreStatus"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name",
+                            "status"
+                        ]
+                    },
+                    "hours": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null until the first save.",
+                        "properties": {
+                            "days": {
+                                "type": "array",
+                                "description": "Monday to Sunday.",
+                                "items": {
+                                    "$ref": "#/components/schemas/DayHoursResource"
+                                }
+                            },
+                            "updated_by": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "updated_at": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer",
+                                "description": "Send it back when you save the hours."
+                            }
+                        },
+                        "required": [
+                            "days",
+                            "updated_by",
+                            "updated_at",
+                            "version"
+                        ]
+                    },
+                    "closures": {
+                        "type": "array",
+                        "description": "Running and planned closures, soonest first. Past ones are in the audit log.",
+                        "items": {
+                            "$ref": "#/components/schemas/StoreClosureResource"
+                        }
+                    },
+                    "now": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the hours and closures mean at this moment. Null without hours.",
+                        "properties": {
+                            "within_hours": {
+                                "type": "boolean",
+                                "description": "Inside the hours and no closure today. Says nothing about the open / close switch."
+                            },
+                            "taking_orders": {
+                                "type": "boolean",
+                                "description": "Within the hours and switched on."
+                            },
+                            "closes_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the hours end, only within the hours. Null when it is 24 hours every day."
+                            },
+                            "opens_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "When the hours start again, only outside the hours."
+                            },
+                            "closure_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Name of the closure that runs today."
+                            }
+                        },
+                        "required": [
+                            "within_hours",
+                            "taking_orders",
+                            "closes_at",
+                            "opens_at",
+                            "closure_name"
+                        ]
+                    }
+                },
+                "required": [
+                    "store",
+                    "hours",
+                    "closures",
+                    "now"
+                ],
+                "title": "TimingsResource"
+            },
             "UpdateCityRequest": {
                 "type": "object",
                 "properties": {
@@ -4542,6 +5438,39 @@
                     "version"
                 ],
                 "title": "UpdateCityRequest"
+            },
+            "UpdateClosureRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Shown to customers: \"Closed for Diwali\".",
+                        "minLength": 2,
+                        "maxLength": 40
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "First day (Indian day), from today up to 365 days ahead."
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Last day, included. At most 30 days in total."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The version you loaded; 409 CLOSURE_VERSION_CONFLICT when someone changed the closure since.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "name",
+                    "starts_on",
+                    "ends_on",
+                    "version"
+                ],
+                "title": "UpdateClosureRequest"
             },
             "UpdateRoleRequest": {
                 "type": "object",
