@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Stores;
 
+use App\Modules\Stores\Application\Cities\CityDirectory;
 use App\Modules\Stores\Application\Cities\CountDarkStores;
 use App\Modules\Stores\Application\Cities\CountsCityStores;
 use App\Modules\Stores\Application\Serviceability\CheckServiceability;
 use App\Modules\Stores\Application\Stores\FindSavedStoreSetup;
 use App\Modules\Stores\Application\Stores\FindsStoreSetup;
+use App\Modules\Stores\Contracts\Cities\FindsCities;
 use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
@@ -21,6 +23,7 @@ final class StoresServiceProvider extends ModuleServiceProvider
     {
         $this->app->bind(CountsCityStores::class, CountDarkStores::class);
         $this->app->bind(FindsStoreSetup::class, FindSavedStoreSetup::class);
+        $this->app->bind(FindsCities::class, CityDirectory::class);
         $this->app->bind(ChecksServiceability::class, CheckServiceability::class);
         $this->app->when(CheckServiceability::class)->needs('$etaMinutes')->giveConfig('stores.delivery_minutes');
     }

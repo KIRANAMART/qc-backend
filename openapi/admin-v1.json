@@ -2796,6 +2796,631 @@
                     }
                 }
             }
+        },
+        "/partners/applications": {
+            "get": {
+                "operationId": "admin.v1.partners.applications.index",
+                "description": "Everything except drafts, only cities inside your scope. Oldest first for submitted and\nchanges_requested, else newest first; 20 per page (max 100). meta.status_counts is for the tabs: all\napplications in your scope, whatever the search and filters are. Needs permission\npartners.onboarding.view.",
+                "summary": "List vendor applications",
+                "tags": [
+                    "Vendor applications",
+                    "ListApplications"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Default: all four. submitted = the \"To review\" tab.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "submitted",
+                                "changes_requested",
+                                "approved",
+                                "rejected",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the shop or legal name, the number (VA-000131), or the full owner mobile.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "delivery_mode",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeliveryMode"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "description": "By submit date. Default: asc for submitted and changes_requested, else desc.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "asc",
+                                "desc",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorApplicationListItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorApplicationListItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "submitted": {
+                                                            "type": "integer"
+                                                        },
+                                                        "changes_requested": {
+                                                            "type": "integer"
+                                                        },
+                                                        "approved": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rejected": {
+                                                            "type": "integer"
+                                                        },
+                                                        "all": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "submitted",
+                                                        "changes_requested",
+                                                        "approved",
+                                                        "rejected",
+                                                        "all"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}": {
+            "get": {
+                "operationId": "admin.v1.partners.applications.show",
+                "description": "Tax, licence, bank and contact details are masked for staff who can't decide (private_masked). Each\ncall is written to the audit log. 404 for a draft and outside your scope. Needs permission\npartners.onboarding.view.",
+                "summary": "Show a vendor application",
+                "tags": [
+                    "Vendor applications",
+                    "ShowApplication"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VendorApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}/documents/{document}": {
+            "patch": {
+                "operationId": "admin.v1.partners.applications.documents.update",
+                "description": "ok, needs_change, or back to to_check. Saved at once with your name. 409 when the application does not\nwait for a decision any more; 404 when the vendor replaced the file. Needs permission\npartners.onboarding.approve.",
+                "summary": "Mark a file of a vendor application",
+                "tags": [
+                    "Vendor applications",
+                    "MarkDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MarkDocumentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}/reveal-bank-account": {
+            "post": {
+                "operationId": "admin.v1.partners.applications.reveal-bank-account",
+                "description": "A POST, because each call is written to the audit log. Needs permission partners.onboarding.approve.",
+                "summary": "Show the full bank account number",
+                "tags": [
+                    "Vendor applications",
+                    "RevealBankAccount"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`BankAccountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BankAccountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}/request-changes": {
+            "post": {
+                "operationId": "admin.v1.partners.applications.request-changes",
+                "description": "One reason per item; the vendor sees reason and message word for word, and gets an SMS and email. Files in\nthe list become needs_change, and every file marked needs_change must be in it. 409 when someone\ndecided first or the vendor sent it again. Needs permission partners.onboarding.approve.",
+                "summary": "Ask the vendor for changes",
+                "tags": [
+                    "Vendor applications",
+                    "RequestChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestChangesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}/approve": {
+            "post": {
+                "operationId": "admin.v1.partners.applications.approve",
+                "description": "Creates the vendor and its owner login exactly once and sends the owner a link to set a password (SMS and\nemail, 48 hours). Final. 409 VENDOR_APPLICATION_DOCUMENTS_NOT_OK until every file is ok,\nVENDOR_TAX_ID_IN_USE, VENDOR_LOGIN_PHONE_TAKEN or VENDOR_LOGIN_EMAIL_TAKEN when another vendor has them,\nVENDOR_APPLICATION_ALREADY_DECIDED when someone was first. Needs permission\npartners.onboarding.approve.",
+                "summary": "Approve a vendor application",
+                "tags": [
+                    "Vendor applications",
+                    "ApproveApplication"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApproveApplicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/partners/applications/{vendorApplication}/reject": {
+            "post": {
+                "operationId": "admin.v1.partners.applications.reject",
+                "description": "Final, but the business may apply again. The vendor gets an SMS and email with the reason; the note is for\nstaff only. 409 VENDOR_APPLICATION_ALREADY_DECIDED when someone was first. Needs permission\npartners.onboarding.approve.",
+                "summary": "Reject a vendor application",
+                "tags": [
+                    "Vendor applications",
+                    "RejectApplication"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorApplication",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor application ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RejectApplicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorApplicationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorApplicationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2826,6 +3451,20 @@
                     "ends_on"
                 ],
                 "title": "AddClosureRequest"
+            },
+            "ApproveApplicationRequest": {
+                "type": "object",
+                "properties": {
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "The submit_count you loaded. If the vendor sent it again since, the answer is 409.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "submit_count"
+                ],
+                "title": "ApproveApplicationRequest"
             },
             "AuditEntryResource": {
                 "type": "object",
@@ -2929,6 +3568,63 @@
                     "request_id"
                 ],
                 "title": "AuditEntryResource"
+            },
+            "BankAccountResource": {
+                "type": "object",
+                "properties": {
+                    "account_number": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "account_number"
+                ],
+                "title": "BankAccountResource"
+            },
+            "BusinessType": {
+                "type": "string",
+                "enum": [
+                    "proprietorship",
+                    "partnership",
+                    "llp",
+                    "private_limited",
+                    "other"
+                ],
+                "title": "BusinessType"
+            },
+            "ChangeItem": {
+                "type": "string",
+                "description": "What staff can ask the vendor to change: a file together with the numbers typed next to it, or one of the other typed details. The file items have the same values as DocumentType.\n",
+                "enum": [
+                    "gst_certificate",
+                    "pan_card",
+                    "fssai_licence",
+                    "bank_proof",
+                    "address_proof",
+                    "drug_licence",
+                    "shop_name",
+                    "legal_name",
+                    "business_type",
+                    "city",
+                    "shop_address",
+                    "sells",
+                    "delivery_mode",
+                    "owner_name",
+                    "owner_email"
+                ],
+                "title": "ChangeItem"
+            },
+            "ChangeReason": {
+                "type": "string",
+                "description": "Why something must be changed. The vendor sees it. Other needs a message.\n",
+                "enum": [
+                    "unreadable",
+                    "expired",
+                    "details_do_not_match",
+                    "wrong_document",
+                    "other"
+                ],
+                "title": "ChangeReason"
             },
             "CityResource": {
                 "type": "object",
@@ -3769,6 +4465,39 @@
                 ],
                 "title": "DeactivateStaffUserRequest"
             },
+            "DeliveryMode": {
+                "type": "string",
+                "description": "Who brings the vendor's orders to the customer.\n| |\n|---|\n| `own_delivery` <br/> The vendor's own riders, from the shop. |\n| `company_delivery` <br/> Our riders pick up at the shop; the vendor pays for it. |\n| `dark_store_stock` <br/> The vendor keeps stock in our dark store, we deliver. |",
+                "enum": [
+                    "own_delivery",
+                    "company_delivery",
+                    "dark_store_stock"
+                ],
+                "title": "DeliveryMode"
+            },
+            "DocumentMark": {
+                "type": "string",
+                "description": "What staff decided about one file. A new file from the vendor starts at to_check again.\n",
+                "enum": [
+                    "to_check",
+                    "ok",
+                    "needs_change"
+                ],
+                "title": "DocumentMark"
+            },
+            "DocumentType": {
+                "type": "string",
+                "description": "The KYC files of an application, in the order staff check them.\n",
+                "enum": [
+                    "gst_certificate",
+                    "pan_card",
+                    "fssai_licence",
+                    "bank_proof",
+                    "address_proof",
+                    "drug_licence"
+                ],
+                "title": "DocumentType"
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -3864,6 +4593,18 @@
                     "password"
                 ],
                 "title": "LoginRequest"
+            },
+            "MarkDocumentRequest": {
+                "type": "object",
+                "properties": {
+                    "mark": {
+                        "$ref": "#/components/schemas/DocumentMark"
+                    }
+                },
+                "required": [
+                    "mark"
+                ],
+                "title": "MarkDocumentRequest"
             },
             "NeighbourAreaResource": {
                 "type": "object",
@@ -4312,6 +5053,18 @@
                 ],
                 "title": "PermissionCode"
             },
+            "ProductGroup": {
+                "type": "string",
+                "description": "What a vendor sells. It decides which licences are needed.\n",
+                "enum": [
+                    "grocery",
+                    "fruits_vegetables",
+                    "dairy",
+                    "frozen",
+                    "basic_medicines"
+                ],
+                "title": "ProductGroup"
+            },
             "RefreshTokenRequest": {
                 "type": "object",
                 "properties": {
@@ -4324,6 +5077,112 @@
                     "refresh_token"
                 ],
                 "title": "RefreshTokenRequest"
+            },
+            "RejectApplicationRequest": {
+                "type": "object",
+                "properties": {
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "The submit_count you loaded. If the vendor sent it again since, the answer is 409.",
+                        "minimum": 1
+                    },
+                    "reason": {
+                        "description": "The vendor sees it.",
+                        "$ref": "#/components/schemas/RejectReason"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only. Required for fake_document and other.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "submit_count",
+                    "reason"
+                ],
+                "title": "RejectApplicationRequest"
+            },
+            "RejectReason": {
+                "type": "string",
+                "description": "Why an application was rejected. The vendor sees it, the internal note never.\n",
+                "enum": [
+                    "fake_document",
+                    "not_eligible",
+                    "duplicate_application",
+                    "city_not_planned",
+                    "vendor_withdrew",
+                    "other"
+                ],
+                "title": "RejectReason"
+            },
+            "RequestChangesRequest": {
+                "type": "object",
+                "properties": {
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "The submit_count you loaded. If the vendor sent it again since, the answer is 409.",
+                        "minimum": 1
+                    },
+                    "changes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "item": {
+                                    "description": "A file with the numbers typed next to it, or another typed detail. Each item once.",
+                                    "$ref": "#/components/schemas/ChangeItem"
+                                },
+                                "reason": {
+                                    "$ref": "#/components/schemas/ChangeReason"
+                                },
+                                "message": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "The vendor sees it word for word. Required when the reason is other.",
+                                    "maxLength": 300
+                                }
+                            },
+                            "required": [
+                                "item",
+                                "reason"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "submit_count",
+                    "changes"
+                ],
+                "title": "RequestChangesRequest"
+            },
+            "RequestedChangeResource": {
+                "type": "object",
+                "properties": {
+                    "item": {
+                        "$ref": "#/components/schemas/ChangeItem"
+                    },
+                    "reason": {
+                        "$ref": "#/components/schemas/ChangeReason"
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "item",
+                    "reason",
+                    "message"
+                ],
+                "title": "RequestedChangeResource"
             },
             "ResetPasswordRequest": {
                 "type": "object",
@@ -6083,6 +6942,576 @@
                     "version"
                 ],
                 "title": "UpdateStoreRequest"
+            },
+            "VendorApplicationDocumentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/DocumentType"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "mime_type": {
+                        "type": "string"
+                    },
+                    "size_bytes": {
+                        "type": "integer"
+                    },
+                    "uploaded_at": {
+                        "type": "string"
+                    },
+                    "mark": {
+                        "$ref": "#/components/schemas/DocumentMark"
+                    },
+                    "marked_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "marked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "file_name",
+                    "mime_type",
+                    "size_bytes",
+                    "uploaded_at",
+                    "mark",
+                    "marked_by",
+                    "marked_at"
+                ],
+                "title": "VendorApplicationDocumentResource"
+            },
+            "VendorApplicationEventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "What it became. submitted with a submit_count of 2 or more = \"Resubmitted\".",
+                        "$ref": "#/components/schemas/VendorApplicationStatus"
+                    },
+                    "submit_count": {
+                        "type": "integer"
+                    },
+                    "by_vendor": {
+                        "type": "boolean",
+                        "description": "Done by the vendor, not by staff."
+                    },
+                    "by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "requested_changes": {
+                        "type": "array",
+                        "description": "What the vendor was asked to change; empty for other steps.",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestedChangeResource"
+                        }
+                    },
+                    "reject_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RejectReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Staff only."
+                    },
+                    "happened_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "submit_count",
+                    "by_vendor",
+                    "by_name",
+                    "requested_changes",
+                    "reject_reason",
+                    "note",
+                    "happened_at"
+                ],
+                "title": "VendorApplicationEventResource"
+            },
+            "VendorApplicationListItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "\"VA-000131\""
+                    },
+                    "shop_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "city": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "delivery_mode": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DeliveryMode"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "documents": {
+                        "type": "object",
+                        "properties": {
+                            "ok": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "required": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "ok",
+                            "required"
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/VendorApplicationStatus"
+                    },
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "2 or more with status submitted = \"Resubmitted\"."
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The last time the vendor sent it."
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "shop_name",
+                    "city",
+                    "delivery_mode",
+                    "documents",
+                    "status",
+                    "submit_count",
+                    "submitted_at"
+                ],
+                "title": "VendorApplicationListItemResource"
+            },
+            "VendorApplicationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "\"VA-000131\""
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/VendorApplicationStatus"
+                    },
+                    "submit_count": {
+                        "type": "integer",
+                        "description": "Send it back when you decide. 2 or more with status submitted = \"Resubmitted\"."
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_decide": {
+                        "type": "boolean",
+                        "description": "You may mark files and decide, and the application waits for a decision."
+                    },
+                    "can_approve": {
+                        "type": "boolean",
+                        "description": "Every file is ok and no other vendor uses the GSTIN or PAN."
+                    },
+                    "private_masked": {
+                        "type": "boolean",
+                        "description": "Tax, licence, bank and contact details are masked for you."
+                    },
+                    "business": {
+                        "type": "object",
+                        "properties": {
+                            "shop_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "legal_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/BusinessType"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "city": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "state": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "state"
+                                ]
+                            },
+                            "building_street": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "area": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "pincode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sells": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductGroup"
+                                }
+                            },
+                            "delivery_mode": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/DeliveryMode"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "gstin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "pan": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drug_licence_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drug_licence_valid_until": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "shop_name",
+                            "legal_name",
+                            "type",
+                            "city",
+                            "building_street",
+                            "area",
+                            "pincode",
+                            "sells",
+                            "delivery_mode",
+                            "gstin",
+                            "pan",
+                            "fssai_number",
+                            "fssai_valid_until",
+                            "drug_licence_number",
+                            "drug_licence_valid_until"
+                        ]
+                    },
+                    "owner": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "Confirmed with a code. Becomes the owner's login."
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "phone",
+                            "email"
+                        ]
+                    },
+                    "bank_account": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "account_number": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Always masked. The full number: reveal-bank-account."
+                            },
+                            "ifsc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "account_number",
+                            "ifsc"
+                        ]
+                    },
+                    "documents": {
+                        "type": "array",
+                        "description": "The newest file of each required kind.",
+                        "items": {
+                            "$ref": "#/components/schemas/VendorApplicationDocumentResource"
+                        }
+                    },
+                    "required_documents": {
+                        "type": "array",
+                        "description": "Every kind of file this business must send.",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentType"
+                        }
+                    },
+                    "documents_ok": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "checks": {
+                        "type": "object",
+                        "description": "Automatic checks: true = fine, false = look closer, null = a value is missing. Only tax_ids_unused blocks approve.",
+                        "properties": {
+                            "pan_matches_gstin": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "gstin_state_matches_city": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "tax_ids_unused": {
+                                "type": "boolean"
+                            },
+                            "bank_name_matches_legal_name": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "pan_matches_gstin",
+                            "gstin_state_matches_city",
+                            "tax_ids_unused",
+                            "bank_name_matches_legal_name"
+                        ]
+                    },
+                    "history": {
+                        "type": "array",
+                        "description": "Newest first. The first line has the open change request or the reject reason.",
+                        "items": {
+                            "$ref": "#/components/schemas/VendorApplicationEventResource"
+                        }
+                    },
+                    "vendor": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The vendor that approve created.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "previous_application": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The rejected application this one follows.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "submit_count",
+                    "submitted_at",
+                    "can_decide",
+                    "can_approve",
+                    "private_masked",
+                    "business",
+                    "owner",
+                    "bank_account",
+                    "documents",
+                    "required_documents",
+                    "documents_ok",
+                    "checks",
+                    "history",
+                    "vendor",
+                    "previous_application",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "VendorApplicationResource"
+            },
+            "VendorApplicationStatus": {
+                "type": "string",
+                "description": "The state machine of a vendor application (KAN-335): draft \u2500\u2500\u25ba submitted \u2500\u2500\u25ba approved               \u25b2  \u2502  \u2514\u2500\u2500\u2500\u2500\u25ba rejected               \u2502  \u25bc        changes_requested  \"Resubmitted\" in the admin web is submitted with a submit count of 2 or more, not a status of its own.\n",
+                "enum": [
+                    "draft",
+                    "submitted",
+                    "changes_requested",
+                    "approved",
+                    "rejected"
+                ],
+                "title": "VendorApplicationStatus"
             }
         },
         "responses": {

@@ -29,6 +29,16 @@ final class VendorStaffException extends ProblemException
         return new self(409, 'VENDOR_STAFF_NOT_INACTIVE', 'Only a deactivated staff member can be reactivated.');
     }
 
+    public static function phoneTaken(): self
+    {
+        return new self(409, 'VENDOR_LOGIN_PHONE_TAKEN', 'This mobile number already belongs to another vendor login.');
+    }
+
+    public static function emailTaken(): self
+    {
+        return new self(409, 'VENDOR_LOGIN_EMAIL_TAKEN', 'This email already belongs to another vendor login.');
+    }
+
     public static function ownerExists(): self
     {
         return new self(409, 'VENDOR_OWNER_EXISTS', 'This vendor already has an owner.');

@@ -44,7 +44,7 @@ final class SystemRoles
                 'description' => 'Runs their city: orders, stores, stock, prices, vendors and city staff.',
                 'scope' => ScopeLevel::City,
                 'patterns' => ['dashboard.*', 'orders.*', 'customers.*', 'inventory.*', 'stores.*', 'pricing.*',
-                    'partners.vendors.*', 'partners.vendor-locations.*', 'partners.vendor-listings.*', 'support.*',
+                    'partners.onboarding.view', 'partners.vendors.*', 'partners.vendor-locations.*', 'partners.vendor-listings.*', 'support.*',
                     'reports.*', 'access.users.*', 'access.scope.*', 'access.roles.view', 'access.audit.view'],
             ],
             'store_manager' => [

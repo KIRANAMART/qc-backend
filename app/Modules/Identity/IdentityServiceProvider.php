@@ -14,6 +14,8 @@ use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\ChecksVendorStatus;
+use App\Modules\Identity\Application\VendorStaff\VendorOwnerAccounts;
+use App\Modules\Identity\Contracts\CreatesVendorOwner;
 use App\Modules\Identity\Contracts\CurrentCustomer;
 use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Identity\Contracts\CurrentStaffScope;
@@ -55,6 +57,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bind(RecordAudit::class, AuditTrail::class);
         // Is a vendor allowed to use the portal? Every vendor counts as active until the VND module binds its own check (KAN-163).
         $this->app->bindIf(ChecksVendorStatus::class, AllVendorsActive::class);
+        // The first login of a new vendor, made when staff approve its application (KAN-314).
+        $this->app->bind(CreatesVendorOwner::class, VendorOwnerAccounts::class);
         // Google ID token check for customer sign-in (KAN-162): "none" = off, "google" = real check (KAN-174).
         $this->app->bind(VerifiesGoogleIdToken::class, function (): VerifiesGoogleIdToken {
             $driver = (string) config('identity.customer.google_driver');

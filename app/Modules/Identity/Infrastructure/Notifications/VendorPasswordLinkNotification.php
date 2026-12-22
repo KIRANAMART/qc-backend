@@ -14,7 +14,7 @@ final class VendorPasswordLinkNotification extends Notification implements Shoul
 {
     use Queueable;
 
-    /** @param  'invite'|'reset'  $kind */
+    /** @param  'invite'|'owner_invite'|'reset'  $kind */
     public function __construct(public readonly string $kind, public readonly string $url) {}
 
     /** @return list<string> */
@@ -25,6 +25,16 @@ final class VendorPasswordLinkNotification extends Notification implements Shoul
 
     public function toMail(object $notifiable): MailMessage
     {
+        if ($this->kind === 'owner_invite') {
+            $hours = (int) config('identity.vendor.invite_hours');
+
+            return (new MailMessage)
+                ->subject('You are approved to sell on KiranaMart')
+                ->line('Your application is approved. Set a password to open the vendor portal, then add your shop location and products.')
+                ->action('Set your password', $this->url)
+                ->line("This link works once and expires in {$hours} hours. Later, use Forgot password on the sign-in page.");
+        }
+
         if ($this->kind === 'invite') {
             $hours = (int) config('identity.vendor.invite_hours');
 

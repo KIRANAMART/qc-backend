@@ -113,6 +113,10 @@ Scope: platform staff see every store, a city head the stores of their cities, a
 - `model:prune` deletes numbers after 12 months (daily, `routes/console.php`).
 - Not built: sending the SMS and deleting the number after it, and an admin list. Find who waits inside a new area with `ST_Covers(boundary, location::geometry)`.
 
+## City names for other modules (KAN-314)
+
+`Stores\Contracts\Cities\FindsCities::byIds()` gives name, state and GST state code for city ids that another module holds (vendor applications).
+
 ### For later tickets
 - **Orders module**: lock `type` after the first order of a store, and show the number of orders in progress in the close, timings and closure dialogs.
 - **Service area screen**: count the saved addresses (`identity.customer_addresses.location`) that a smaller area leaves out, for the "Make the area smaller?" dialog. Needs an Identity contract and a preview endpoint; not built yet.

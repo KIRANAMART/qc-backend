@@ -32,6 +32,7 @@ Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image
 - Customer addresses (KAN-262): `/customer/v1/addresses`, `{address}` is bound among the signed-in customer's own addresses only (404 for others); delivery is checked on every read: [docs/customer-addresses.md](docs/customer-addresses.md). Map points everywhere: `App\Support\Geo\GeoPoint` + cast `PostgisPoint`.
 - Module tables live in their own Postgres schema (`identity.staff_users`); `config/database.php` `search_path` lists every module schema so `migrate:fresh` drops them too.
 - Events between modules go through the transactional outbox (KAN-45): `RecordOutboxEvent` inside the DB transaction, consumers extend `IdempotentConsumer`. Never call SQS or another module's listener directly after a write.
+- Vendor applications (KAN-314, `app/Modules/Partners`): status changes only through `ApplicationFlow`; rules in [docs/vendor-applications.md](docs/vendor-applications.md).
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
 

@@ -45,4 +45,47 @@ enum IndianState: string
     case Ladakh = 'Ladakh';
     case Lakshadweep = 'Lakshadweep';
     case Puducherry = 'Puducherry';
+
+    /** The first two digits of a GSTIN registered in this state. */
+    public function gstCode(): string
+    {
+        return match ($this) {
+            self::JammuAndKashmir => '01',
+            self::HimachalPradesh => '02',
+            self::Punjab => '03',
+            self::Chandigarh => '04',
+            self::Uttarakhand => '05',
+            self::Haryana => '06',
+            self::Delhi => '07',
+            self::Rajasthan => '08',
+            self::UttarPradesh => '09',
+            self::Bihar => '10',
+            self::Sikkim => '11',
+            self::ArunachalPradesh => '12',
+            self::Nagaland => '13',
+            self::Manipur => '14',
+            self::Mizoram => '15',
+            self::Tripura => '16',
+            self::Meghalaya => '17',
+            self::Assam => '18',
+            self::WestBengal => '19',
+            self::Jharkhand => '20',
+            self::Odisha => '21',
+            self::Chhattisgarh => '22',
+            self::MadhyaPradesh => '23',
+            self::Gujarat => '24',
+            self::DadraAndNagarHaveliAndDamanAndDiu => '26',
+            self::Maharashtra => '27',
+            self::Karnataka => '29',
+            self::Goa => '30',
+            self::Lakshadweep => '31',
+            self::Kerala => '32',
+            self::TamilNadu => '33',
+            self::Puducherry => '34',
+            self::AndamanAndNicobarIslands => '35',
+            self::Telangana => '36',
+            self::AndhraPradesh => '37',
+            self::Ladakh => '38',
+        };
+    }
 }

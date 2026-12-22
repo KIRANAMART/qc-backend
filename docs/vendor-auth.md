@@ -34,7 +34,7 @@ Only the owner adds, edits, deactivates or reactivates staff (ticket AC; the wir
 - Routes: `->middleware(['auth:vendor', 'vendor.permission:<code>'])`.
 - A record owned by a vendor implements `App\Modules\Identity\Application\VendorAuth\BelongsToVendor`. If a bound route parameter belongs to another vendor, the middleware answers 404 `NOT_FOUND` (not 403, so ids can't be probed).
 - Lists filter by `$request->user('vendor')->vendor_id` in the query. Never accept `vendor_id` from the client.
-- Suspended vendor: `ChecksVendorStatus` (default `AllVendorsActive`). The VND module binds its own implementation; then login, refresh and every token of that vendor stop working.
+- Suspended vendor: `ChecksVendorStatus` (default `AllVendorsActive`). KAN-315 (suspend a vendor) adds the real check; the interface must then move to `Identity\Contracts`, because other modules may only use contracts; then login, refresh and every token of that vendor stop working.
 
 ## Rules
 
@@ -46,7 +46,9 @@ Only the owner adds, edits, deactivates or reactivates staff (ticket AC; the wir
 - Links: `VENDOR_INVITE_URL` / `VENDOR_PASSWORD_RESET_URL` `?token=...`, sent after commit by SMS (`SmsSender`, `SMS_DRIVER=log` locally) and email when set.
 - Audit log: `vendor_user.created|updated|deactivated|reactivated`, `vendor_auth.login|login_failed (lock)|password_reset`. The audit actor column holds staff ids, so the vendor actor is in `changes.changed_by_vendor_user`.
 
-## First owner (local, until vendor onboarding)
+## First owner
+
+Approving a vendor application creates the owner (docs/vendor-applications.md), through the contract `Identity\Contracts\CreatesVendorOwner`. The SMS and email then say that the shop is approved. For a quick local login without an application:
 
 ```bash
 php artisan migrate
