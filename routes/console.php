@@ -32,3 +32,6 @@ Schedule::command('catalog:refresh-search')->dailyAt('03:45')->timezone('Asia/Ko
 
 // Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
 Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
+
+// Old price files, and price updates that a dead worker left behind (KAN-441)
+Schedule::command('pricing:clean-up')->hourlyAt(35)->onOneServer()->withoutOverlapping();

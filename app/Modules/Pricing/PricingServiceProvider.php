@@ -4,10 +4,58 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing;
 
+use App\Modules\Catalog\Contracts\Listings\FindsListingPrices;
+use App\Modules\Catalog\Contracts\Listings\FollowsListings;
+use App\Modules\Catalog\Contracts\PackSizes\FollowsPackSizes;
+use App\Modules\Catalog\Contracts\StoreGoods\FindsStorePrices;
+use App\Modules\Pricing\Application\Prices\FindStorePrices;
+use App\Modules\Pricing\Application\Prices\FollowNewStores;
+use App\Modules\Pricing\Application\Prices\FollowPackSizes;
+use App\Modules\Pricing\Application\VendorPrices\FindListingPrices;
+use App\Modules\Pricing\Application\VendorPrices\FollowListings;
+use App\Modules\Pricing\Domain\Models\MrpRequest;
+use App\Modules\Pricing\Domain\Models\PriceLimit;
+use App\Modules\Pricing\Domain\Models\PriceRule;
+use App\Modules\Pricing\Infrastructure\Console\CleanUpPricingCommand;
+use App\Modules\Stores\Contracts\Stores\FollowsNewStores;
 use App\Support\Modules\ModuleServiceProvider;
+use Illuminate\Support\Facades\Route;
 
+/** What things cost: store prices, vendor prices, price rules and the price history (KAN-441). Rules: docs/pricing.md. */
 final class PricingServiceProvider extends ModuleServiceProvider
 {
+    public function register(): void
+    {
+        // Instead of the stand-ins of the catalog.
+        $this->app->bind(FindsStorePrices::class, FindStorePrices::class);
+        $this->app->bind(FindsListingPrices::class, FindListingPrices::class);
+        // Told by the catalog and the stores in the transaction of their change.
+        $this->app->tag([FollowPackSizes::class], FollowsPackSizes::class);
+        $this->app->tag([FollowListings::class], FollowsListings::class);
+        $this->app->tag([FollowNewStores::class], FollowsNewStores::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $id = '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}';
+        Route::pattern('pack_size', $id);
+        Route::pattern('listing', $id);
+        Route::pattern('price_rule', $id);
+        Route::bind('price_rule', fn (string $value): PriceRule => PriceRule::query()->findOrFail(strtolower($value)));
+        Route::pattern('price_limit', $id);
+        Route::bind('price_limit', fn (string $value): PriceLimit => PriceLimit::query()->findOrFail(strtolower($value)));
+        // By id or by the number staff see: MR-000031, PF-000031.
+        Route::pattern('mrp_request', "{$id}|[Mm][Rr]-[0-9]{1,9}");
+        Route::bind('mrp_request', fn (string $value): MrpRequest => MrpRequest::query()
+            ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
+            ->firstOrFail());
+        Route::pattern('price_file', "{$id}|[Pp][Ff]-[0-9]{1,9}");
+
+        $this->commands([CleanUpPricingCommand::class]);
+    }
+
     protected function moduleName(): string
     {
         return 'Pricing';

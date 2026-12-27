@@ -27,7 +27,7 @@ The main store is `STORES_MAIN_STORE` (a store code). Empty or unknown = the old
 
 - First seller = default: can sell now, then in stock, then fastest, then cheapest, then we ourselves.
 - `listing_id` and `vendor_id` are null when we sell it. A vendor with two shops counts once, with its best offer.
-- Own prices and stock: Pricing binds `Contracts\StoreGoods\FindsStorePrices` (KAN-83), Inventory binds `FindsStoreStock` (KAN-84). **Until then our own stores show nothing.** The same goes for vendors with `Contracts\Listings\FindsListingPrices` and `FindsListingStock`.
+- Own prices and stock: Pricing binds `Contracts\StoreGoods\FindsStorePrices` (KAN-441, [pricing.md](pricing.md)), Inventory binds `FindsStoreStock` (KAN-84). **Until then our own stores show nothing.** The same goes for vendors with `Contracts\Listings\FindsListingPrices` and `FindsListingStock`.
 
 ## Rules
 

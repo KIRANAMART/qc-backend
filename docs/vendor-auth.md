@@ -23,7 +23,7 @@ Vendor portal users sign in against the Identity module. Each user belongs to ex
 
 | Role | Permissions |
 |---|---|
-| owner (one per vendor, DB unique index) | `staff.view`, `staff.manage`, `orders.view`, `orders.manage`, `orders.pack`, `inventory.view`, `inventory.manage`, `profile.view`, `profile.manage`, `locations.view`, `locations.switch`, `locations.manage`, `listings.view`, `listings.manage` |
+| owner (one per vendor, DB unique index) | `staff.view`, `staff.manage`, `orders.view`, `orders.manage`, `orders.pack`, `inventory.view`, `inventory.manage`, `profile.view`, `profile.manage`, `locations.view`, `locations.switch`, `locations.manage`, `listings.view`, `listings.manage`, `prices.view`, `prices.manage` |
 | manager | everything except `staff.manage`, `profile.manage` and `locations.manage` |
 | packer | `orders.view`, `orders.pack` (no Staff page) |
 

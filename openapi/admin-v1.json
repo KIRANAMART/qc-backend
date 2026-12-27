@@ -3602,6 +3602,368 @@
                 }
             }
         },
+        "/pricing/mrp-requests": {
+            "get": {
+                "operationId": "admin.v1.pricing.mrp-requests.index",
+                "description": "Waiting ones oldest first, 20 per page (max 100). Needs permission catalog.products.edit and the \"All cities\" scope, because\nthe MRP is the same everywhere.",
+                "summary": "List the requests for a new MRP",
+                "tags": [
+                    "MRP requests",
+                    "ListMrpRequests"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Default: waiting.",
+                        "schema": {
+                            "$ref": "#/components/schemas/MrpRequestStatus"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `MrpRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MrpRequestResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/mrp-requests/{mrp_request}": {
+            "get": {
+                "operationId": "admin.v1.pricing.mrp-requests.show",
+                "description": "By id or number (MR-000031). Needs permission catalog.products.edit and the \"All cities\" scope.",
+                "summary": "Show a request for a new MRP",
+                "tags": [
+                    "MRP requests",
+                    "ShowMrpRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "mrp_request",
+                        "in": "path",
+                        "required": true,
+                        "description": "The mrp request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MrpRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MrpRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/mrp-requests/{mrp_request}/approve": {
+            "post": {
+                "operationId": "admin.v1.pricing.mrp-requests.approve",
+                "description": "Changes the MRP in the catalog, for everybody, and answers all vendors that asked for the same. No price goes up by itself:\nold packs may not be sold for more than the MRP printed on them. 409 MRP_REQUEST_DECIDED, or MRP_NOT_HIGHER when the MRP in\nthe catalog went up meanwhile. Needs permission catalog.products.edit and the \"All cities\" scope.",
+                "summary": "Approve a new MRP",
+                "tags": [
+                    "MRP requests",
+                    "ApproveMrpRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "mrp_request",
+                        "in": "path",
+                        "required": true,
+                        "description": "The mrp request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MrpRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MrpRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/mrp-requests/{mrp_request}/reject": {
+            "post": {
+                "operationId": "admin.v1.pricing.mrp-requests.reject",
+                "description": "The vendor gets an SMS and sees the reason and message. 409 MRP_REQUEST_DECIDED. Needs permission catalog.products.edit and\nthe \"All cities\" scope.",
+                "summary": "Reject a new MRP",
+                "tags": [
+                    "MRP requests",
+                    "RejectMrpRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "mrp_request",
+                        "in": "path",
+                        "required": true,
+                        "description": "The mrp request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RejectMrpRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MrpRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MrpRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/catalog/media": {
             "get": {
                 "operationId": "admin.v1.catalog.media.index",
@@ -4190,6 +4552,2044 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/download": {
+            "get": {
+                "operationId": "admin.v1.pricing.prices.download",
+                "description": "A CSV with one line per pack size and store, to change and send back. Up to 5,000 lines, else 409 PRICE_FILE_TOO_LARGE; ask\nfor download-size first. Holds buying costs, so keep it inside the company. Needs permission pricing.price-list.view.",
+                "summary": "Download prices",
+                "tags": [
+                    "Price files",
+                    "DownloadPrices"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "Default: all your stores.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "only",
+                        "in": "query",
+                        "description": "Default: all prices.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "no_price",
+                                "hand",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=utf-8": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/download-size": {
+            "get": {
+                "operationId": "admin.v1.pricing.prices.download-size",
+                "description": "How many lines \"Download prices\" would have with these filters. Needs permission pricing.price-list.view.",
+                "summary": "Size of a download",
+                "tags": [
+                    "Price files",
+                    "ShowDownloadSize"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "Default: all your stores.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "only",
+                        "in": "query",
+                        "description": "Default: all prices.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "no_price",
+                                "hand",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rows": {
+                                                    "type": "integer"
+                                                },
+                                                "pack_sizes": {
+                                                    "type": "integer"
+                                                },
+                                                "stores": {
+                                                    "type": "integer"
+                                                },
+                                                "max_rows": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "rows",
+                                                "pack_sizes",
+                                                "stores",
+                                                "max_rows"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files": {
+            "get": {
+                "operationId": "admin.v1.pricing.price-files.index",
+                "description": "Of the last 90 days, newest first. Without the \"All cities\" scope only your own. Needs permission pricing.price-list.edit.",
+                "summary": "List the price files",
+                "tags": [
+                    "Price files",
+                    "ListPriceFiles"
+                ],
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor, where the list has one.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `PriceFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PriceFileResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.pricing.price-files.store",
+                "description": "Gives a link to send the CSV file to; then call check. Columns: store_code (or a city code for all its stores), sku,\nselling_price (empty = no change, [rule] = back to the rule), buying_cost, note. Up to 5,000 lines and 10 MB. Needs\npermission pricing.price-list.edit.",
+                "summary": "Upload a price file",
+                "tags": [
+                    "Price files",
+                    "StartPriceUpload"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartPriceUploadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PriceUploadResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceUploadResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}": {
+            "get": {
+                "operationId": "admin.v1.pricing.price-files.show",
+                "description": "By id or number (PF-000031): its result, or how far it is. Needs permission pricing.price-list.edit.",
+                "summary": "Show a price file",
+                "tags": [
+                    "Price files",
+                    "ShowPriceFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/rows": {
+            "get": {
+                "operationId": "admin.v1.pricing.price-files.rows",
+                "description": "What each line does, and what is wrong with the ones that are left out. Kept for 30 days. Needs permission\npricing.price-list.edit.",
+                "summary": "List the lines of a price file",
+                "tags": [
+                    "Price files",
+                    "ListPriceFileRows"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "show",
+                        "in": "query",
+                        "description": "problems: left out. look_again: below cost or far from today's price. changes: everything that is or will be saved.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "problems",
+                                "look_again",
+                                "changes"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `PriceFileRowResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PriceFileRowResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/file": {
+            "get": {
+                "operationId": "admin.v1.pricing.price-files.file",
+                "description": "A link to the file as it was sent. 404 FILE_NOT_AVAILABLE after 30 days. Needs permission pricing.price-list.edit.",
+                "summary": "Get the file itself",
+                "tags": [
+                    "Price files",
+                    "OpenPriceFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/error-file": {
+            "get": {
+                "operationId": "admin.v1.pricing.price-files.error-file",
+                "description": "A link to a CSV with every line that was left out, as you sent it, with its line number and what to correct. Correct it\nthere and upload that file. 404 FILE_NOT_AVAILABLE when nothing was left out. Needs permission pricing.price-list.edit.",
+                "summary": "Get the error file",
+                "tags": [
+                    "Price files",
+                    "OpenPriceErrors"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/check": {
+            "post": {
+                "operationId": "admin.v1.pricing.price-files.check",
+                "description": "After the upload, or again later. Nothing is saved yet. A file we can't use gives 400 at once; the lines are checked in the\nbackground, so ask for the file until its status is checked. 409 PRICE_FILE_WRONG_STATUS when it started already. Needs\npermission pricing.price-list.edit.",
+                "summary": "Check a price file",
+                "tags": [
+                    "Price files",
+                    "CheckPriceFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/start": {
+            "post": {
+                "operationId": "admin.v1.pricing.price-files.start",
+                "description": "Or go on after it was stopped or failed. Runs in the background; lines with a problem, and prices that changed after the\ncheck, are left out. 409: PRICE_FILE_CHECK_TOO_OLD after 24 hours, PRICE_FILE_NOTHING_TO_DO, PRICE_FILE_NEEDS_CONFIRMATION\nwithout confirm_look_again, PRICE_FILE_WRONG_STATUS. Needs permission pricing.price-list.edit.",
+                "summary": "Save the checked prices",
+                "tags": [
+                    "Price files",
+                    "StartPriceFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartPriceFileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/price-files/{price_file}/stop": {
+            "post": {
+                "operationId": "admin.v1.pricing.price-files.stop",
+                "description": "Before it started it is cancelled. While it runs it stops after a moment: saved prices stay, and start goes on with the\nrest. 409 PRICE_FILE_WRONG_STATUS when it ended already. Needs permission pricing.price-list.edit.",
+                "summary": "Stop a price file",
+                "tags": [
+                    "Price files",
+                    "StopPriceFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/history": {
+            "get": {
+                "operationId": "admin.v1.pricing.history.index",
+                "description": "Newest first, 50 at a time; go on with meta.next_cursor. For one product in one store, or one listing,\nmeta.lowest_30_days_paise has the lowest price of the last 30 days. Only your cities and stores. Needs permission\npricing.history.view.",
+                "summary": "List price changes",
+                "tags": [
+                    "Price history",
+                    "ListHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "of",
+                        "in": "query",
+                        "description": "Our own stores, or vendors. Default: stores.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "stores",
+                                "vendors"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "vendor_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "listing_id",
+                        "in": "query",
+                        "description": "One product of a vendor at one location.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "pack_size_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Name, SKU or barcode of a product, also hidden ones.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "source",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/PriceSource"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "First and last day, Indian time. Default: the last 7 days. Up to 90 days, or any for one product in one place.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `PriceChangeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PriceChangeResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                },
+                                                "lowest_30_days_paise": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor",
+                                                "lowest_30_days_paise"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/rules": {
+            "get": {
+                "operationId": "admin.v1.pricing.rules.index",
+                "description": "The ones that win first: brand before category before all products, the closest category first; then one store before a city\nbefore all stores. Rules of cities you don't work in are left out. Needs permission pricing.rules.view.",
+                "summary": "List the price rules",
+                "tags": [
+                    "Price rules",
+                    "ListRules"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `RuleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RuleResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.pricing.rules.store",
+                "description": "Prices change at once; more than 500 change in the background, see progress. Prices set by hand stay. 409 PRICE_RULE_EXISTS\nwhen there is one for the same products and stores. 403 for stores outside your cities. Needs permission pricing.rules.create.",
+                "summary": "Add a price rule",
+                "tags": [
+                    "Price rules",
+                    "CreateRule"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`RuleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RuleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/rules/preview": {
+            "post": {
+                "operationId": "admin.v1.pricing.rules.preview",
+                "description": "How many prices a new or changed rule would move, with 3 examples. Nothing is saved. Needs permission pricing.rules.view.",
+                "summary": "Preview a price rule",
+                "tags": [
+                    "Price rules",
+                    "PreviewRule"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreviewRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RulePreviewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RulePreviewResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/rules/{price_rule}": {
+            "get": {
+                "operationId": "admin.v1.pricing.rules.show",
+                "description": "With its progress while many prices still change. Needs permission pricing.rules.view.",
+                "summary": "Show a price rule",
+                "tags": [
+                    "Price rules",
+                    "ShowRule"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_rule",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price rule ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RuleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RuleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.pricing.rules.update",
+                "description": "Send the whole form; also to switch it on or off. Prices it no longer sets go to the next rule that fits, or stay as set by\nhand. 409 PRICE_RULE_VERSION_CONFLICT or PRICE_RULE_EXISTS. Needs permission pricing.rules.edit.",
+                "summary": "Change a price rule",
+                "tags": [
+                    "Price rules",
+                    "UpdateRule"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_rule",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price rule ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RuleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RuleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "admin.v1.pricing.rules.destroy",
+                "description": "Its prices go to the next rule that fits, or stay as set by hand. Look at the removal preview first. Needs permission\npricing.rules.delete.",
+                "summary": "Delete a price rule",
+                "tags": [
+                    "Price rules",
+                    "DeleteRule"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_rule",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price rule ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/rules/{price_rule}/removal": {
+            "get": {
+                "operationId": "admin.v1.pricing.rules.removal",
+                "description": "Which rules take over, and how many prices would stay as set by hand. Needs permission pricing.rules.view.",
+                "summary": "Preview deleting a price rule",
+                "tags": [
+                    "Price rules",
+                    "PreviewRuleRemoval"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_rule",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price rule ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RulePreviewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RulePreviewResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices": {
+            "get": {
+                "operationId": "admin.v1.pricing.prices.index",
+                "description": "Every active pack size of the catalog, with or without a price, A to Z, 20 per page (max 100). meta.status_counts has the\nnumbers for the tabs, for the same search and filters. A store outside your cities is 404. Needs permission\npricing.price-list.view.",
+                "summary": "List the prices of a store",
+                "tags": [
+                    "Prices",
+                    "ListPrices"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "required": true,
+                        "description": "One store at a time. Names: GET /admin/v1/stores.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/PriceListStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a SKU or barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "rule_id",
+                        "in": "query",
+                        "description": "Prices that this rule sets.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "name: A to Z. changed: last changed first.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "changed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StorePriceListItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StorePriceListItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer"
+                                                        },
+                                                        "no_price": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "hand": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "below_cost": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "no_price",
+                                                        "hand",
+                                                        "below_cost"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/back-to-rule": {
+            "post": {
+                "operationId": "admin.v1.pricing.prices.back-to-rule",
+                "description": "Forgets prices set by hand, up to 100 at once. Always 200: failed names the ones without a rule (PRICE_WITHOUT_RULE).\nNeeds permission pricing.price-list.edit.",
+                "summary": "Go back to the rule",
+                "tags": [
+                    "Prices",
+                    "BackToRule"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BackToRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedPricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedPricesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/copy": {
+            "post": {
+                "operationId": "admin.v1.pricing.prices.copy",
+                "description": "From store_id to to_store_ids, up to 100 products. They are set by hand there. Always 200: failed names the ones that did\nnot work, with the same codes as \"Set a price\" and PRICE_NOT_SET. Needs permission pricing.price-list.edit.",
+                "summary": "Copy prices to other stores",
+                "tags": [
+                    "Prices",
+                    "CopyPrices"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CopyPricesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedPricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedPricesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/{pack_size}": {
+            "get": {
+                "operationId": "admin.v1.pricing.prices.show",
+                "description": "Its price in every store you may see, for \"Set price\" and \"Copy to other stores\". Needs permission pricing.price-list.view.",
+                "summary": "Show a pack size in all stores",
+                "tags": [
+                    "Prices",
+                    "ShowPrice"
+                ],
+                "parameters": [
+                    {
+                        "name": "pack_size",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PackSizePricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PackSizePricesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin.v1.pricing.prices.update",
+                "description": "By hand, in one store or several, all or nothing. It stays until somebody goes back to the rule. 409: PRICE_ABOVE_MRP,\nPRICE_BELOW_LIMIT (brand), PRICE_MRP_ONLY, PRICE_WITHOUT_MRP, PRICE_VERSION_CONFLICT, and PRICE_NEEDS_CONFIRMATION when it\nmoves by more than 50% without confirm_unusual. Below the buying cost is allowed. Needs permission pricing.price-list.edit.",
+                "summary": "Set a price",
+                "tags": [
+                    "Prices",
+                    "SetPrice"
+                ],
+                "parameters": [
+                    {
+                        "name": "pack_size",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetPriceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PackSizePricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PackSizePricesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/prices/{pack_size}/new-packs-only": {
+            "post": {
+                "operationId": "admin.v1.pricing.prices.new-packs-only",
+                "description": "After the MRP went up, prices stay below the old MRP, because old packs may not be sold for more. This ends it in the given\nstores: prices of rules and \"MRP only\" brands move up now, prices by hand stay. Needs permission pricing.price-list.edit.",
+                "summary": "Only new packs are left",
+                "tags": [
+                    "Prices",
+                    "SellNewPacksOnly"
+                ],
+                "parameters": [
+                    {
+                        "name": "pack_size",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SellNewPacksOnlyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PackSizePricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PackSizePricesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -7706,6 +10106,192 @@
                 }
             }
         },
+        "/pricing/vendor-limits": {
+            "get": {
+                "operationId": "admin.v1.pricing.vendor-limits.index",
+                "description": "The largest discount vendors may give, the default first. The closest category with a limit counts; a brand can be stricter.\nNeeds permission pricing.rules.view.",
+                "summary": "List the limits for vendors",
+                "tags": [
+                    "Vendor price limits",
+                    "ListLimits"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `LimitResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/LimitResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.pricing.vendor-limits.store",
+                "description": "Also for everything below it. Prices vendors have already stay until they change them. 409 PRICE_LIMIT_EXISTS. Needs\npermission pricing.rules.create and the \"All cities\" scope.",
+                "summary": "Add a limit for a category",
+                "tags": [
+                    "Vendor price limits",
+                    "CreateLimit"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateLimitRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`LimitResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LimitResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/vendor-limits/{price_limit}": {
+            "patch": {
+                "operationId": "admin.v1.pricing.vendor-limits.update",
+                "description": "409 PRICE_LIMIT_VERSION_CONFLICT. Needs permission pricing.rules.edit and the \"All cities\" scope.",
+                "summary": "Change a limit",
+                "tags": [
+                    "Vendor price limits",
+                    "UpdateLimit"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_limit",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price limit ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateLimitRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LimitResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LimitResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "admin.v1.pricing.vendor-limits.destroy",
+                "description": "Then the limit of the category above it counts, or the default. 409 PRICE_LIMIT_IS_DEFAULT for the default itself. Needs\npermission pricing.rules.delete and the \"All cities\" scope.",
+                "summary": "Delete a limit",
+                "tags": [
+                    "Vendor price limits",
+                    "DeleteLimit"
+                ],
+                "parameters": [
+                    {
+                        "name": "price_limit",
+                        "in": "path",
+                        "required": true,
+                        "description": "The price limit ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/partners/vendors": {
             "get": {
                 "operationId": "admin.v1.partners.vendors.index",
@@ -8976,6 +11562,25 @@
                 ],
                 "title": "AuditEntryResource"
             },
+            "BackToRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string"
+                    },
+                    "pack_size_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "pack_size_ids"
+                ],
+                "title": "BackToRuleRequest"
+            },
             "BankAccountResource": {
                 "type": "object",
                 "properties": {
@@ -9255,6 +11860,61 @@
                 ],
                 "title": "ChangeReason"
             },
+            "ChangedPricesResource": {
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pack_size_id": {
+                                    "type": "string"
+                                },
+                                "store_id": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "pack_size_id",
+                                "store_id"
+                            ]
+                        }
+                    },
+                    "failed": {
+                        "type": "array",
+                        "description": "These stay as they were.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pack_size_id": {
+                                    "type": "string"
+                                },
+                                "store_id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "pack_size_id",
+                                "store_id",
+                                "code",
+                                "message"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "done",
+                    "failed"
+                ],
+                "title": "ChangedPricesResource"
+            },
             "CityResource": {
                 "type": "object",
                 "properties": {
@@ -9386,6 +12046,36 @@
                     "reason"
                 ],
                 "title": "CloseStoreRequest"
+            },
+            "CopyPricesRequest": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string"
+                    },
+                    "pack_size_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "to_store_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "confirm_unusual": {
+                        "type": "boolean",
+                        "description": "true = yes, changes of more than 50% are right."
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "pack_size_ids",
+                    "to_store_ids"
+                ],
+                "title": "CopyPricesRequest"
             },
             "CreateAttributeRequest": {
                 "type": "object",
@@ -9631,6 +12321,24 @@
                     "longitude"
                 ],
                 "title": "CreateCityRequest"
+            },
+            "CreateLimitRequest": {
+                "type": "object",
+                "properties": {
+                    "category_id": {
+                        "type": "string"
+                    },
+                    "max_discount_percent": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 90
+                    }
+                },
+                "required": [
+                    "category_id",
+                    "max_discount_percent"
+                ],
+                "title": "CreateLimitRequest"
             },
             "CreateProductRequest": {
                 "type": "object",
@@ -11711,6 +14419,46 @@
                 ],
                 "title": "LabelRole"
             },
+            "LimitResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "category_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = the default, for every category without its own limit."
+                    },
+                    "category_name": {
+                        "type": "string"
+                    },
+                    "max_discount_percent": {
+                        "type": "string"
+                    },
+                    "changed_by_name": {
+                        "type": "string"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "category_id",
+                    "category_name",
+                    "max_discount_percent",
+                    "changed_by_name",
+                    "changed_at",
+                    "version"
+                ],
+                "title": "LimitResource"
+            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -11787,6 +14535,145 @@
                 ],
                 "title": "MergeProductRequestRequest"
             },
+            "MrpRejectReason": {
+                "type": "string",
+                "description": "| |\n|---|\n| `photo_not_readable` <br/>  |\n| `different_product` <br/>  |\n| `not_higher` <br/>  |\n| `other` <br/> Then staff write a message. |",
+                "enum": [
+                    "photo_not_readable",
+                    "different_product",
+                    "not_higher",
+                    "other"
+                ],
+                "title": "MrpRejectReason"
+            },
+            "MrpRequestResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "MR-000031"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/MrpRequestStatus"
+                    },
+                    "pack_size": {
+                        "anyOf": [
+                            {
+                                "description": "With the MRP of today.",
+                                "$ref": "#/components/schemas/PackSizeResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "old_mrp_paise": {
+                        "type": "integer"
+                    },
+                    "mrp_paise": {
+                        "type": "integer"
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "description": "Photo of the printed MRP, a link of a few minutes."
+                    },
+                    "vendor": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name"
+                        ]
+                    },
+                    "also_asked_by": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "sent_at": {
+                        "type": "string"
+                    },
+                    "sent_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reject_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/MrpRejectReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decided_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "pack_size",
+                    "old_mrp_paise",
+                    "mrp_paise",
+                    "photo_url",
+                    "vendor",
+                    "also_asked_by",
+                    "sent_at",
+                    "sent_by_name",
+                    "reject_reason",
+                    "message",
+                    "decided_by_name",
+                    "decided_at"
+                ],
+                "title": "MrpRequestResource"
+            },
+            "MrpRequestStatus": {
+                "type": "string",
+                "enum": [
+                    "waiting",
+                    "approved",
+                    "rejected"
+                ],
+                "title": "MrpRequestStatus"
+            },
             "NeighbourAreaResource": {
                 "type": "object",
                 "properties": {
@@ -11825,6 +14712,131 @@
                     "points"
                 ],
                 "title": "NeighbourAreaResource"
+            },
+            "PackSizePricesResource": {
+                "type": "object",
+                "properties": {
+                    "pack_size": {
+                        "$ref": "#/components/schemas/PackSizeResource"
+                    },
+                    "stores": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StorePriceResource"
+                        }
+                    }
+                },
+                "required": [
+                    "pack_size",
+                    "stores"
+                ],
+                "title": "PackSizePricesResource"
+            },
+            "PackSizeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "brand": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "brand"
+                        ]
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "\"500 ml\""
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "What else tells it apart, e.g. \"Kesar\"."
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "For loose items the highest price allowed."
+                    },
+                    "loose": {
+                        "type": "string"
+                    },
+                    "price_rule": {
+                        "type": "string",
+                        "description": "up_to_mrp | mrp_only | max_discount"
+                    },
+                    "max_discount_percent": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "string",
+                        "description": "False = hidden in the catalog."
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "thumb": {
+                                "type": "string"
+                            },
+                            "card": {
+                                "type": "string"
+                            },
+                            "full": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "thumb",
+                            "card",
+                            "full"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "product",
+                    "label",
+                    "detail",
+                    "sku",
+                    "barcode",
+                    "mrp_paise",
+                    "loose",
+                    "price_rule",
+                    "max_discount_percent",
+                    "active",
+                    "image"
+                ],
+                "title": "PackSizeResource"
             },
             "PackUnit": {
                 "type": "string",
@@ -12247,6 +15259,500 @@
                 ],
                 "title": "PermissionCode"
             },
+            "PreviewRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Leave it out and we make one, like \"Dairy, Bengaluru\".",
+                        "maxLength": 80
+                    },
+                    "applies_to": {
+                        "$ref": "#/components/schemas/RuleTarget"
+                    },
+                    "target_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The category or brand."
+                    },
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city or store."
+                    },
+                    "method": {
+                        "description": "markup: on top of the buying cost. off_mrp: below the MRP.\n\n| |\n|---|\n| `markup` <br/> Percent on top of the buying cost. Without a buying cost the price is the MRP. |\n| `off_mrp` <br/> Percent below the MRP. |",
+                        "$ref": "#/components/schemas/RuleMethod"
+                    },
+                    "percent": {
+                        "type": "number",
+                        "description": "Up to 2 decimals. markup up to 500, off_mrp up to 90.",
+                        "minimum": 0,
+                        "maximum": 90
+                    },
+                    "rounding": {
+                        "description": "nine: the nearest price that ends in 9 rupees, from 20 rupees.\n\n| |\n|---|\n| `none` <br/> To the paisa. |\n| `nearest` <br/> Nearest rupee, 50 paise go up. |\n| `down` <br/>  |\n| `up` <br/>  |\n| `nine` <br/> Nearest price that ends in 9 rupees, from 20 rupees. Below that like nearest. |",
+                        "$ref": "#/components/schemas/Rounding"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "Default: on."
+                    },
+                    "rule_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "applies_to",
+                    "scope_type",
+                    "method",
+                    "percent",
+                    "rounding"
+                ],
+                "title": "PreviewRuleRequest"
+            },
+            "PriceChangeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"Toned milk, 500 ml\". Null = removed from the catalog."
+                    },
+                    "sku": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "store": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
+                        ]
+                    },
+                    "vendor": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name"
+                        ]
+                    },
+                    "listing_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "old_price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null = the first price."
+                    },
+                    "new_price_paise": {
+                        "type": "integer"
+                    },
+                    "mrp_paise": {
+                        "type": "integer",
+                        "description": "On that day."
+                    },
+                    "source": {
+                        "description": "hand | rule | file | mrp: the MRP changed | vendor\n| |\n|---|\n| `hand` <br/>  |\n| `rule` <br/>  |\n| `file` <br/>  |\n| `mrp` <br/> The MRP in the catalog changed. |\n| `vendor` <br/> The vendor changed its own price. |",
+                        "$ref": "#/components/schemas/PriceSource"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = the system."
+                    },
+                    "rule_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "rule_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As it was called then."
+                    },
+                    "price_file_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "changed_at",
+                    "product_id",
+                    "pack_size_id",
+                    "product",
+                    "sku",
+                    "store",
+                    "vendor",
+                    "listing_id",
+                    "location_id",
+                    "old_price_paise",
+                    "new_price_paise",
+                    "mrp_paise",
+                    "source",
+                    "changed_by_name",
+                    "rule_id",
+                    "rule_name",
+                    "price_file_id",
+                    "note"
+                ],
+                "title": "PriceChangeResource"
+            },
+            "PriceFileLinkResource": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "url",
+                    "file_name",
+                    "expires_at"
+                ],
+                "title": "PriceFileLinkResource"
+            },
+            "PriceFileResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "PF-000031"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "checking and running: ask again after a few seconds. checked: waits for start. stopped and failed can go on with start.",
+                        "$ref": "#/components/schemas/PriceFileStatus"
+                    },
+                    "rows": {
+                        "type": "integer",
+                        "description": "Lines in the file."
+                    },
+                    "counts": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Prices, one per store. change: not saved yet.",
+                        "properties": {
+                            "change": {
+                                "type": "integer"
+                            },
+                            "up": {
+                                "type": "integer"
+                            },
+                            "down": {
+                                "type": "integer"
+                            },
+                            "first": {
+                                "type": "integer"
+                            },
+                            "unchanged": {
+                                "type": "integer"
+                            },
+                            "left_out": {
+                                "type": "integer"
+                            },
+                            "left_out_lines": {
+                                "type": "integer"
+                            },
+                            "look_again": {
+                                "type": "integer"
+                            },
+                            "saved": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "change",
+                            "up",
+                            "down",
+                            "first",
+                            "unchanged",
+                            "left_out",
+                            "left_out_lines",
+                            "look_again",
+                            "saved"
+                        ]
+                    },
+                    "problem": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why it failed."
+                    },
+                    "has_file": {
+                        "type": "boolean"
+                    },
+                    "has_error_file": {
+                        "type": "boolean"
+                    },
+                    "created_by_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "checked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "started_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "file_name",
+                    "status",
+                    "rows",
+                    "counts",
+                    "problem",
+                    "has_file",
+                    "has_error_file",
+                    "created_by_name",
+                    "created_at",
+                    "checked_at",
+                    "started_at",
+                    "finished_at"
+                ],
+                "title": "PriceFileResource"
+            },
+            "PriceFileRowResource": {
+                "type": "object",
+                "properties": {
+                    "line": {
+                        "type": "integer"
+                    },
+                    "store_code": {
+                        "type": "string",
+                        "description": "A line with a city code gives one row per store."
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null when the SKU is not known."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/PriceFileRowStatus"
+                    },
+                    "written": {
+                        "type": "string",
+                        "description": "As written in the file."
+                    },
+                    "old_price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "new_price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "to_rule": {
+                        "type": "boolean"
+                    },
+                    "cost_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "look_again": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "unusual: more than 50% away from the price of today.",
+                        "enum": [
+                            "below_cost",
+                            "unusual",
+                            null
+                        ]
+                    },
+                    "problem_column": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "problem": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "line",
+                    "store_code",
+                    "sku",
+                    "product",
+                    "status",
+                    "written",
+                    "old_price_paise",
+                    "new_price_paise",
+                    "to_rule",
+                    "cost_paise",
+                    "look_again",
+                    "problem_column",
+                    "problem"
+                ],
+                "title": "PriceFileRowResource"
+            },
+            "PriceFileRowStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `left_out` <br/> Has a problem, so it is not saved. |\n| `unchanged` <br/>  |\n| `checked` <br/> Fine, waits to be saved. |\n| `saved` <br/>  |",
+                "enum": [
+                    "left_out",
+                    "unchanged",
+                    "checked",
+                    "saved"
+                ],
+                "title": "PriceFileRowStatus"
+            },
+            "PriceFileStatus": {
+                "type": "string",
+                "description": "uploading, checking, checked, running, done. Stopped and failed ones can go on; cancelled = ended before anything was saved.\n",
+                "enum": [
+                    "uploading",
+                    "checking",
+                    "checked",
+                    "running",
+                    "done",
+                    "stopped",
+                    "failed",
+                    "cancelled"
+                ],
+                "title": "PriceFileStatus"
+            },
+            "PriceListStatus": {
+                "type": "string",
+                "description": "Tabs of the store price list.\n",
+                "enum": [
+                    "no_price",
+                    "hand",
+                    "below_cost"
+                ],
+                "title": "PriceListStatus"
+            },
             "PriceRule": {
                 "type": "string",
                 "description": "What sellers may do with the selling price of a brand. Nobody may ever sell above MRP.\n",
@@ -12256,6 +15762,64 @@
                     "max_discount"
                 ],
                 "title": "PriceRule"
+            },
+            "PriceSource": {
+                "type": "string",
+                "description": "Why a price changed, in the price history.\n| |\n|---|\n| `hand` <br/>  |\n| `rule` <br/>  |\n| `file` <br/>  |\n| `mrp` <br/> The MRP in the catalog changed. |\n| `vendor` <br/> The vendor changed its own price. |",
+                "enum": [
+                    "hand",
+                    "rule",
+                    "file",
+                    "mrp",
+                    "vendor"
+                ],
+                "title": "PriceSource"
+            },
+            "PriceUploadResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Of the price file."
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "PF-000031"
+                    },
+                    "method": {
+                        "type": "string",
+                        "const": "PUT"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Send the file itself as the body, without our access token."
+                    },
+                    "headers": {
+                        "type": "object",
+                        "properties": {
+                            "Content-Type": {
+                                "type": "string",
+                                "const": "text/csv"
+                            }
+                        },
+                        "required": [
+                            "Content-Type"
+                        ]
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "method",
+                    "url",
+                    "headers",
+                    "expires_at"
+                ],
+                "title": "PriceUploadResource"
             },
             "ProductGroup": {
                 "type": "string",
@@ -13759,6 +17323,26 @@
                 ],
                 "title": "RejectApplicationRequest"
             },
+            "RejectMrpRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "$ref": "#/components/schemas/MrpRejectReason"
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The vendor reads it word for word. Required for other.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "RejectMrpRequestRequest"
+            },
             "RejectProductRequestRequest": {
                 "type": "object",
                 "properties": {
@@ -13993,6 +17577,308 @@
                 ],
                 "title": "RoleResource"
             },
+            "Rounding": {
+                "type": "string",
+                "description": "| |\n|---|\n| `none` <br/> To the paisa. |\n| `nearest` <br/> Nearest rupee, 50 paise go up. |\n| `down` <br/>  |\n| `up` <br/>  |\n| `nine` <br/> Nearest price that ends in 9 rupees, from 20 rupees. Below that like nearest. |",
+                "enum": [
+                    "none",
+                    "nearest",
+                    "down",
+                    "up",
+                    "nine"
+                ],
+                "title": "Rounding"
+            },
+            "RuleMethod": {
+                "type": "string",
+                "description": "| |\n|---|\n| `markup` <br/> Percent on top of the buying cost. Without a buying cost the price is the MRP. |\n| `off_mrp` <br/> Percent below the MRP. |",
+                "enum": [
+                    "markup",
+                    "off_mrp"
+                ],
+                "title": "RuleMethod"
+            },
+            "RulePreviewResource": {
+                "type": "object",
+                "properties": {
+                    "prices": {
+                        "type": "integer",
+                        "description": "Prices of the rule, one per pack size and store."
+                    },
+                    "go_up": {
+                        "type": "integer"
+                    },
+                    "go_down": {
+                        "type": "integer"
+                    },
+                    "first_prices": {
+                        "type": "integer",
+                        "description": "Without a price until now, so they can go on sale."
+                    },
+                    "set_by_hand": {
+                        "type": "integer",
+                        "description": "Left alone."
+                    },
+                    "below_cost": {
+                        "type": "integer"
+                    },
+                    "without_cost": {
+                        "type": "integer",
+                        "description": "Buying cost not known, so they get the MRP."
+                    },
+                    "without_rule": {
+                        "type": "integer",
+                        "description": "Without another rule: they keep today's price as set by hand."
+                    },
+                    "followed_by": {
+                        "type": "array",
+                        "description": "Names of the rules that take over.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "examples": {
+                        "type": "array",
+                        "description": "Up to 3.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "product": {
+                                    "type": "string"
+                                },
+                                "store": {
+                                    "type": "string"
+                                },
+                                "mrp_paise": {
+                                    "type": "integer"
+                                },
+                                "old_price_paise": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "new_price_paise": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "product",
+                                "store",
+                                "mrp_paise",
+                                "old_price_paise",
+                                "new_price_paise"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "prices",
+                    "go_up",
+                    "go_down",
+                    "first_prices",
+                    "set_by_hand",
+                    "below_cost",
+                    "without_cost",
+                    "without_rule",
+                    "followed_by",
+                    "examples"
+                ],
+                "title": "RulePreviewResource"
+            },
+            "RuleRequest": {
+                "type": "object",
+                "description": "The rule form: create, change, on and off, and the preview.",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Leave it out and we make one, like \"Dairy, Bengaluru\".",
+                        "maxLength": 80
+                    },
+                    "applies_to": {
+                        "$ref": "#/components/schemas/RuleTarget"
+                    },
+                    "target_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The category or brand."
+                    },
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city or store."
+                    },
+                    "method": {
+                        "description": "markup: on top of the buying cost. off_mrp: below the MRP.\n\n| |\n|---|\n| `markup` <br/> Percent on top of the buying cost. Without a buying cost the price is the MRP. |\n| `off_mrp` <br/> Percent below the MRP. |",
+                        "$ref": "#/components/schemas/RuleMethod"
+                    },
+                    "percent": {
+                        "type": "number",
+                        "description": "Up to 2 decimals. markup up to 500, off_mrp up to 90.",
+                        "minimum": 0,
+                        "maximum": 90
+                    },
+                    "rounding": {
+                        "description": "nine: the nearest price that ends in 9 rupees, from 20 rupees.\n\n| |\n|---|\n| `none` <br/> To the paisa. |\n| `nearest` <br/> Nearest rupee, 50 paise go up. |\n| `down` <br/>  |\n| `up` <br/>  |\n| `nine` <br/> Nearest price that ends in 9 rupees, from 20 rupees. Below that like nearest. |",
+                        "$ref": "#/components/schemas/Rounding"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "Default: on."
+                    }
+                },
+                "required": [
+                    "applies_to",
+                    "scope_type",
+                    "method",
+                    "percent",
+                    "rounding"
+                ],
+                "title": "RuleRequest"
+            },
+            "RuleResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "applies_to": {
+                        "$ref": "#/components/schemas/RuleTarget"
+                    },
+                    "target_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "target_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null for all products, or when the category or brand is gone."
+                    },
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "scope_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null for all stores."
+                    },
+                    "method": {
+                        "$ref": "#/components/schemas/RuleMethod"
+                    },
+                    "percent": {
+                        "type": "number"
+                    },
+                    "rounding": {
+                        "$ref": "#/components/schemas/Rounding"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "prices": {
+                        "type": "integer",
+                        "description": "Prices it sets now."
+                    },
+                    "progress": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Pack sizes, while many prices still change in the background. Ask again.",
+                        "properties": {
+                            "done": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "done",
+                            "total"
+                        ]
+                    },
+                    "can_change": {
+                        "type": "boolean",
+                        "description": "False for a rule of all stores when you don't work in all cities."
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "applies_to",
+                    "target_id",
+                    "target_name",
+                    "scope_type",
+                    "scope_id",
+                    "scope_name",
+                    "method",
+                    "percent",
+                    "rounding",
+                    "active",
+                    "prices",
+                    "progress",
+                    "can_change",
+                    "changed_by_name",
+                    "changed_at",
+                    "version"
+                ],
+                "title": "RuleResource"
+            },
+            "RuleScope": {
+                "type": "string",
+                "enum": [
+                    "all",
+                    "city",
+                    "store"
+                ],
+                "title": "RuleScope"
+            },
+            "RuleTarget": {
+                "type": "string",
+                "enum": [
+                    "all",
+                    "category",
+                    "brand"
+                ],
+                "title": "RuleTarget"
+            },
             "SaveOpeningHoursRequest": {
                 "type": "object",
                 "properties": {
@@ -14121,6 +18007,21 @@
                 ],
                 "title": "ScopeLevel"
             },
+            "SellNewPacksOnlyRequest": {
+                "type": "object",
+                "properties": {
+                    "store_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "store_ids"
+                ],
+                "title": "SellNewPacksOnlyRequest"
+            },
             "ServiceAreaMode": {
                 "type": "string",
                 "description": "Radius = a circle around the store pin. Shape = drawn by hand on the map (STR-W3).\n",
@@ -14234,6 +18135,59 @@
                     "neighbours"
                 ],
                 "title": "ServiceAreaResource"
+            },
+            "SetPriceRequest": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string",
+                        "description": "The store that is open on the screen."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Of the price in this store as you loaded it; 0 when it had none.",
+                        "minimum": 0
+                    },
+                    "also_store_ids": {
+                        "type": "array",
+                        "description": "Other stores that get the same.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "price_paise": {
+                        "type": "integer",
+                        "description": "Selling price with GST. Leave it out to change only the buying cost.",
+                        "minimum": 1,
+                        "maximum": 100000000
+                    },
+                    "cost_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "With GST, staff only. Leave it out to keep it, null to forget it.",
+                        "minimum": 1,
+                        "maximum": 100000000
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Shown in the price history.",
+                        "maxLength": 200
+                    },
+                    "confirm_unusual": {
+                        "type": "boolean",
+                        "description": "true = yes, a change of more than 50% is right."
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "version"
+                ],
+                "title": "SetPriceRequest"
             },
             "SoldAs": {
                 "type": "string",
@@ -14567,6 +18521,37 @@
                 ],
                 "title": "StartImportUploadRequest"
             },
+            "StartPriceFileRequest": {
+                "type": "object",
+                "properties": {
+                    "confirm_look_again": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "StartPriceFileRequest"
+            },
+            "StartPriceUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "file_name": {
+                        "type": "string",
+                        "description": "A CSV file.",
+                        "pattern": "\\.csv$",
+                        "maxLength": 150
+                    },
+                    "size_bytes": {
+                        "type": "integer",
+                        "description": "Up to 10 MB (10485760 bytes).",
+                        "minimum": 1,
+                        "maximum": 10485760
+                    }
+                },
+                "required": [
+                    "file_name",
+                    "size_bytes"
+                ],
+                "title": "StartPriceUploadRequest"
+            },
             "StoreCloseReason": {
                 "type": "string",
                 "description": "Why staff closed a store (STR-W2). Other needs a note.\n",
@@ -14701,6 +18686,304 @@
                     "updated_at"
                 ],
                 "title": "StoreListItemResource"
+            },
+            "StorePriceListItemResource": {
+                "type": "object",
+                "properties": {
+                    "pack_size": {
+                        "$ref": "#/components/schemas/PackSizeResource"
+                    },
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "city": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name",
+                            "city"
+                        ]
+                    },
+                    "price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "With GST. Null = no price, so not on sale in this store."
+                    },
+                    "percent_off": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Rounded down."
+                    },
+                    "set_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where the price comes from. brand: sold at MRP only.",
+                        "enum": [
+                            "hand",
+                            "rule",
+                            "brand",
+                            null
+                        ]
+                    },
+                    "by_rule": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the brand or the rules give, also when the price is set by hand. Null = no rule fits.",
+                        "properties": {
+                            "price_paise": {
+                                "type": "integer"
+                            },
+                            "rule_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "rule_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "price_paise",
+                            "rule_id",
+                            "rule_name"
+                        ]
+                    },
+                    "old_mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Set while packs with this lower printed MRP may still be on the shelf: rules stay below it. End it with new-packs-only."
+                    },
+                    "lowest_price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Lowest price the brand allows."
+                    },
+                    "cost_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Buying cost with GST."
+                    },
+                    "below_cost": {
+                        "type": "boolean"
+                    },
+                    "price_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = the system."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back with a change. 0 = nothing saved yet."
+                    }
+                },
+                "required": [
+                    "pack_size",
+                    "store",
+                    "price_paise",
+                    "percent_off",
+                    "set_by",
+                    "by_rule",
+                    "old_mrp_paise",
+                    "lowest_price_paise",
+                    "cost_paise",
+                    "below_cost",
+                    "price_since",
+                    "changed_at",
+                    "changed_by_name",
+                    "version"
+                ],
+                "title": "StorePriceListItemResource"
+            },
+            "StorePriceResource": {
+                "type": "object",
+                "properties": {
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "city": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name",
+                            "city"
+                        ]
+                    },
+                    "price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "With GST. Null = no price, so not on sale in this store."
+                    },
+                    "percent_off": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Rounded down."
+                    },
+                    "set_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where the price comes from. brand: sold at MRP only.",
+                        "enum": [
+                            "hand",
+                            "rule",
+                            "brand",
+                            null
+                        ]
+                    },
+                    "by_rule": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the brand or the rules give, also when the price is set by hand. Null = no rule fits.",
+                        "properties": {
+                            "price_paise": {
+                                "type": "integer"
+                            },
+                            "rule_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "rule_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "price_paise",
+                            "rule_id",
+                            "rule_name"
+                        ]
+                    },
+                    "old_mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Set while packs with this lower printed MRP may still be on the shelf: rules stay below it. End it with new-packs-only."
+                    },
+                    "lowest_price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Lowest price the brand allows."
+                    },
+                    "cost_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Buying cost with GST."
+                    },
+                    "below_cost": {
+                        "type": "boolean"
+                    },
+                    "price_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = the system."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Send it back with a change. 0 = nothing saved yet."
+                    }
+                },
+                "required": [
+                    "store",
+                    "price_paise",
+                    "percent_off",
+                    "set_by",
+                    "by_rule",
+                    "old_mrp_paise",
+                    "lowest_price_paise",
+                    "cost_paise",
+                    "below_cost",
+                    "price_since",
+                    "changed_at",
+                    "changed_by_name",
+                    "version"
+                ],
+                "title": "StorePriceResource"
             },
             "StoreResource": {
                 "type": "object",
@@ -15444,6 +19727,25 @@
                 ],
                 "title": "UpdateImageRequest"
             },
+            "UpdateLimitRequest": {
+                "type": "object",
+                "properties": {
+                    "max_discount_percent": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 90
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "max_discount_percent",
+                    "version"
+                ],
+                "title": "UpdateLimitRequest"
+            },
             "UpdateProductRequest": {
                 "type": "object",
                 "properties": {
@@ -16149,6 +20451,70 @@
                     "permissions"
                 ],
                 "title": "UpdateRoleRequest"
+            },
+            "UpdateRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Leave it out and we make one, like \"Dairy, Bengaluru\".",
+                        "maxLength": 80
+                    },
+                    "applies_to": {
+                        "$ref": "#/components/schemas/RuleTarget"
+                    },
+                    "target_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The category or brand."
+                    },
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city or store."
+                    },
+                    "method": {
+                        "description": "markup: on top of the buying cost. off_mrp: below the MRP.\n\n| |\n|---|\n| `markup` <br/> Percent on top of the buying cost. Without a buying cost the price is the MRP. |\n| `off_mrp` <br/> Percent below the MRP. |",
+                        "$ref": "#/components/schemas/RuleMethod"
+                    },
+                    "percent": {
+                        "type": "number",
+                        "description": "Up to 2 decimals. markup up to 500, off_mrp up to 90.",
+                        "minimum": 0,
+                        "maximum": 90
+                    },
+                    "rounding": {
+                        "description": "nine: the nearest price that ends in 9 rupees, from 20 rupees.\n\n| |\n|---|\n| `none` <br/> To the paisa. |\n| `nearest` <br/> Nearest rupee, 50 paise go up. |\n| `down` <br/>  |\n| `up` <br/>  |\n| `nine` <br/> Nearest price that ends in 9 rupees, from 20 rupees. Below that like nearest. |",
+                        "$ref": "#/components/schemas/Rounding"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "Default: on."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "applies_to",
+                    "scope_type",
+                    "method",
+                    "percent",
+                    "rounding",
+                    "version"
+                ],
+                "title": "UpdateRuleRequest"
             },
             "UpdateStaffAccessRequest": {
                 "type": "object",
