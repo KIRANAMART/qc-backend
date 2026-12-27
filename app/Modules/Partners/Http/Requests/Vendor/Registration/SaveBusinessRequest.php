@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Partners\Http\Requests\Vendor\Registration;
 
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\BusinessType;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Stores\Contracts\Cities\FindsCities;
 use Closure;
 use Illuminate\Support\Str;

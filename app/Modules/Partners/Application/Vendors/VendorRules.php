@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Partners\Application\Vendors;
 
 use App\Modules\Partners\Contracts\CountsOpenVendorOrders;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\DocumentType;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Support\OpeningHours\OpeningCalendar;
 use Illuminate\Validation\ValidationException;

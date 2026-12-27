@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Partners\Domain\Casts;
 
-use App\Modules\Partners\Domain\Enums\ProductGroup;
+use App\Modules\Partners\Contracts\ProductGroup;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Partners\Http\Requests\Admin\Vendors;
 
 use App\Modules\Partners\Application\Vendors\VendorData;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Http\Requests\CleansShopDetails;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

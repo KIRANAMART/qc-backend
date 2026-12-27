@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Partners\Domain\Models;
 
 use App\Modules\Identity\Contracts\BelongsToCityOrStore;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Casts\ProductGroups;
 use App\Modules\Partners\Domain\Enums\AddressProofType;
 use App\Modules\Partners\Domain\Enums\BusinessType;
@@ -12,7 +13,6 @@ use App\Modules\Partners\Domain\Enums\ChangeItem;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\DocumentMark;
 use App\Modules\Partners\Domain\Enums\DocumentType;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Enums\VendorApplicationStatus;
 use App\Modules\Partners\Domain\RequestedChange;
 use Database\Factories\VendorApplicationFactory;

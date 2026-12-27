@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Modules\Partners\Application\Applications\SubmitApplication;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\AddressProofType;
 use App\Modules\Partners\Domain\Enums\BusinessType;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
 use App\Modules\Partners\Domain\Enums\DocumentMark;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Models\VendorApplication;
 use App\Modules\Partners\Domain\Models\VendorApplicationDocument;
 use App\Modules\Stores\Domain\Models\City;

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\DocumentType;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Enums\VendorApplicationStatus as Status;
 
 /*

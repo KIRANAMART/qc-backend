@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Partners\Domain\Enums;
+namespace App\Modules\Partners\Contracts;
 
 /** What a vendor sells. It decides which licences are needed. */
 enum ProductGroup: string

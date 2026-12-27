@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Domain\Models\AuditEntry;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Enums\DeliveryMode;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorEvent;
 use App\Modules\Partners\Domain\Models\VendorLocation;

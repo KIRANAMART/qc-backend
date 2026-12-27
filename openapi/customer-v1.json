@@ -1054,6 +1054,41 @@
                 }
             }
         },
+        "/catalog/categories": {
+            "get": {
+                "operationId": "customer.v1.catalog.categories.index",
+                "description": "Active categories in shop order, up to 3 levels deep. The same tree for every city; it does not say what is in\nstock near the customer. No login needed.",
+                "summary": "List the category tree",
+                "tags": [
+                    "Catalog",
+                    "ListCategories"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CustomerCategoryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomerCategoryResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "customer.v1.health",
@@ -1489,6 +1524,33 @@
                     "delivery"
                 ],
                 "title": "CustomerAddressResource"
+            },
+            "CustomerCategoryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CustomerCategoryResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "children"
+                ],
+                "title": "CustomerCategoryResource"
             },
             "CustomerProfileResource": {
                 "type": "object",

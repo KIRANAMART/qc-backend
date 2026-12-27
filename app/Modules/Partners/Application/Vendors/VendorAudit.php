@@ -6,7 +6,7 @@ namespace App\Modules\Partners\Application\Vendors;
 
 use App\Modules\Identity\Contracts\CurrentVendorUser;
 use App\Modules\Identity\Contracts\RecordAudit;
-use App\Modules\Partners\Domain\Enums\ProductGroup;
+use App\Modules\Partners\Contracts\ProductGroup;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorLocation;
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Partners\Domain\Enums;
 
+use App\Modules\Partners\Contracts\ProductGroup;
+
 /** The KYC files of an application, in the order staff check them. */
 enum DocumentType: string
 {
