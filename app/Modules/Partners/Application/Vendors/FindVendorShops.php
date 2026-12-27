@@ -37,6 +37,11 @@ final class FindVendorShops implements FindsVendorShops
         )])->all();
     }
 
+    public function allIds(): array
+    {
+        return array_values(Vendor::query()->orderBy('id')->pluck('id')->all());
+    }
+
     public function idsByName(string $part): array
     {
         return array_values(Vendor::query()

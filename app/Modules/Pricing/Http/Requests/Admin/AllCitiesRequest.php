@@ -8,7 +8,7 @@ use App\Http\Api\ProblemException;
 use App\Modules\Identity\Contracts\CurrentStaffScope;
 use App\Modules\Pricing\Http\Requests\PricingRequest;
 
-/** Limits of vendors and the MRP count everywhere, so only staff of all cities change them. */
+/** Limits and commission of vendors and the MRP count everywhere, so only staff of all cities work with them. */
 class AllCitiesRequest extends PricingRequest
 {
     public function authorize(CurrentStaffScope $scope): bool

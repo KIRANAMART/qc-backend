@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+use App\Modules\Pricing\Http\Controllers\Admin\Cod\ListCodHistoryController;
+use App\Modules\Pricing\Http\Controllers\Admin\Cod\ListCodSettingsController;
+use App\Modules\Pricing\Http\Controllers\Admin\Cod\RemoveCityCodController;
+use App\Modules\Pricing\Http\Controllers\Admin\Cod\SaveCityCodController;
+use App\Modules\Pricing\Http\Controllers\Admin\Cod\SaveDefaultCodController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\ListCommissionHistoryController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\ListVendorRatesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\RemoveVendorRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\SaveDefaultRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\SaveVendorRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\ShowDefaultRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Commission\ShowVendorRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\ListFeeHistoryController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\ListFeePlacesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\RemoveOwnFeesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\SaveChargesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\SaveDeliveryFeesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Fees\ShowFeesController;
 use App\Modules\Pricing\Http\Controllers\Admin\Files\CheckPriceFileController;
 use App\Modules\Pricing\Http\Controllers\Admin\Files\ListPriceFileRowsController;
 use App\Modules\Pricing\Http\Controllers\Admin\Files\ListPriceFilesController;
@@ -89,4 +107,35 @@ Route::prefix('pricing/mrp-requests')->name('pricing.mrp-requests.')->middleware
     Route::get('{mrp_request}', ShowMrpRequestController::class)->name('show');
     Route::post('{mrp_request}/approve', ApproveMrpRequestController::class)->name('approve');
     Route::post('{mrp_request}/reject', RejectMrpRequestController::class)->name('reject');
+});
+
+// Fees of customers and cash on delivery (KAN-442)  ->  Rules: docs/fees-and-commission.md
+Route::prefix('pricing')->name('pricing.')->middleware('auth:staff')->group(function (): void {
+    $look = 'staff.permission:pricing.fees.view';
+    $change = 'staff.permission:pricing.fees.edit';
+    Route::get('fees', ShowFeesController::class)->middleware($look)->name('fees.show');
+    Route::get('fees/places', ListFeePlacesController::class)->middleware($look)->name('fees.places');
+    Route::get('fees/history', ListFeeHistoryController::class)->middleware($look)->name('fees.history');
+    Route::put('fees/delivery', SaveDeliveryFeesController::class)->middleware($change)->name('fees.delivery.update');
+    Route::put('fees/charges', SaveChargesController::class)->middleware($change)->name('fees.charges.update');
+    Route::post('fees/remove-own', RemoveOwnFeesController::class)->middleware($change)->name('fees.remove-own');
+
+    Route::get('cod', ListCodSettingsController::class)->middleware($look)->name('cod.index');
+    Route::get('cod/history', ListCodHistoryController::class)->middleware($look)->name('cod.history');
+    Route::put('cod/default', SaveDefaultCodController::class)->middleware($change)->name('cod.default.update');
+    Route::put('cod/cities/{city_id}', SaveCityCodController::class)->middleware($change)->name('cod.cities.update');
+    Route::post('cod/cities/{city_id}/remove', RemoveCityCodController::class)->middleware($change)->name('cod.cities.remove');
+});
+
+// Commission of vendors. Finance staff work with it, so it has their permission.
+Route::prefix('pricing/commission')->name('pricing.commission.')->middleware('auth:staff')->group(function (): void {
+    $look = 'staff.permission:finance.commission.view';
+    $change = 'staff.permission:finance.commission.edit';
+    Route::get('/', ShowDefaultRateController::class)->middleware($look)->name('show');
+    Route::get('history', ListCommissionHistoryController::class)->middleware($look)->name('history');
+    Route::put('default', SaveDefaultRateController::class)->middleware($change)->name('default.update');
+    Route::get('vendor-rates', ListVendorRatesController::class)->middleware($look)->name('vendor-rates.index');
+    Route::get('vendor-rates/{vendor_id}', ShowVendorRateController::class)->middleware($look)->name('vendor-rates.show');
+    Route::put('vendor-rates/{vendor_id}', SaveVendorRateController::class)->middleware($change)->name('vendor-rates.update');
+    Route::post('vendor-rates/{vendor_id}/remove', RemoveVendorRateController::class)->middleware($change)->name('vendor-rates.remove');
 });

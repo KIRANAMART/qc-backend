@@ -13,6 +13,9 @@ interface FindsVendorShops
      */
     public function byIds(array $vendorIds): array;
 
+    /** @return list<string> ids of all approved vendors, also suspended ones (KAN-442) */
+    public function allIds(): array;
+
     /** @return list<string> ids of the vendors with this text in their shop name */
     public function idsByName(string $part): array;
 

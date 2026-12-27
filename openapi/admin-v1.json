@@ -1278,6 +1278,353 @@
                 }
             }
         },
+        "/pricing/cod": {
+            "get": {
+                "operationId": "admin.v1.pricing.cod.index",
+                "description": "The default first, then every city A to Z. Staff see only their cities. Needs permission pricing.fees.view.",
+                "summary": "List cash on delivery",
+                "tags": [
+                    "Cash on delivery",
+                    "ListCodSettings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CodResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CodResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/cod/history": {
+            "get": {
+                "operationId": "admin.v1.pricing.cod.history",
+                "description": "Newest first, 50 at a time; go on with meta.next_cursor. Only the default and your cities. Needs permission pricing.fees.view.",
+                "summary": "List changes of cash on delivery",
+                "tags": [
+                    "Cash on delivery",
+                    "ListCodHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "description": "One city only. Leave it out for the default and all cities.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CodChangeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CodChangeResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/cod/default": {
+            "put": {
+                "operationId": "admin.v1.pricing.cod.default.update",
+                "description": "For every city without its own setting. 409 SETTING_VERSION_CONFLICT, or COD_NEEDS_ONLINE_PAYMENT: cash can't go off before online\npayment is live. Needs permission pricing.fees.edit and the \"All cities\" scope.",
+                "summary": "Change the default for cash on delivery",
+                "tags": [
+                    "Cash on delivery",
+                    "SaveDefaultCod"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveCodRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CodResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CodResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/cod/cities/{city_id}": {
+            "put": {
+                "operationId": "admin.v1.pricing.cod.cities.update",
+                "description": "Version 0 gives the city its own setting. Orders that are placed already stay as they are. 409 SETTING_VERSION_CONFLICT or\nCOD_NEEDS_ONLINE_PAYMENT. Needs permission pricing.fees.edit for this city.",
+                "summary": "Change cash on delivery in a city",
+                "tags": [
+                    "Cash on delivery",
+                    "SaveCityCod"
+                ],
+                "parameters": [
+                    {
+                        "name": "city_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveCodRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CodResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CodResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/cod/cities/{city_id}/remove": {
+            "post": {
+                "operationId": "admin.v1.pricing.cod.cities.remove",
+                "description": "Removes its own setting. 409 SETTING_VERSION_CONFLICT or COD_NEEDS_ONLINE_PAYMENT. Needs permission pricing.fees.edit for this\ncity.",
+                "summary": "Use the default for cash on delivery in a city",
+                "tags": [
+                    "Cash on delivery",
+                    "RemoveCityCod"
+                ],
+                "parameters": [
+                    {
+                        "name": "city_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RemoveSettingRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CodResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CodResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/catalog/categories": {
             "get": {
                 "operationId": "admin.v1.catalog.categories.index",
@@ -1993,6 +2340,620 @@
                 }
             }
         },
+        "/pricing/commission": {
+            "get": {
+                "operationId": "admin.v1.pricing.commission.show",
+                "description": "For every vendor without its own rate. Needs permission finance.commission.view and the \"All cities\" scope.",
+                "summary": "Show the default commission",
+                "tags": [
+                    "Commission",
+                    "ShowDefaultRate"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DefaultRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DefaultRateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/commission/history": {
+            "get": {
+                "operationId": "admin.v1.pricing.commission.history",
+                "description": "Newest first, 50 at a time; go on with meta.next_cursor. Needs permission finance.commission.view and the \"All cities\" scope.",
+                "summary": "List changes of the commission",
+                "tags": [
+                    "Commission",
+                    "ListCommissionHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor_id",
+                        "in": "query",
+                        "description": "One vendor only. Leave it out for the default and all vendors.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CommissionChangeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CommissionChangeResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/commission/default": {
+            "put": {
+                "operationId": "admin.v1.pricing.commission.default.update",
+                "description": "Counts for orders placed from now on; older orders keep their rate. The owners of all vendors without their own rate get an SMS and\nan email. 409 SETTING_VERSION_CONFLICT. Needs permission finance.commission.edit and the \"All cities\" scope.",
+                "summary": "Change the default commission",
+                "tags": [
+                    "Commission",
+                    "SaveDefaultRate"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveRateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DefaultRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DefaultRateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/commission/vendor-rates": {
+            "get": {
+                "operationId": "admin.v1.pricing.commission.vendor-rates.index",
+                "description": "A to Z, 20 per page (max 100). All other vendors pay the default. Needs permission finance.commission.view and the \"All cities\"\nscope.",
+                "summary": "List vendors with their own rate",
+                "tags": [
+                    "Commission",
+                    "ListVendorRates"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Shop name or number, like VN-000012.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorRateResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/commission/vendor-rates/{vendor_id}": {
+            "get": {
+                "operationId": "admin.v1.pricing.commission.vendor-rates.show",
+                "description": "Its own rate or the default. Needs permission finance.commission.view and the \"All cities\" scope.",
+                "summary": "Show the commission of a vendor",
+                "tags": [
+                    "Commission",
+                    "ShowVendorRate"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VendorRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorRateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin.v1.pricing.commission.vendor-rates.update",
+                "description": "Version 0 adds one. It stays when the default changes. Counts for orders placed from now on. The owner gets an SMS and an email. 409\nCOMMISSION_RATE_EXISTS or SETTING_VERSION_CONFLICT. Needs permission finance.commission.edit and the \"All cities\" scope.",
+                "summary": "Give a vendor its own rate, or change it",
+                "tags": [
+                    "Commission",
+                    "SaveVendorRate"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveRateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorRateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/pricing/commission/vendor-rates/{vendor_id}/remove": {
+            "post": {
+                "operationId": "admin.v1.pricing.commission.vendor-rates.remove",
+                "description": "For orders placed from now on. The owner gets an SMS and an email. 409 SETTING_VERSION_CONFLICT. Needs permission\nfinance.commission.edit and the \"All cities\" scope.",
+                "summary": "Take a vendor back to the default rate",
+                "tags": [
+                    "Commission",
+                    "RemoveVendorRate"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RemoveRateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VendorRateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorRateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/stores": {
             "get": {
                 "operationId": "admin.v1.stores.index",
@@ -2520,6 +3481,414 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees": {
+            "get": {
+                "operationId": "admin.v1.pricing.fees.show",
+                "description": "The delivery fee, and the small cart and handling fees, that count there: the own ones of the store, else of the city, else the\ndefault. A place outside your cities is 404. Needs permission pricing.fees.view.",
+                "summary": "Show the fees of a place",
+                "tags": [
+                    "Fees",
+                    "ShowFees"
+                ],
+                "parameters": [
+                    {
+                        "name": "scope_type",
+                        "in": "query",
+                        "description": "Default: all.",
+                        "schema": {
+                            "$ref": "#/components/schemas/RuleScope"
+                        }
+                    },
+                    {
+                        "name": "scope_id",
+                        "in": "query",
+                        "description": "The city or store.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PlaceFeesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlaceFeesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees/places": {
+            "get": {
+                "operationId": "admin.v1.pricing.fees.places",
+                "description": "All cities first, then each city A to Z with its stores by code. \"own\" says where a city or store differs. Staff see only their\ncities and stores. Needs permission pricing.fees.view.",
+                "summary": "List places with their fees",
+                "tags": [
+                    "Fees",
+                    "ListFeePlaces"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `PlaceFeesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PlaceFeesResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees/history": {
+            "get": {
+                "operationId": "admin.v1.pricing.fees.history",
+                "description": "Newest first, 50 at a time; go on with meta.next_cursor. Only the default and your cities and stores. Needs permission\npricing.fees.view.",
+                "summary": "List changes of the fees",
+                "tags": [
+                    "Fees",
+                    "ListFeeHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/FeeKind"
+                        }
+                    },
+                    {
+                        "name": "scope_type",
+                        "in": "query",
+                        "description": "Leave it out for all places.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/RuleScope"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "scope_id",
+                        "in": "query",
+                        "description": "The city or store.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `FeeChangeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FeeChangeResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees/delivery": {
+            "put": {
+                "operationId": "admin.v1.pricing.fees.delivery.update",
+                "description": "Send the whole set. Version 0 gives a city or store its own fees. Counts for new bills at once. 409 SETTING_VERSION_CONFLICT. Needs\npermission pricing.fees.edit; the default also the \"All cities\" scope.",
+                "summary": "Save the delivery fee of a place",
+                "tags": [
+                    "Fees",
+                    "SaveDeliveryFees"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveDeliveryFeesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PlaceFeesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlaceFeesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees/charges": {
+            "put": {
+                "operationId": "admin.v1.pricing.fees.charges.update",
+                "description": "Send the whole set. Version 0 gives a city or store its own fees. Counts for new bills at once. 409 SETTING_VERSION_CONFLICT. Needs\npermission pricing.fees.edit; the default also the \"All cities\" scope.",
+                "summary": "Save the small cart and handling fees of a place",
+                "tags": [
+                    "Fees",
+                    "SaveCharges"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveChargesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PlaceFeesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlaceFeesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/fees/remove-own": {
+            "post": {
+                "operationId": "admin.v1.pricing.fees.remove-own",
+                "description": "Only of one kind. Then the fees of its city count, or the default. 409 SETTING_VERSION_CONFLICT. Needs permission\npricing.fees.edit.",
+                "summary": "Remove the own fees of a city or store",
+                "tags": [
+                    "Fees",
+                    "RemoveOwnFees"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RemoveOwnFeesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PlaceFeesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlaceFeesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -12047,6 +13416,242 @@
                 ],
                 "title": "CloseStoreRequest"
             },
+            "CodChangeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "action": {
+                        "description": "added: the first own setting | changed | removed: back to the default\n| |\n|---|\n| `added` <br/> The first setting for this place or vendor. |\n| `changed` <br/>  |\n| `removed` <br/> Back to the city or the default. |",
+                        "$ref": "#/components/schemas/SettingAction"
+                    },
+                    "city_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the default."
+                    },
+                    "city_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "before": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What counted there until then. Null: the first default.",
+                        "properties": {
+                            "enabled": {
+                                "type": "boolean"
+                            },
+                            "max_order_paise": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "enabled",
+                            "max_order_paise"
+                        ]
+                    },
+                    "after": {
+                        "type": "object",
+                        "properties": {
+                            "enabled": {
+                                "type": "boolean"
+                            },
+                            "max_order_paise": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "enabled",
+                            "max_order_paise"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "changed_at",
+                    "changed_by_name",
+                    "action",
+                    "city_id",
+                    "city_name",
+                    "note",
+                    "before",
+                    "after"
+                ],
+                "title": "CodChangeResource"
+            },
+            "CodResource": {
+                "type": "object",
+                "properties": {
+                    "city_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the default for every city without its own setting."
+                    },
+                    "city_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "city_live": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "False: coming soon. Null: the default."
+                    },
+                    "stores": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Dark stores of the city. Null: the default."
+                    },
+                    "own": {
+                        "type": "boolean",
+                        "description": "False: the city uses the default."
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "max_order_paise": {
+                        "type": "integer",
+                        "description": "The most to pay in cash, with fees and after a coupon. Exactly this much is still fine."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "For the next change. 0: no own setting yet."
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "may_edit": {
+                        "type": "boolean"
+                    },
+                    "may_switch_off": {
+                        "type": "boolean",
+                        "description": "False: cash can't be switched off here, because nobody could pay."
+                    }
+                },
+                "required": [
+                    "city_id",
+                    "city_name",
+                    "city_live",
+                    "stores",
+                    "own",
+                    "enabled",
+                    "max_order_paise",
+                    "version",
+                    "changed_by_name",
+                    "changed_at",
+                    "may_edit",
+                    "may_switch_off"
+                ],
+                "title": "CodResource"
+            },
+            "CommissionChangeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "action": {
+                        "description": "added: the first own rate | changed | removed: back to the default\n| |\n|---|\n| `added` <br/> The first setting for this place or vendor. |\n| `changed` <br/>  |\n| `removed` <br/> Back to the city or the default. |",
+                        "$ref": "#/components/schemas/SettingAction"
+                    },
+                    "vendor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the default."
+                    },
+                    "vendor_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vendor_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "old_percent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "What the vendor paid until then. Null: the first default."
+                    },
+                    "new_percent": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "changed_at",
+                    "changed_by_name",
+                    "action",
+                    "vendor_id",
+                    "vendor_number",
+                    "vendor_name",
+                    "note",
+                    "old_percent",
+                    "new_percent"
+                ],
+                "title": "CommissionChangeResource"
+            },
             "CopyPricesRequest": {
                 "type": "object",
                 "properties": {
@@ -13331,6 +14936,85 @@
                 ],
                 "title": "DeactivateStaffUserRequest"
             },
+            "DefaultRateResource": {
+                "type": "object",
+                "properties": {
+                    "percent": {
+                        "type": "number",
+                        "description": "Of the selling price with GST."
+                    },
+                    "gst_percent": {
+                        "type": "integer",
+                        "description": "GST that comes on top of the commission."
+                    },
+                    "vendors": {
+                        "type": "integer"
+                    },
+                    "vendors_on_default": {
+                        "type": "integer",
+                        "description": "They get an SMS and an email when it changes."
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "percent",
+                    "gst_percent",
+                    "vendors",
+                    "vendors_on_default",
+                    "version",
+                    "changed_by_name",
+                    "changed_at"
+                ],
+                "title": "DefaultRateResource"
+            },
+            "DeliveryFeesResource": {
+                "type": "object",
+                "properties": {
+                    "slabs": {
+                        "type": "array",
+                        "description": "The last step that does not start above the item total counts.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "from_paise": {
+                                    "type": "integer"
+                                },
+                                "fee_paise": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "from_paise",
+                                "fee_paise"
+                            ]
+                        }
+                    },
+                    "free_from_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null: never free."
+                    }
+                },
+                "required": [
+                    "slabs",
+                    "free_from_paise"
+                ],
+                "title": "DeliveryFeesResource"
+            },
             "DeliveryMode": {
                 "type": "string",
                 "description": "Who brings the vendor's orders to the customer.\n| |\n|---|\n| `own_delivery` <br/> The vendor's own riders, from the shop. |\n| `company_delivery` <br/> Our riders pick up at the shop; the vendor pays for it. |\n| `dark_store_stock` <br/> The vendor keeps stock in our dark store, we deliver. |",
@@ -13401,6 +15085,156 @@
                     }
                 },
                 "title": "ExportRequest"
+            },
+            "ExtraChargesResource": {
+                "type": "object",
+                "properties": {
+                    "small_cart_on": {
+                        "type": "boolean"
+                    },
+                    "small_cart_below_paise": {
+                        "type": "integer",
+                        "description": "Item totals below this pay the fee."
+                    },
+                    "small_cart_fee_paise": {
+                        "type": "integer"
+                    },
+                    "handling_on": {
+                        "type": "boolean"
+                    },
+                    "handling_fee_paise": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "small_cart_on",
+                    "small_cart_below_paise",
+                    "small_cart_fee_paise",
+                    "handling_on",
+                    "handling_fee_paise"
+                ],
+                "title": "ExtraChargesResource"
+            },
+            "FeeChangeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "action": {
+                        "description": "added: the first own fees | changed | removed: back to the city or the default\n| |\n|---|\n| `added` <br/> The first setting for this place or vendor. |\n| `changed` <br/>  |\n| `removed` <br/> Back to the city or the default. |",
+                        "$ref": "#/components/schemas/SettingAction"
+                    },
+                    "scope_type": {
+                        "type": "string",
+                        "enum": [
+                            "all",
+                            "city",
+                            "store"
+                        ]
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "place_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: all cities."
+                    },
+                    "place_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "delivery_before": {
+                        "anyOf": [
+                            {
+                                "description": "What counted there until then, own or not. Null: the first default.",
+                                "$ref": "#/components/schemas/DeliveryFeesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "delivery_after": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DeliveryFeesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "charges_before": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ExtraChargesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "charges_after": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ExtraChargesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "changed_at",
+                    "changed_by_name",
+                    "action",
+                    "scope_type",
+                    "scope_id",
+                    "place_name",
+                    "place_code",
+                    "note",
+                    "delivery_before",
+                    "delivery_after",
+                    "charges_before",
+                    "charges_after"
+                ],
+                "title": "FeeChangeResource"
+            },
+            "FeeKind": {
+                "type": "string",
+                "description": "Two sets of fees that are kept apart: a city can have its own delivery fee and still use the default for the rest.\n| |\n|---|\n| `delivery` <br/>  |\n| `charges` <br/> Small cart fee and handling fee. |",
+                "enum": [
+                    "delivery",
+                    "charges"
+                ],
+                "title": "FeeKind"
             },
             "FileJobKind": {
                 "type": "string",
@@ -15258,6 +17092,158 @@
                     "settings.flags.edit"
                 ],
                 "title": "PermissionCode"
+            },
+            "PlaceFeesResource": {
+                "type": "object",
+                "properties": {
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: all cities."
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "BLR or BLR-01."
+                    },
+                    "city_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city itself, or the city of the store."
+                    },
+                    "may_edit": {
+                        "type": "boolean"
+                    },
+                    "gst_percent": {
+                        "type": "integer",
+                        "description": "GST that is inside every fee."
+                    },
+                    "delivery": {
+                        "type": "object",
+                        "properties": {
+                            "own": {
+                                "type": "boolean"
+                            },
+                            "from_scope_type": {
+                                "description": "Where the fees come from: the place itself, its city, or all.",
+                                "$ref": "#/components/schemas/RuleScope"
+                            },
+                            "version": {
+                                "type": "integer",
+                                "description": "For the next change of this place. 0: no own fees yet."
+                            },
+                            "changed_by_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Null: the system."
+                            },
+                            "changed_at": {
+                                "type": "string"
+                            },
+                            "fees": {
+                                "$ref": "#/components/schemas/DeliveryFeesResource"
+                            },
+                            "without_own": {
+                                "anyOf": [
+                                    {
+                                        "description": "What counts after \"remove own fees\". Null: nothing to remove.",
+                                        "$ref": "#/components/schemas/DeliveryFeesResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "own",
+                            "from_scope_type",
+                            "version",
+                            "changed_by_name",
+                            "changed_at",
+                            "fees",
+                            "without_own"
+                        ]
+                    },
+                    "charges": {
+                        "type": "object",
+                        "properties": {
+                            "own": {
+                                "type": "boolean"
+                            },
+                            "from_scope_type": {
+                                "description": "Where the fees come from: the place itself, its city, or all.",
+                                "$ref": "#/components/schemas/RuleScope"
+                            },
+                            "version": {
+                                "type": "integer",
+                                "description": "For the next change of this place. 0: no own fees yet."
+                            },
+                            "changed_by_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Null: the system."
+                            },
+                            "changed_at": {
+                                "type": "string"
+                            },
+                            "fees": {
+                                "$ref": "#/components/schemas/ExtraChargesResource"
+                            },
+                            "without_own": {
+                                "anyOf": [
+                                    {
+                                        "description": "What counts after \"remove own fees\". Null: nothing to remove.",
+                                        "$ref": "#/components/schemas/ExtraChargesResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "own",
+                            "from_scope_type",
+                            "version",
+                            "changed_by_name",
+                            "changed_at",
+                            "fees",
+                            "without_own"
+                        ]
+                    }
+                },
+                "required": [
+                    "scope_type",
+                    "scope_id",
+                    "name",
+                    "code",
+                    "city_id",
+                    "may_edit",
+                    "gst_percent",
+                    "delivery",
+                    "charges"
+                ],
+                "title": "PlaceFeesResource"
             },
             "PreviewRuleRequest": {
                 "type": "object",
@@ -17376,6 +19362,89 @@
                 ],
                 "title": "RejectReason"
             },
+            "RemoveOwnFeesRequest": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/FeeKind"
+                    },
+                    "scope_type": {
+                        "type": "string",
+                        "description": "The default can be changed, not removed.",
+                        "enum": [
+                            "city",
+                            "store"
+                        ]
+                    },
+                    "scope_id": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the place or vendor has nothing of its own yet.",
+                        "minimum": 1
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "kind",
+                    "scope_type",
+                    "scope_id",
+                    "version"
+                ],
+                "title": "RemoveOwnFeesRequest"
+            },
+            "RemoveRateRequest": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded.",
+                        "minimum": 1
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history. The vendor never sees it.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "version"
+                ],
+                "title": "RemoveRateRequest"
+            },
+            "RemoveSettingRequest": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the place or vendor has nothing of its own yet.",
+                        "minimum": 1
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "version"
+                ],
+                "title": "RemoveSettingRequest"
+            },
             "ReorderCategoriesRequest": {
                 "type": "object",
                 "properties": {
@@ -17879,6 +19948,173 @@
                 ],
                 "title": "RuleTarget"
             },
+            "SaveChargesRequest": {
+                "type": "object",
+                "properties": {
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city or store."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the place or vendor has nothing of its own yet.",
+                        "minimum": 0
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history.",
+                        "maxLength": 200
+                    },
+                    "small_cart_on": {
+                        "type": "boolean",
+                        "description": "Send the amounts also when a fee is off: they are kept for later."
+                    },
+                    "small_cart_below_paise": {
+                        "type": "integer",
+                        "description": "Item totals below this pay the fee, before a coupon. Whole rupees, \u20b91 to \u20b91,000.",
+                        "minimum": 100,
+                        "maximum": 100000
+                    },
+                    "small_cart_fee_paise": {
+                        "type": "integer",
+                        "description": "With GST. Whole rupees, \u20b91 to \u20b9200.",
+                        "minimum": 100,
+                        "maximum": 20000
+                    },
+                    "handling_on": {
+                        "type": "boolean"
+                    },
+                    "handling_fee_paise": {
+                        "type": "integer",
+                        "description": "With GST. Whole rupees, \u20b91 to \u20b950.",
+                        "minimum": 100,
+                        "maximum": 5000
+                    }
+                },
+                "required": [
+                    "scope_type",
+                    "version",
+                    "small_cart_on",
+                    "small_cart_below_paise",
+                    "small_cart_fee_paise",
+                    "handling_on",
+                    "handling_fee_paise"
+                ],
+                "title": "SaveChargesRequest"
+            },
+            "SaveCodRequest": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "max_order_paise": {
+                        "type": "integer",
+                        "description": "The most to pay in cash: the whole bill, with fees and after a coupon. Whole rupees, \u20b9100 to \u20b950,000. Send it also when cash is off.",
+                        "minimum": 10000,
+                        "maximum": 5000000
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the place or vendor has nothing of its own yet.",
+                        "minimum": 0
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "enabled",
+                    "max_order_paise",
+                    "version"
+                ],
+                "title": "SaveCodRequest"
+            },
+            "SaveDeliveryFeesRequest": {
+                "type": "object",
+                "properties": {
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "scope_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The city or store."
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the place or vendor has nothing of its own yet.",
+                        "minimum": 0
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history.",
+                        "maxLength": 200
+                    },
+                    "slabs": {
+                        "type": "array",
+                        "description": "1 to 5 steps. The last one that does not start above the item total counts.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "from_paise": {
+                                    "type": "integer",
+                                    "description": "Item total before a coupon and fees. Whole rupees up to \u20b910,000; the first is 0, each one is above the one before.",
+                                    "minimum": 0,
+                                    "maximum": 1000000
+                                },
+                                "fee_paise": {
+                                    "type": "integer",
+                                    "description": "With GST. Whole rupees, \u20b90 to \u20b9200.",
+                                    "minimum": 0,
+                                    "maximum": 20000
+                                }
+                            },
+                            "required": [
+                                "from_paise",
+                                "fee_paise"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 5
+                    },
+                    "free_from_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Above the last step, up to \u20b910,000. Null: never free.",
+                        "minimum": 100,
+                        "maximum": 1000000
+                    }
+                },
+                "required": [
+                    "scope_type",
+                    "version",
+                    "slabs",
+                    "free_from_paise"
+                ],
+                "title": "SaveDeliveryFeesRequest"
+            },
             "SaveOpeningHoursRequest": {
                 "type": "object",
                 "properties": {
@@ -17938,6 +20174,35 @@
                     "version"
                 ],
                 "title": "SaveOpeningHoursRequest"
+            },
+            "SaveRateRequest": {
+                "type": "object",
+                "properties": {
+                    "percent": {
+                        "type": "number",
+                        "description": "Up to 2 decimals, 0 to 50.",
+                        "minimum": 0,
+                        "maximum": 50
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "The one you loaded. 0: the vendor has no own rate yet.",
+                        "minimum": 0
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For staff, in the change history. The vendor never sees it.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "percent",
+                    "version"
+                ],
+                "title": "SaveRateRequest"
             },
             "SaveServiceAreaRequest": {
                 "type": "object",
@@ -18188,6 +20453,16 @@
                     "version"
                 ],
                 "title": "SetPriceRequest"
+            },
+            "SettingAction": {
+                "type": "string",
+                "description": "| |\n|---|\n| `added` <br/> The first setting for this place or vendor. |\n| `changed` <br/>  |\n| `removed` <br/> Back to the city or the default. |",
+                "enum": [
+                    "added",
+                    "changed",
+                    "removed"
+                ],
+                "title": "SettingAction"
             },
             "SoldAs": {
                 "type": "string",
@@ -21787,6 +24062,78 @@
                     "last_login_at"
                 ],
                 "title": "VendorPersonResource"
+            },
+            "VendorRateResource": {
+                "type": "object",
+                "properties": {
+                    "vendor_id": {
+                        "type": "string"
+                    },
+                    "vendor_number": {
+                        "type": "string",
+                        "description": "VN-000012"
+                    },
+                    "vendor_name": {
+                        "type": "string"
+                    },
+                    "city_id": {
+                        "type": "string"
+                    },
+                    "city_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "False: suspended."
+                    },
+                    "own": {
+                        "type": "boolean",
+                        "description": "False: the vendor pays the default."
+                    },
+                    "percent": {
+                        "type": "number",
+                        "description": "What counts now."
+                    },
+                    "default_percent": {
+                        "type": "number"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "For the next change. 0: no own rate yet."
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system, or no own rate."
+                    },
+                    "changed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: no own rate."
+                    }
+                },
+                "required": [
+                    "vendor_id",
+                    "vendor_number",
+                    "vendor_name",
+                    "city_id",
+                    "city_name",
+                    "active",
+                    "own",
+                    "percent",
+                    "default_percent",
+                    "version",
+                    "changed_by_name",
+                    "changed_at"
+                ],
+                "title": "VendorRateResource"
             },
             "VendorResource": {
                 "type": "object",

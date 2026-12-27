@@ -6,6 +6,7 @@ namespace App\Modules\Pricing\Application\Rules;
 
 use App\Http\Api\ProblemException;
 use App\Modules\Identity\Contracts\CurrentStaffScope;
+use App\Modules\Pricing\Application\Shared\PlaceAccess;
 use App\Modules\Pricing\Application\Shared\StoresInScope;
 use App\Modules\Pricing\Domain\Enums\RuleScope;
 use App\Modules\Pricing\Domain\Models\PriceRule;
@@ -19,15 +20,12 @@ final class RuleAccess
     public function __construct(
         private readonly CurrentStaffScope $scope,
         private readonly StoresInScope $stores,
+        private readonly PlaceAccess $places,
     ) {}
 
     public function mayChange(RuleScope $type, ?string $id): bool
     {
-        return $this->scope->coversAllCities() || match ($type) {
-            RuleScope::All => false,
-            RuleScope::City => in_array($id, $this->scope->cityIds() ?? [], true),
-            RuleScope::Store => isset($this->stores->all()[(string) $id]),
-        };
+        return $this->places->mayChange($type, $id);
     }
 
     public function mustChange(RuleScope $type, ?string $id): void

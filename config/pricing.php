@@ -26,6 +26,15 @@ return [
         'page_url' => env('PRICING_FILES_URL', 'http://localhost:3000/dashboard/pricing/price-lists/import'),
     ],
 
+    // Fees, commission and cash on delivery (KAN-442). The amounts are in the database; staff change them.
+    'settings' => [
+        // Not confirmed by a CA yet. The GST is inside the fees and comes on top of the commission.
+        'fees_gst_percent' => (int) env('PRICING_FEES_GST_PERCENT', 18),
+        'commission_gst_percent' => (int) env('PRICING_COMMISSION_GST_PERCENT', 18),
+        // A change clears the cache at once. This is only the longest time an old value lasts if that fails.
+        'cache_seconds' => 60,
+    ],
+
     'history' => [
         // Days that one question may cover, unless it is about one product in one store.
         'max_days' => 90,

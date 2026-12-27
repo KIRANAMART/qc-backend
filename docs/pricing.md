@@ -1,6 +1,6 @@
 # Prices (KAN-441, with KAN-469 to KAN-472)
 
-Selling prices of our own stores and of vendors. Code: `app/Modules/Pricing`. All money is integer paise **with GST**. The defaults come from the wireframes KAN-437 to KAN-440. Not here: fees (KAN-442), coupons (KAN-443) and the bill (KAN-444).
+Selling prices of our own stores and of vendors. Code: `app/Modules/Pricing`. All money is integer paise **with GST**. The defaults come from the wireframes KAN-437 to KAN-440. Not here: fees, commission and cash on delivery (KAN-442, [fees-and-commission.md](fees-and-commission.md)), coupons (KAN-443) and the bill (KAN-444).
 
 ## Two kinds of prices
 

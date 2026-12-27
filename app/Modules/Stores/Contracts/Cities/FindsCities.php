@@ -12,4 +12,7 @@ interface FindsCities
      * @return array<string, CitySummary> city id => city; unknown ids are left out
      */
     public function byIds(array $ids): array;
+
+    /** @return array<string, CitySummary> city id => city, A to Z; also cities that are not live yet (KAN-442) */
+    public function all(): array;
 }

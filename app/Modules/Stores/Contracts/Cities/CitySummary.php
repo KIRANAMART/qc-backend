@@ -19,6 +19,10 @@ final readonly class CitySummary
         /** First two digits of every GSTIN of that state, e.g. 29 for Karnataka. */
         public string $gstStateCode,
         public GeoPoint $centre,
+        /** BLR, the first part of its store codes. */
+        public string $code,
+        /** False = coming soon: nobody can order there yet. */
+        public bool $live,
     ) {}
 
     public function reaches(GeoPoint $point): bool
