@@ -64,6 +64,8 @@ On EKS the pod's IAM role gives SQS access; leave `AWS_ACCESS_KEY_ID`/`AWS_SECRE
 
 Manual run: `php artisan outbox:dispatch`.
 
+Which queues Horizon works on depends on `APP_ENV` (`environments` in `config/horizon.php`). `*` covers `dev`, `staging` and `prod` (KAN-381). Check a running worker with `php artisan horizon:supervisors`: it must list `supervisor-1`, `supervisor-media` and `supervisor-files`.
+
 ## Horizon dashboard
 
 `/horizon`. Local: open. Everywhere else: browser login with `HORIZON_ADMIN_USER` and the bcrypt hash in `HORIZON_ADMIN_PASSWORD_HASH` (from AWS Secrets Manager). Not set = closed. Hash: `php -r "echo password_hash('pw', PASSWORD_BCRYPT), PHP_EOL;"`; in `.env` put the hash in single quotes. Replace with the admin role check when backend admin auth exists.

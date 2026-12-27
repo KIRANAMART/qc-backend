@@ -269,6 +269,16 @@ return [
             'supervisor-media' => [],
             'supervisor-files' => [],
         ],
+
+        // Every other APP_ENV: the cluster uses "dev", later "staging" and "prod". Without an entry that fits,
+        // Horizon starts but works on no queue (KAN-381). Keep it last: Horizon takes the first name that fits.
+        '*' => [
+            'supervisor-1' => [
+                'maxProcesses' => 3,
+            ],
+            'supervisor-media' => [],
+            'supervisor-files' => [],
+        ],
     ],
 
     /*
