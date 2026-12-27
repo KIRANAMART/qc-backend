@@ -16,12 +16,17 @@ use App\Modules\Catalog\Application\Listings\RemoveListingsOfLocation;
 use App\Modules\Catalog\Application\Media\EditsPictures;
 use App\Modules\Catalog\Application\Products\CountProducts;
 use App\Modules\Catalog\Application\Products\CountsProducts;
+use App\Modules\Catalog\Application\Shop\LoadRange;
+use App\Modules\Catalog\Application\StoreGoods\NoStorePricesYet;
+use App\Modules\Catalog\Application\StoreGoods\NoStoreStockYet;
 use App\Modules\Catalog\Contracts\Listings\CountsOpenListingOrders;
 use App\Modules\Catalog\Contracts\Listings\FindsListingPrices;
 use App\Modules\Catalog\Contracts\Listings\FindsListings;
 use App\Modules\Catalog\Contracts\Listings\FindsListingStock;
 use App\Modules\Catalog\Contracts\Listings\FindsOffers;
 use App\Modules\Catalog\Contracts\Listings\MarksListingsReady;
+use App\Modules\Catalog\Contracts\StoreGoods\FindsStorePrices;
+use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
 use App\Modules\Catalog\Domain\Enums\FileJobKind;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\Brand;
@@ -54,8 +59,12 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(FindsListingPrices::class, NoListingPricesYet::class);
         $this->app->bindIf(FindsListingStock::class, NoListingStockYet::class);
         $this->app->bindIf(CountsOpenListingOrders::class, NoListingOrdersYet::class);
+        // What we sell ourselves (KAN-372). Inventory and Pricing bind the real two.
+        $this->app->bindIf(FindsStoreStock::class, NoStoreStockYet::class);
+        $this->app->bindIf(FindsStorePrices::class, NoStorePricesYet::class);
         $this->app->tag([RemoveListingsOfLocation::class], CleansUpRemovedLocation::class);
         $this->app->when(CustomerCategoryCache::class)->needs('$seconds')->giveConfig('catalog.category_cache_seconds');
+        $this->app->when(LoadRange::class)->needs('$seconds')->giveConfig('catalog.shop.range_seconds');
     }
 
     public function boot(): void
@@ -79,6 +88,9 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Route::bind('product_request', fn (string $value): VendorProductRequest => VendorProductRequest::query()
             ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
             ->firstOrFail());
+
+        // Customer pages: /category/toned-milk.
+        Route::pattern('category_slug', '[a-z0-9-]{1,80}');
 
         // Vendor routes: vendor.permission answers 404 for a listing or request of another vendor (BelongsToVendor).
         Route::pattern('vendor_listing', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');

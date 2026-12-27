@@ -100,6 +100,7 @@ Scope: platform staff see every store, a city head the stores of their cities, a
 
 - These fields speak only about our own stores. `vendor_locations` lists the vendors that deliver to the point too, also when `serviceable` is false (KAN-317): `id`, `vendor_id`, `shop_name`, `open_now`, `eta_minutes`, `next_opening_at`, `closure_name`; open now first, then the nearest. Only in live cities. The Partners module answers through `FindsVendorLocations`: [vendor-locations.md](vendor-locations.md).
 - Other modules (Cart, Orders) use the contract `Stores\Contracts\Serviceability\ChecksServiceability`. Check again at checkout.
+- Pages that also work without a place (home, category, product) use `FindsShopPlace`: [shop.md](shop.md).
 - `eta_minutes` is the promise for own stores: `STORES_DELIVERY_MINUTES` (default 15, `config/stores.php`).
 - It is a POST so the exact location of a customer never lands in a URL or access log. Sentry gets no request bodies either (`config/sentry.php`).
 - A test with 500 stores keeps the median under 50 ms.

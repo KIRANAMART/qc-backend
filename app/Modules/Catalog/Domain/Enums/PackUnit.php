@@ -17,15 +17,21 @@ enum PackUnit: string
     /** The same text for the same amount: 0.5 l and 500 ml both give "volume 500.000". */
     public function amount(float $size): string
     {
-        [$kind, $factor] = match ($this) {
-            self::Gram => ['weight', 1],
-            self::Kilogram => ['weight', 1000],
-            self::Millilitre => ['volume', 1],
-            self::Litre => ['volume', 1000],
-            self::Piece => ['piece', 1],
-            self::Pack => ['pack', 1],
-        };
+        [$kind, $amount] = $this->measure($size);
 
-        return $kind.' '.number_format($size * $factor, 3, '.', '');
+        return $kind.' '.number_format($amount, 3, '.', '');
+    }
+
+    /** @return array{'weight'|'volume'|'piece'|'pack', float} in grams, millilitres or pieces */
+    public function measure(float $size): array
+    {
+        return match ($this) {
+            self::Gram => ['weight', $size],
+            self::Kilogram => ['weight', $size * 1000],
+            self::Millilitre => ['volume', $size],
+            self::Litre => ['volume', $size * 1000],
+            self::Piece => ['piece', $size],
+            self::Pack => ['pack', $size],
+        };
     }
 }

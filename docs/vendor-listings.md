@@ -39,7 +39,7 @@ It is worked out when it is read, only in `ListingQuery`. The first one that fit
 
 ## What customers get
 
-`FindsOffers::at($serviceability)` gives the offers per pack size, the default seller first (decision A17): can sell now, then fastest, then cheapest. Suspended vendors, paused, unfinished and stopped listings are never in it. The customer pages come with KAN-372.
+`FindsOffers::at($serviceability)` gives the offers per pack size, the default seller first (decision A17): can sell now, then fastest, then cheapest. Suspended vendors, paused, unfinished and stopped listings are never in it. Since KAN-372 our own store is in it too, with `listingId` and `vendorId` null. Customer pages: [shop.md](shop.md).
 
 ## Asking for a new product
 

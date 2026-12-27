@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Observability\HideDeliveryLocation;
+
 /**
  * Sentry Laravel SDK configuration file.
  *
@@ -52,6 +54,10 @@ return [
 
     // Request bodies hold passwords, phone numbers and the customer's exact location (KAN-261): never send them.
     'max_request_body_size' => 'none',
+
+    // The delivery location of a customer comes in a header (KAN-372). Sentry never gets it.
+    'before_send' => [HideDeliveryLocation::class, 'from'],
+    'before_send_transaction' => [HideDeliveryLocation::class, 'from'],
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#send_default_pii
     'send_default_pii' => env('SENTRY_SEND_DEFAULT_PII', false),

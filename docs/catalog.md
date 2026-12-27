@@ -75,7 +75,7 @@ Every change runs in `CatalogTransaction`, which takes one lock for all masters.
 
 ## For later tickets
 
-- **KAN-372 (customer catalog):** the customer tree has all active categories, also those with nothing to buy.
+- The customer tree has all active categories, also those with nothing to buy. Menus of a place: [shop.md](shop.md).
 - **KAN-83 (pricing):** apply `price_rule`.
 - **KAN-380:** seeds the first tree.
 

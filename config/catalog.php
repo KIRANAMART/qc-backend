@@ -12,6 +12,13 @@ return [
     // The customer category tree is cleared on every change. This is only the limit if clearing ever fails.
     'category_cache_seconds' => (int) env('CATALOG_CATEGORY_CACHE_SECONDS', 600),
 
+    // Customer pages (KAN-372).
+    'shop' => [
+        // How long the list of what is sold at a place is kept. Prices and stock in lists are at most this old; the
+        // cards themselves are read fresh.
+        'range_seconds' => (int) env('CATALOG_RANGE_SECONDS', 60),
+    ],
+
     // Attributes made by staff, next to the five built in ones.
     'max_own_attributes' => 30,
 

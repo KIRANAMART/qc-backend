@@ -40,6 +40,13 @@ final class CheckServiceability implements ChecksServiceability
             ->withVendorLocations($this->vendorLocations($latitude, $longitude));
     }
 
+    /** What people next to this store get, whatever its area is. */
+    public function atStore(DarkStore $store): Serviceability
+    {
+        return $this->fromStore($store)
+            ->withVendorLocations($this->vendorLocations($store->location->latitude, $store->location->longitude));
+    }
+
     /** @return list<ServiceableVendorLocation> */
     private function vendorLocations(float $latitude, float $longitude): array
     {

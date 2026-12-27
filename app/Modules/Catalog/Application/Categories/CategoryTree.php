@@ -111,6 +111,19 @@ final class CategoryTree
         return array_all($this->path($category), fn (Category $step): bool => $step->status === CatalogStatus::Active);
     }
 
+    /** @return list<string> ids of this category and everything below it that customers see, without one: of all */
+    public function visibleIds(?Category $from = null): array
+    {
+        $categories = $from === null ? $this->inOrder() : $this->branch($from);
+
+        return array_values(array_map(fn (Category $category): string => $category->id, array_filter($categories, $this->isVisible(...))));
+    }
+
+    public function bySlug(string $slug): ?Category
+    {
+        return array_find($this->byId, fn (Category $category): bool => $category->slug === $slug);
+    }
+
     /**
      * Fingerprint of the categories under one parent and their order. It changes when one is added, removed or moved,
      * so a reorder that started from an older picture is noticed.
