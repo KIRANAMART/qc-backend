@@ -33,6 +33,15 @@ What products are sorted and described by. Products: [products.md](products.md),
 
 `CustomerCategoryCache` keeps the active tree in the shared cache. Each change starts a new round after its commit, and the tree is stored under the round it was read in, so a slow reader can never bring the old tree back. `CATALOG_CATEGORY_CACHE_SECONDS` (600) is only the limit if clearing ever fails. **Whoever changes what this tree shows must call `clearAfterCommit()`.**
 
+### Starter tree
+
+`php artisan catalog:seed-categories` adds the first 75 categories (KAN-380): 11 main ones, at least one per product group. The list is `app/Modules/Catalog/Database/Starter/categories.php`. It is run by hand, once per environment.
+
+- It only adds what is missing, so it can run again. A category is known by its web address: one that staff renamed, moved or hid stays as it is, and one they deleted does not come back.
+- One added by hand under the same parent with the same name is used, not doubled.
+- What can't be added (for example, the parent holds products) is printed, the rest goes on.
+- The audit entries have the actor System. No brands or tax classes are added.
+
 ## Brands
 
 - The name is unique ignoring case, spaces and dots.
@@ -77,6 +86,5 @@ Every change runs in `CatalogTransaction`, which takes one lock for all masters.
 
 - The customer tree has all active categories, also those with nothing to buy. Menus of a place: [shop.md](shop.md).
 - **KAN-83 (pricing):** apply `price_rule`.
-- **KAN-380:** seeds the first tree.
 
 Tests: `tests/Feature/Catalog`, helpers in `tests/Support/catalog.php` (`catalogProducts()` fakes the counts of `CountsProducts`).

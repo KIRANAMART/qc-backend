@@ -14,6 +14,7 @@ KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as 
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
 | Queues | `php artisan horizon` (queues `default`, `outbox`, `media`, `files`); scheduler `php artisan schedule:work` |
 | Outbox | `php artisan outbox:dispatch` (send pending events now); see [docs/outbox-and-queues.md](docs/outbox-and-queues.md) |
+| Starter categories | `php artisan catalog:seed-categories` (once per environment, safe to run again); see [docs/catalog.md](docs/catalog.md) |
 | OpenAPI contract | `php artisan api:openapi` (writes `openapi/*.json`; commit them when an endpoint changes) |
 | API clients | `cd clients && pnpm install && pnpm generate && pnpm build && pnpm test` (see `clients/README.md`) |
 

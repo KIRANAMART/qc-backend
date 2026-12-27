@@ -44,6 +44,7 @@ use App\Modules\Catalog\Domain\Models\VendorProductRequest;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpFilesCommand;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpMediaCommand;
 use App\Modules\Catalog\Infrastructure\Console\RefreshSearchCommand;
+use App\Modules\Catalog\Infrastructure\Console\SeedCategoriesCommand;
 use App\Modules\Catalog\Infrastructure\Imports\ProductFormReader;
 use App\Modules\Catalog\Infrastructure\Media\GdPictures;
 use App\Modules\Partners\Contracts\CleansUpRemovedLocation;
@@ -112,7 +113,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             Route::bind($kind->value, fn (string $value): FileJob => FileJob::byKey($kind, $value));
         }
 
-        $this->commands([CleanUpMediaCommand::class, CleanUpFilesCommand::class, RefreshSearchCommand::class]);
+        $this->commands([CleanUpMediaCommand::class, CleanUpFilesCommand::class, RefreshSearchCommand::class, SeedCategoriesCommand::class]);
     }
 
     protected function moduleName(): string
