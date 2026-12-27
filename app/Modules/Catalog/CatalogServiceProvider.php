@@ -14,6 +14,7 @@ use App\Modules\Catalog\Domain\Models\Category;
 use App\Modules\Catalog\Domain\Models\Image;
 use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\TaxClass;
+use App\Modules\Catalog\Domain\Models\VendorProductRequest;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpMediaCommand;
 use App\Modules\Catalog\Infrastructure\Media\GdPictures;
 use App\Support\Modules\ModuleServiceProvider;
@@ -41,6 +42,12 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         // By id or by the number staff see: PR-000482.
         Route::pattern('product', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}|[Pp][Rr]-[0-9]{1,9}');
         Route::bind('product', fn (string $value): Product => Product::query()
+            ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
+            ->firstOrFail());
+
+        // By id or by the number staff see: NP-000214.
+        Route::pattern('product_request', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}|[Nn][Pp]-[0-9]{1,9}');
+        Route::bind('product_request', fn (string $value): VendorProductRequest => VendorProductRequest::query()
             ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
             ->firstOrFail());
 

@@ -6,9 +6,11 @@ namespace App\Modules\Partners;
 
 use App\Modules\Identity\Contracts\ChecksVendorStatus;
 use App\Modules\Partners\Application\Locations\FindDeliveringLocations;
+use App\Modules\Partners\Application\Vendors\FindVendorShops;
 use App\Modules\Partners\Application\Vendors\NoVendorOrdersYet;
 use App\Modules\Partners\Application\Vendors\VendorPortalAccess;
 use App\Modules\Partners\Contracts\CountsOpenVendorOrders;
+use App\Modules\Partners\Contracts\FindsVendorShops;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorApplication;
 use App\Modules\Partners\Domain\Models\VendorLocation;
@@ -27,6 +29,8 @@ final class PartnersServiceProvider extends ModuleServiceProvider
         $this->app->bind(ChecksVendorStatus::class, VendorPortalAccess::class);
         // Vendor locations in the serviceability check of the Stores module (KAN-317).
         $this->app->bind(FindsVendorLocations::class, FindDeliveringLocations::class);
+        // Shop names, groups and locations for the Catalog module (KAN-406).
+        $this->app->bind(FindsVendorShops::class, FindVendorShops::class);
         // The Orders module binds the real count.
         $this->app->bindIf(CountsOpenVendorOrders::class, NoVendorOrdersYet::class);
     }

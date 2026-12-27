@@ -155,7 +155,7 @@ abstract class ProductRequest extends CatalogChangeRequest
             taxClassId: self::id($this->validated('tax_class_id')),
             description: self::text($this->validated('description')),
             soldAs: SoldAs::from((string) $this->validated('sold_as')),
-            status: ProductStatus::from((string) $this->validated('status')),
+            status: $this->status(),
             noPrescriptionNeeded: (bool) $this->validated('no_prescription_needed'),
             label: $this->label(),
             packSizes: array_map($this->packSize(...), $this->rows('pack_sizes')),
@@ -166,6 +166,11 @@ abstract class ProductRequest extends CatalogChangeRequest
                 altText: self::text($image['alt_text'] ?? null),
             ), $this->rows('images')),
         );
+    }
+
+    protected function status(): ProductStatus
+    {
+        return ProductStatus::from((string) $this->validated('status'));
     }
 
     private function label(): LabelData

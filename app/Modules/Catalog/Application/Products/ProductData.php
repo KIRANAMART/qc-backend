@@ -31,4 +31,10 @@ final readonly class ProductData
         public array $answers,
         public array $images,
     ) {}
+
+    /** @param  array<string, mixed>  $fields  constructor names => new values */
+    public function with(array $fields): self
+    {
+        return new self(...[...get_object_vars($this), ...$fields]);
+    }
 }

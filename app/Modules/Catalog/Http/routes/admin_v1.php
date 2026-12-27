@@ -26,6 +26,11 @@ use App\Modules\Catalog\Http\Controllers\Admin\Media\ReplaceImageController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\ShowImageController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\StartImageUploadController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\UpdateImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductRequests\ApproveProductRequestController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductRequests\ListProductRequestsController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductRequests\MergeProductRequestController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductRequests\RejectProductRequestController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductRequests\ShowProductRequestController;
 use App\Modules\Catalog\Http\Controllers\Admin\Products\ActivateProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\Products\CreateProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\Products\DeleteProductController;
@@ -77,15 +82,24 @@ Route::prefix('catalog/tax-classes')->name('catalog.tax-classes.')->middleware('
     Route::delete('{tax_class}', DeleteTaxClassController::class)->middleware('staff.permission:catalog.tax.delete')->name('destroy');
 });
 
-// Products with their pack sizes (KAN-404)
+// Products with their pack sizes (KAN-404). Who approves product requests compares them with the catalog, so may look too.
 Route::prefix('catalog/products')->name('catalog.products.')->middleware('auth:staff')->group(function (): void {
-    Route::get('/', ListProductsController::class)->middleware('staff.permission:catalog.products.view')->name('index');
+    Route::get('/', ListProductsController::class)->middleware('staff.permission:catalog.products.view|catalog.approvals.view')->name('index');
     Route::post('/', CreateProductController::class)->middleware('staff.permission:catalog.products.create')->name('store');
-    Route::get('{product}', ShowProductController::class)->middleware('staff.permission:catalog.products.view')->name('show');
+    Route::get('{product}', ShowProductController::class)->middleware('staff.permission:catalog.products.view|catalog.approvals.view')->name('show');
     Route::patch('{product}', UpdateProductController::class)->middleware('staff.permission:catalog.products.edit')->name('update');
     Route::post('{product}/activate', ActivateProductController::class)->middleware('staff.permission:catalog.products.edit')->name('activate');
     Route::post('{product}/hide', HideProductController::class)->middleware('staff.permission:catalog.products.edit')->name('hide');
     Route::delete('{product}', DeleteProductController::class)->middleware('staff.permission:catalog.products.delete')->name('destroy');
+});
+
+// Products vendors ask for (KAN-406). Vendors send them with KAN-371.
+Route::prefix('catalog/product-requests')->name('catalog.product-requests.')->middleware('auth:staff')->group(function (): void {
+    Route::get('/', ListProductRequestsController::class)->middleware('staff.permission:catalog.approvals.view')->name('index');
+    Route::get('{product_request}', ShowProductRequestController::class)->middleware('staff.permission:catalog.approvals.view')->name('show');
+    Route::post('{product_request}/approve', ApproveProductRequestController::class)->middleware('staff.permission:catalog.approvals.approve')->name('approve');
+    Route::post('{product_request}/merge', MergeProductRequestController::class)->middleware('staff.permission:catalog.approvals.approve')->name('merge');
+    Route::post('{product_request}/reject', RejectProductRequestController::class)->middleware('staff.permission:catalog.approvals.approve')->name('reject');
 });
 
 // Media library (KAN-405). The product, category and brand forms upload and pick images too, so their editors may.

@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
  *
  *   catalog/incoming/{upload}                    sent by the browser, not checked yet
  *   catalog/originals/{image}/{random}           private
+ *   catalog/requests/{request}/{photo}           photos vendors sent with a product request, private
  *   catalog/images/{image}/{revision}/card.webp  the only folder customers get, never changed after it is written
  */
 final class ImageFiles
@@ -30,6 +31,11 @@ final class ImageFiles
     public static function originalKey(string $imageId): string
     {
         return "catalog/originals/{$imageId}/".strtolower((string) Str::ulid());
+    }
+
+    public static function requestPhotoKey(string $requestId, string $photoId): string
+    {
+        return "catalog/requests/{$requestId}/{$photoId}";
     }
 
     public static function sizeKey(string $imageId, int $revision, ImageSize $size): string
@@ -51,7 +57,13 @@ final class ImageFiles
     /** For the crop tool; ends after a few minutes. */
     public function originalUrl(Image $image): string
     {
-        return $this->disk()->temporaryUrl($image->original_key, now()->addMinutes((int) config('catalog.media.link_minutes')));
+        return $this->privateUrl($image->original_key);
+    }
+
+    /** A link to a private picture that ends after a few minutes. */
+    public function privateUrl(string $key): string
+    {
+        return $this->disk()->temporaryUrl($key, now()->addMinutes((int) config('catalog.media.link_minutes')));
     }
 
     /**
