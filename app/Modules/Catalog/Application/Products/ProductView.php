@@ -8,6 +8,7 @@ use App\Modules\Catalog\Application\Media\ImageSummary;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\Category;
 use App\Modules\Catalog\Domain\Models\Product;
+use App\Modules\Catalog\Domain\Models\ProductAnswer;
 
 /** A product with everything the product page and the edit form show. */
 final readonly class ProductView
@@ -28,4 +29,29 @@ final readonly class ProductView
         public ?HiddenReason $hiddenBecause,
         public array $images,
     ) {}
+
+    /**
+     * Answers of one pack size; null = for the whole product.
+     *
+     * @return list<array{attribute_id: string, code: string, name: string, value: string|float|bool, display: string}>
+     */
+    public function answers(?string $variantId = null): array
+    {
+        $rows = [];
+        foreach ($this->asked as $attribute) {
+            $answer = $this->product->answers->first(fn (ProductAnswer $answer): bool => $answer->attribute_id === $attribute->id && $answer->variant_id === $variantId);
+            $value = $answer?->value();
+            if ($answer !== null && $value !== null) {
+                $rows[] = [
+                    'attribute_id' => $attribute->id,
+                    'code' => $attribute->code,
+                    'name' => $attribute->name,
+                    'value' => $value,
+                    'display' => $attribute->describe($answer),
+                ];
+            }
+        }
+
+        return $rows;
+    }
 }

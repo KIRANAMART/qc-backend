@@ -6,19 +6,24 @@ namespace App\Modules\Partners\Application\Locations;
 
 use App\Modules\Partners\Application\Vendors\RecordVendorEvent;
 use App\Modules\Partners\Application\Vendors\VendorAudit;
+use App\Modules\Partners\Contracts\CleansUpRemovedLocation;
 use App\Modules\Partners\Contracts\CountsOpenVendorOrders;
 use App\Modules\Partners\Domain\Enums\VendorEventType;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorLocation;
+use Illuminate\Container\Attributes\Tag;
 use Illuminate\Support\Facades\DB;
 
 /** DELETE /vendor/v1/partners/locations/{id}: only when it is switched off and has no open order. */
 final class RemoveLocation
 {
+    /** @param  iterable<CleansUpRemovedLocation>  $others  modules with data of the location */
     public function __construct(
         private readonly CountsOpenVendorOrders $orders,
         private readonly VendorAudit $audit,
         private readonly RecordVendorEvent $event,
+        #[Tag(CleansUpRemovedLocation::class)]
+        private readonly iterable $others,
     ) {}
 
     public function __invoke(VendorLocation $location): void
@@ -39,6 +44,9 @@ final class RemoveLocation
 
             $before = LocationSnapshot::of($location);
             $location->delete();
+            foreach ($this->others as $other) {
+                $other->locationRemoved($vendor->id, $location->id);
+            }
 
             ($this->event)($vendor, VendorEventType::LocationRemoved, locationName: $location->name);
             $this->audit->location('removed', $vendor, $location, before: $before);

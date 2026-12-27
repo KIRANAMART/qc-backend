@@ -7,7 +7,6 @@ namespace App\Modules\Catalog\Http\Resources;
 use App\Modules\Catalog\Application\Products\ProductGap;
 use App\Modules\Catalog\Application\Products\ProductView;
 use App\Modules\Catalog\Domain\Models\Category;
-use App\Modules\Catalog\Domain\Models\ProductAnswer;
 use App\Modules\Catalog\Domain\Models\ProductImage;
 use App\Modules\Catalog\Domain\Models\ProductVariant;
 use Illuminate\Http\Request;
@@ -79,10 +78,10 @@ final class ProductResource extends JsonResource
                 'sku' => $variant->sku,
                 'barcode' => $variant->barcode,
                 'status' => $variant->status->value,
-                'attributes' => $this->answers($variant->id),
+                'attributes' => $this->resource->answers($variant->id),
             ])->values()->all(),
             /** @var list<array{attribute_id: string, code: string, name: string, value: string|float|bool, display: string}> Answers for the whole product. value: id of a choice, number, yes/no or text; display: as people read it. */
-            'attributes' => $this->answers(null),
+            'attributes' => $this->resource->answers(null),
             /** @var list<array{image: ImageSummaryResource, pack_size_id: string|null}> The first one is the main image. pack_size_id null = shown for all sizes. */
             'images' => $product->images->map(fn (ProductImage $link): array => [
                 'image' => new ImageSummaryResource($this->resource->images[$link->image_id]),
@@ -97,26 +96,5 @@ final class ProductResource extends JsonResource
             'created_at' => $product->created_at->toIso8601String(),
             'updated_at' => $product->updated_at->toIso8601String(),
         ];
-    }
-
-    /** @return list<array{attribute_id: string, code: string, name: string, value: string|float|bool, display: string}> */
-    private function answers(?string $variantId): array
-    {
-        $rows = [];
-        foreach ($this->resource->asked as $attribute) {
-            $answer = $this->resource->product->answers->first(fn (ProductAnswer $answer): bool => $answer->attribute_id === $attribute->id && $answer->variant_id === $variantId);
-            $value = $answer?->value();
-            if ($answer !== null && $value !== null) {
-                $rows[] = [
-                    'attribute_id' => $attribute->id,
-                    'code' => $attribute->code,
-                    'name' => $attribute->name,
-                    'value' => $value,
-                    'display' => $attribute->describe($answer),
-                ];
-            }
-        }
-
-        return $rows;
     }
 }

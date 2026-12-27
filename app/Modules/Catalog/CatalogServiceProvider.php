@@ -6,9 +6,22 @@ namespace App\Modules\Catalog;
 
 use App\Modules\Catalog\Application\Categories\CustomerCategoryCache;
 use App\Modules\Catalog\Application\Imports\ReadsProductForm;
+use App\Modules\Catalog\Application\Listings\FindListings;
+use App\Modules\Catalog\Application\Listings\FindOffers;
+use App\Modules\Catalog\Application\Listings\MarkListingsReady;
+use App\Modules\Catalog\Application\Listings\NoListingOrdersYet;
+use App\Modules\Catalog\Application\Listings\NoListingPricesYet;
+use App\Modules\Catalog\Application\Listings\NoListingStockYet;
+use App\Modules\Catalog\Application\Listings\RemoveListingsOfLocation;
 use App\Modules\Catalog\Application\Media\EditsPictures;
 use App\Modules\Catalog\Application\Products\CountProducts;
 use App\Modules\Catalog\Application\Products\CountsProducts;
+use App\Modules\Catalog\Contracts\Listings\CountsOpenListingOrders;
+use App\Modules\Catalog\Contracts\Listings\FindsListingPrices;
+use App\Modules\Catalog\Contracts\Listings\FindsListings;
+use App\Modules\Catalog\Contracts\Listings\FindsListingStock;
+use App\Modules\Catalog\Contracts\Listings\FindsOffers;
+use App\Modules\Catalog\Contracts\Listings\MarksListingsReady;
 use App\Modules\Catalog\Domain\Enums\FileJobKind;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\Brand;
@@ -17,11 +30,13 @@ use App\Modules\Catalog\Domain\Models\FileJob;
 use App\Modules\Catalog\Domain\Models\Image;
 use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\TaxClass;
+use App\Modules\Catalog\Domain\Models\VendorListing;
 use App\Modules\Catalog\Domain\Models\VendorProductRequest;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpFilesCommand;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpMediaCommand;
 use App\Modules\Catalog\Infrastructure\Imports\ProductFormReader;
 use App\Modules\Catalog\Infrastructure\Media\GdPictures;
+use App\Modules\Partners\Contracts\CleansUpRemovedLocation;
 use App\Support\Modules\ModuleServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +47,14 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(CountsProducts::class, CountProducts::class);
         $this->app->bind(EditsPictures::class, GdPictures::class);
         $this->app->bind(ReadsProductForm::class, ProductFormReader::class);
+        // Vendor listings for the other modules (KAN-371). Pricing, Inventory and Orders bind the real three below.
+        $this->app->bind(FindsListings::class, FindListings::class);
+        $this->app->bind(FindsOffers::class, FindOffers::class);
+        $this->app->bind(MarksListingsReady::class, MarkListingsReady::class);
+        $this->app->bindIf(FindsListingPrices::class, NoListingPricesYet::class);
+        $this->app->bindIf(FindsListingStock::class, NoListingStockYet::class);
+        $this->app->bindIf(CountsOpenListingOrders::class, NoListingOrdersYet::class);
+        $this->app->tag([RemoveListingsOfLocation::class], CleansUpRemovedLocation::class);
         $this->app->when(CustomerCategoryCache::class)->needs('$seconds')->giveConfig('catalog.category_cache_seconds');
     }
 
@@ -56,6 +79,10 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Route::bind('product_request', fn (string $value): VendorProductRequest => VendorProductRequest::query()
             ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
             ->firstOrFail());
+
+        // Vendor routes: vendor.permission answers 404 for a listing or request of another vendor (BelongsToVendor).
+        Route::pattern('vendor_listing', '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}');
+        Route::bind('vendor_listing', fn (string $id): VendorListing => VendorListing::query()->findOrFail(strtolower($id)));
 
         // By id or by the number staff see: IM-000031, EX-000032.
         foreach (FileJobKind::cases() as $kind) {

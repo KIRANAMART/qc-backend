@@ -31,6 +31,14 @@ return [
         'memory_mb' => 320,
     ],
 
+    // What a vendor may have (KAN-371).
+    'vendors' => [
+        'max_listings' => 5000,
+        'max_waiting_requests' => 50,
+        // Photos uploaded for a product request that was never sent.
+        'keep_photo_days' => 7,
+    ],
+
     // Import and export of products as CSV (KAN-407), on the disk of the pictures.
     'files' => [
         'max_import_rows' => 5000,

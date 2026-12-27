@@ -56,6 +56,9 @@ return [
 
         // Upload links of one vendor application: route middleware throttle:partners.uploads
         'vendor_uploads_per_hour' => (int) env('RATE_LIMIT_VENDOR_UPLOADS_PER_HOUR', 60),
+
+        // Upload links for photos of product requests, per vendor user: route middleware throttle:catalog.request-photos
+        'vendor_request_photos_per_hour' => (int) env('RATE_LIMIT_VENDOR_REQUEST_PHOTOS_PER_HOUR', 200),
     ],
 
     /*

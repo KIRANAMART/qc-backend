@@ -364,6 +364,518 @@
                 }
             }
         },
+        "/catalog/products": {
+            "get": {
+                "operationId": "vendor.v1.catalog.products.index",
+                "description": "Products on sale in the product groups you are registered for, A to Z, 20 per page (max 100). Medicines need a valid\ndrug licence. When a search finds nothing, meta.outside_groups names main categories that have it but that you can't\nsell. Needs permission listings.view.",
+                "summary": "Find products to sell",
+                "tags": [
+                    "Catalog",
+                    "BrowseCatalog"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "show",
+                        "in": "query",
+                        "description": "not_added = no size of it is in your products; added = at least one is. Default: all.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "not_added",
+                                "added"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CatalogProductResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CatalogProductResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "outside_groups": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "outside_groups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/products/{product}": {
+            "get": {
+                "operationId": "vendor.v1.catalog.products.show",
+                "description": "By id or number (PR-000482), with label and photos. 403 VENDOR_GROUP_NOT_ALLOWED or DRUG_LICENCE_NOT_VALID, 409\nPRODUCT_NOT_ON_SALE when it was hidden. Needs permission listings.view.",
+                "summary": "Show a product of the catalog",
+                "tags": [
+                    "Catalog",
+                    "ShowCatalogProduct"
+                ],
+                "parameters": [
+                    {
+                        "name": "product",
+                        "in": "path",
+                        "required": true,
+                        "description": "The product ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CatalogProductDetailsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CatalogProductDetailsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/categories": {
+            "get": {
+                "operationId": "vendor.v1.catalog.categories.index",
+                "description": "A flat list in shop order, each main category followed by what is below it. Needs permission listings.view.",
+                "summary": "List the categories I can sell in",
+                "tags": [
+                    "Catalog",
+                    "ListShopCategories"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ShopCategoryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShopCategoryResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/brands": {
+            "get": {
+                "operationId": "vendor.v1.catalog.brands.index",
+                "description": "A to Z, 20 per page (max 100). For the filter and as suggestions when you ask for a new product. Needs permission\nlistings.view.",
+                "summary": "List brands",
+                "tags": [
+                    "Catalog",
+                    "ListShopBrands"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the name.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "with_products",
+                        "in": "query",
+                        "description": "Only brands with a product you can sell, for the filter. Default: false.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ShopBrandResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShopBrandResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/stores/cities": {
             "get": {
                 "operationId": "vendor.v1.stores.cities.index",
@@ -739,6 +1251,692 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/components/schemas/OwnLocationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings": {
+            "get": {
+                "operationId": "vendor.v1.catalog.listings.index",
+                "description": "One row per pack size and location, A to Z, 20 per page (max 100). meta.status_counts has the numbers for the tabs:\neverything at the location, whatever the search is. meta.waiting_requests counts new products you asked for.\nNeeds permission listings.view.",
+                "summary": "List my products",
+                "tags": [
+                    "My products",
+                    "ListListings"
+                ],
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "description": "Default: all locations.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/ListingStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size (\"amul 500 ml\"), or the start of a barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ListingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ListingResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer"
+                                                        },
+                                                        "live": {
+                                                            "type": "integer"
+                                                        },
+                                                        "paused": {
+                                                            "type": "integer"
+                                                        },
+                                                        "to_finish": {
+                                                            "type": "integer"
+                                                        },
+                                                        "stopped": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "live",
+                                                        "paused",
+                                                        "to_finish",
+                                                        "stopped"
+                                                    ]
+                                                },
+                                                "waiting_requests": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts",
+                                                "waiting_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.store",
+                "description": "One listing for each size and location, all or nothing. Ones that exist are skipped, so it is safe to send again (200\nwhen nothing was new). They start as to_finish until they have a price and a stock count. 403 VENDOR_GROUP_NOT_ALLOWED\nor DRUG_LICENCE_NOT_VALID, 409 PRODUCT_NOT_ON_SALE or LISTING_LIMIT_REACHED. Needs permission listings.manage.",
+                "summary": "Add a product from the catalog",
+                "tags": [
+                    "My products",
+                    "AddListings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddListingsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ListingResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "added": {
+                                                    "type": "integer"
+                                                },
+                                                "already_there": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "added",
+                                                "already_there"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/copy": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.copy",
+                "description": "Up to 100 at once. Price and stock are not copied here. Safe to send again. 409 LISTING_LIMIT_REACHED, or\nLISTING_WITHOUT_LOCATION when your stock is in our dark stores. Needs permission listings.manage.",
+                "summary": "Sell the same products at other locations",
+                "tags": [
+                    "My products",
+                    "CopyListings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CopyListingsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CopiedListingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CopiedListingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/pause": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.pause-many",
+                "description": "Up to 100 at once. Always 200: failed names the ones that could not be changed. Needs permission listings.manage.",
+                "summary": "Pause several products",
+                "tags": [
+                    "My products",
+                    "PauseListings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingIdsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedListingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedListingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/resume": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.resume-many",
+                "description": "Up to 100 at once. Always 200: failed names the ones we keep off sale. Needs permission listings.manage.",
+                "summary": "Put several products back on sale",
+                "tags": [
+                    "My products",
+                    "ResumeListings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingIdsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedListingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedListingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/remove": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.remove-many",
+                "description": "Up to 100 at once. Always 200: failed names the ones with open orders. Needs permission listings.manage.",
+                "summary": "Remove several products",
+                "tags": [
+                    "My products",
+                    "RemoveListings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingIdsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedListingsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedListingsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/{vendorListing}": {
+            "get": {
+                "operationId": "vendor.v1.catalog.listings.show",
+                "description": "Needs permission listings.view; 404 for a listing of another vendor.",
+                "summary": "Show one of my products",
+                "tags": [
+                    "My products",
+                    "ShowListing"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorListing",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor listing ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ListingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ListingResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "vendor.v1.catalog.listings.destroy",
+                "description": "At this location only, with its price and stock. Old orders keep it. 409 LISTING_HAS_OPEN_ORDERS (with open_orders).\nNeeds permission listings.manage; 404 for a listing of another vendor.",
+                "summary": "Remove one of my products",
+                "tags": [
+                    "My products",
+                    "RemoveListing"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorListing",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor listing ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/{vendorListing}/pause": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.pause",
+                "description": "Customers stop seeing it from you at once; orders that are placed go on. Safe to send again. Needs permission\nlistings.manage; 404 for a listing of another vendor.",
+                "summary": "Pause one of my products",
+                "tags": [
+                    "My products",
+                    "PauseListing"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorListing",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor listing ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ListingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ListingResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/listings/{vendorListing}/resume": {
+            "post": {
+                "operationId": "vendor.v1.catalog.listings.resume",
+                "description": "Safe to send again. 409 LISTING_STOPPED (with stopped_because) while we keep it off sale. Needs permission\nlistings.manage; 404 for a listing of another vendor.",
+                "summary": "Put a paused product back on sale",
+                "tags": [
+                    "My products",
+                    "ResumeListing"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendorListing",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor listing ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ListingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ListingResource"
                                         }
                                     },
                                     "required": [
@@ -1822,6 +3020,33 @@
     },
     "components": {
         "schemas": {
+            "AddListingsRequest": {
+                "type": "object",
+                "properties": {
+                    "product_id": {
+                        "type": "string",
+                        "description": "From GET /vendor/v1/catalog/products."
+                    },
+                    "pack_size_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "location_ids": {
+                        "type": "array",
+                        "description": "Your own locations. Leave it out when your stock is in our dark stores.",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "product_id",
+                    "pack_size_ids"
+                ],
+                "title": "AddListingsRequest"
+            },
             "AddressProofType": {
                 "type": "string",
                 "description": "Accepted proofs of the shop address. Aadhaar is left out on purpose.\n",
@@ -1841,6 +3066,273 @@
                     "other"
                 ],
                 "title": "BusinessType"
+            },
+            "CatalogProductDetailsResource": {
+                "type": "object",
+                "properties": {
+                    "product": {
+                        "description": "The same as in the list.",
+                        "$ref": "#/components/schemas/CatalogProductResource"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "attributes": {
+                        "type": "array",
+                        "description": "\"Storage\", \"Chilled\".",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "display": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "display"
+                            ]
+                        }
+                    },
+                    "label": {
+                        "type": "object",
+                        "description": "As printed on the pack.",
+                        "properties": {
+                            "maker": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "care": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "importer": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ingredients": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "nutrition": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "maker",
+                            "care",
+                            "importer",
+                            "fssai",
+                            "ingredients",
+                            "nutrition"
+                        ]
+                    },
+                    "images": {
+                        "type": "array",
+                        "description": "The first one is the main image.",
+                        "items": {
+                            "$ref": "#/components/schemas/ImageSummaryResource"
+                        }
+                    }
+                },
+                "required": [
+                    "product",
+                    "description",
+                    "attributes",
+                    "label",
+                    "images"
+                ],
+                "title": "CatalogProductDetailsResource"
+            },
+            "CatalogProductResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "price_rule: what you may charge.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "price_rule": {
+                                "type": "string",
+                                "enum": [
+                                    "up_to_mrp",
+                                    "mrp_only",
+                                    "max_discount"
+                                ]
+                            },
+                            "max_discount_percent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "price_rule",
+                            "max_discount_percent"
+                        ]
+                    },
+                    "category": {
+                        "type": "object",
+                        "description": "path: names from the main category down.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "path": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "path"
+                        ]
+                    },
+                    "sold_as": {
+                        "type": "string",
+                        "enum": [
+                            "packed",
+                            "loose"
+                        ]
+                    },
+                    "image": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageSummaryResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "added": {
+                        "type": "string",
+                        "description": "Is it in your products? all = every size at every location.",
+                        "enum": [
+                            "none",
+                            "some",
+                            "all"
+                        ]
+                    },
+                    "pack_sizes": {
+                        "type": "array",
+                        "description": "listings: where you sell it already.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "detail": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "mrp_paise": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "barcode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "listings": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "listing_id": {
+                                                "type": "string"
+                                            },
+                                            "location_id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "listing_id",
+                                            "location_id"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "label",
+                                "detail",
+                                "mrp_paise",
+                                "barcode",
+                                "listings"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "name",
+                    "brand",
+                    "category",
+                    "sold_as",
+                    "image",
+                    "added",
+                    "pack_sizes"
+                ],
+                "title": "CatalogProductResource"
             },
             "ChangeItem": {
                 "type": "string",
@@ -1876,6 +3368,46 @@
                 ],
                 "title": "ChangeReason"
             },
+            "ChangedListingsResource": {
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "array",
+                        "description": "Ids that are as you asked now.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "failed": {
+                        "type": "array",
+                        "description": "The others stay as they were.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "code",
+                                "message"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "done",
+                    "failed"
+                ],
+                "title": "ChangedListingsResource"
+            },
             "CityOptionResource": {
                 "type": "object",
                 "properties": {
@@ -1908,6 +3440,85 @@
                     "live"
                 ],
                 "title": "CityStatus"
+            },
+            "CopiedListingsResource": {
+                "type": "object",
+                "properties": {
+                    "added": {
+                        "type": "array",
+                        "description": "The new listings, and which one each was copied from. They have no price or stock yet.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "copied_from": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "copied_from"
+                            ]
+                        }
+                    },
+                    "already_there": {
+                        "type": "integer",
+                        "description": "Places where you sold it already."
+                    },
+                    "failed": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "code",
+                                "message"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "added",
+                    "already_there",
+                    "failed"
+                ],
+                "title": "CopiedListingsResource"
+            },
+            "CopyListingsRequest": {
+                "type": "object",
+                "properties": {
+                    "listing_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "location_ids": {
+                        "type": "array",
+                        "description": "Where to sell them too. Your own locations.",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "listing_ids",
+                    "location_ids"
+                ],
+                "title": "CopyListingsRequest"
             },
             "CreateLocationRequest": {
                 "type": "object",
@@ -2093,7 +3704,7 @@
                     },
                     "role": {
                         "type": "string",
-                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
+                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders, products and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                         "enum": [
                             "manager",
                             "packer"
@@ -2202,6 +3813,67 @@
                 ],
                 "title": "ForgotPasswordRequest"
             },
+            "ImageStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `processing` <br/> The shop sizes are being made. |\n| `ready` <br/>  |\n| `failed` <br/> The file could not be opened, or making the sizes failed for good. |",
+                "enum": [
+                    "processing",
+                    "ready",
+                    "failed"
+                ],
+                "title": "ImageStatus"
+            },
+            "ImageSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "alt_text": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ImageStatus"
+                    },
+                    "sizes": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Square WebP of 160, 480 and 1200 px. Null until the first resize is done.",
+                        "properties": {
+                            "thumb": {
+                                "type": "string"
+                            },
+                            "card": {
+                                "type": "string"
+                            },
+                            "full": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "thumb",
+                            "card",
+                            "full"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "file_name",
+                    "alt_text",
+                    "status",
+                    "sizes"
+                ],
+                "title": "ImageSummaryResource"
+            },
             "IndianState": {
                 "type": "string",
                 "description": "The 28 states and 8 union territories of India. The value is the name people see.\n",
@@ -2254,6 +3926,231 @@
                     "ended"
                 ],
                 "title": "LicenceStatus"
+            },
+            "ListingIdsRequest": {
+                "type": "object",
+                "description": "Pause, resume or remove several listings at once.",
+                "properties": {
+                    "listing_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "listing_ids"
+                ],
+                "title": "ListingIdsRequest"
+            },
+            "ListingResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": "object",
+                        "description": "From our catalog, you can't change it.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "brand": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "image": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ImageSummaryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "brand",
+                            "image"
+                        ]
+                    },
+                    "pack_size": {
+                        "type": "object",
+                        "description": "label: \"500 ml\". detail: what else tells it apart, e.g. \"Kesar\".",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "detail": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "mrp_paise": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "barcode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "label",
+                            "detail",
+                            "mrp_paise",
+                            "barcode"
+                        ]
+                    },
+                    "location_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null when your stock is in our dark stores. Names: GET /vendor/v1/partners/locations."
+                    },
+                    "status": {
+                        "description": "live: customers can buy it. to_finish: the first price or stock count is missing. stopped: we took it off sale.\n| |\n|---|\n| `live` <br/> Customers can buy it; with stock 0 they see \"Out of stock\". |\n| `paused` <br/>  |\n| `to_finish` <br/> The first price or stock count is missing. |\n| `stopped` <br/> Not allowed on sale, see ListingStop. The vendor can't switch it on. |",
+                        "$ref": "#/components/schemas/ListingStatus"
+                    },
+                    "stopped_because": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ListingStop"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "paused": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Your own switch; null = on. Kept while the status is to_finish or stopped.",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "by_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "by_you": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "by_name",
+                            "by_you"
+                        ]
+                    },
+                    "price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Your selling price with GST. Null = not set yet."
+                    },
+                    "stock": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Pieces left to sell. Null = never counted."
+                    },
+                    "out_of_stock": {
+                        "type": "boolean",
+                        "description": "Customers see \"Out of stock\"."
+                    },
+                    "also_at": {
+                        "type": "array",
+                        "description": "The same pack size at your other locations.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "location_id": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "location_id"
+                            ]
+                        }
+                    },
+                    "added_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "product",
+                    "pack_size",
+                    "location_id",
+                    "status",
+                    "stopped_because",
+                    "paused",
+                    "price_paise",
+                    "stock",
+                    "out_of_stock",
+                    "also_at",
+                    "added_at"
+                ],
+                "title": "ListingResource"
+            },
+            "ListingStatus": {
+                "type": "string",
+                "description": "What the vendor sees next to a listing. Worked out in ListingQuery, never saved.\n| |\n|---|\n| `live` <br/> Customers can buy it; with stock 0 they see \"Out of stock\". |\n| `paused` <br/>  |\n| `to_finish` <br/> The first price or stock count is missing. |\n| `stopped` <br/> Not allowed on sale, see ListingStop. The vendor can't switch it on. |",
+                "enum": [
+                    "live",
+                    "paused",
+                    "to_finish",
+                    "stopped"
+                ],
+                "title": "ListingStatus"
+            },
+            "ListingStop": {
+                "type": "string",
+                "description": "Why a listing is stopped: the first reason that fits.\n| |\n|---|\n| `product` <br/> Our staff hid the product, pack size, brand or category. |\n| `pack_size` <br/>  |\n| `brand` <br/>  |\n| `category` <br/>  |\n| `product_group` <br/> The vendor is not registered for this product group (any more). |\n| `drug_licence` <br/> Medicines need a valid drug licence. |",
+                "enum": [
+                    "product",
+                    "pack_size",
+                    "brand",
+                    "category",
+                    "product_group",
+                    "drug_licence"
+                ],
+                "title": "ListingStop"
             },
             "LoginRequest": {
                 "type": "object",
@@ -3557,6 +5454,66 @@
                 ],
                 "title": "SaveOwnerRequest"
             },
+            "ShopBrandResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "ShopBrandResource"
+            },
+            "ShopCategoryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "parent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "path": {
+                        "type": "array",
+                        "description": "Names from the main category down.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "holds_products": {
+                        "type": "boolean",
+                        "description": "Products sit only here, so only these can be picked for a new product."
+                    },
+                    "food": {
+                        "type": "boolean"
+                    },
+                    "medicine": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "parent_id",
+                    "name",
+                    "path",
+                    "holds_products",
+                    "food",
+                    "medicine"
+                ],
+                "title": "ShopCategoryResource"
+            },
             "StartDocumentUploadRequest": {
                 "type": "object",
                 "properties": {
@@ -3830,7 +5787,7 @@
                     },
                     "role": {
                         "type": "string",
-                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
+                        "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders, products and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                         "enum": [
                             "manager",
                             "packer"
@@ -3978,7 +5935,7 @@
             },
             "VendorRole": {
                 "type": "string",
-                "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
+                "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders, products and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
                 "enum": [
                     "owner",
                     "manager",
@@ -4149,6 +6106,25 @@
             }
         },
         "responses": {
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
             "ValidationException": {
                 "description": "Validation error",
                 "content": {
@@ -4174,25 +6150,6 @@
                             "required": [
                                 "message",
                                 "errors"
-                            ]
-                        }
-                    }
-                }
-            },
-            "AuthenticationException": {
-                "description": "Unauthenticated",
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "message": {
-                                    "type": "string",
-                                    "description": "Error overview."
-                                }
-                            },
-                            "required": [
-                                "message"
                             ]
                         }
                     }

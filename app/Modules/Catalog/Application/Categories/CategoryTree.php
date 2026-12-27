@@ -52,6 +52,14 @@ final class CategoryTree
         return $branch;
     }
 
+    /** @return list<string> ids of the category and everything below it; empty when it does not exist */
+    public function idsBelow(string $id): array
+    {
+        $category = $this->find($id);
+
+        return $category === null ? [] : array_map(fn (Category $step): string => $step->id, $this->branch($category));
+    }
+
     /** @return list<Category> every category, in the order staff see them */
     public function inOrder(): array
     {

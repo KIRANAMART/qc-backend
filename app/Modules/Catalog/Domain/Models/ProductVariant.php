@@ -8,6 +8,7 @@ use App\Modules\Catalog\Domain\Enums\CatalogStatus;
 use App\Modules\Catalog\Domain\Enums\PackUnit;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $sku never changes, shelf labels use it
  * @property string|null $barcode
  * @property CatalogStatus $status
+ * @property-read Product $product
  */
 final class ProductVariant extends Model
 {
@@ -40,6 +42,12 @@ final class ProductVariant extends Model
             'mrp_paise' => 'integer',
             'status' => CatalogStatus::class,
         ];
+    }
+
+    /** @return BelongsTo<Product, $this> */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     /** "500 ml", "1.5 l" */
