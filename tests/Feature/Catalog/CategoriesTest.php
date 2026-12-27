@@ -324,7 +324,8 @@ it('keeps a main category that attributes are used in', function (): void {
     $admin = catalogStaff();
 
     $admin->deleteJson(CATEGORIES."/{$tree['snacks']->id}")->assertConflict()
-        ->assertJsonPath('code', 'CATEGORY_USED_BY_ATTRIBUTES')->assertJsonPath('attributes', ['Flavour']);
+        ->assertJsonPath('code', 'CATEGORY_USED_BY_ATTRIBUTES')->assertJsonPath('attributes', ['Flavour'])
+        ->assertJsonPath('detail', fn (string $detail): bool => str_contains($detail, 'Flavour. Change their "Used in" first.'));
     $admin->patchJson(CATEGORIES."/{$tree['snacks']->id}", categoryEdit($tree['snacks'], ['parent_id' => $tree['dairy']->id, 'product_group' => null]))
         ->assertConflict()->assertJsonPath('code', 'CATEGORY_USED_BY_ATTRIBUTES');
 });

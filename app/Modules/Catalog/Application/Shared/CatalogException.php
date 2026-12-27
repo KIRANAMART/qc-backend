@@ -44,7 +44,7 @@ final class CatalogException extends ProblemException
     /** @param  list<string>  $attributes */
     public static function categoryUsedByAttributes(string $name, array $attributes): self
     {
-        return new self(409, 'CATEGORY_USED_BY_ATTRIBUTES', "{$name} must stay a main category while attributes are used in it. Change \"Used in\" of these attributes first.",
+        return new self(409, 'CATEGORY_USED_BY_ATTRIBUTES', "{$name} can't be deleted or put below another category while attributes are used in it: ".implode(', ', $attributes).'. Change their "Used in" first.',
             extensions: ['attributes' => $attributes]);
     }
 
