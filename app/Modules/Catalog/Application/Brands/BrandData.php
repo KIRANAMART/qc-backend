@@ -16,9 +16,10 @@ final readonly class BrandData
         public ?int $maxDiscountPercent,
         public bool $registered,
         public CatalogStatus $status,
+        public ?string $imageId = null,
     ) {}
 
-    /** @return array{name: string, price_rule: PriceRule, max_discount_percent: int|null, status: CatalogStatus} */
+    /** @return array{name: string, price_rule: PriceRule, max_discount_percent: int|null, status: CatalogStatus, image_id: string|null} */
     public function toArray(): array
     {
         return [
@@ -26,6 +27,7 @@ final readonly class BrandData
             'price_rule' => $this->priceRule,
             'max_discount_percent' => $this->maxDiscountPercent,
             'status' => $this->status,
+            'image_id' => $this->imageId,
         ];
     }
 }

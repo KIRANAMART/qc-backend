@@ -20,6 +20,7 @@ final class BrandAudit
             'max_discount_percent' => $brand->max_discount_percent,
             'registered' => $brand->registered_at !== null,
             'status' => $brand->status->value,
+            'image_id' => $brand->image_id,
         ];
     }
 

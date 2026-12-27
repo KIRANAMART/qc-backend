@@ -15,7 +15,9 @@ final class DescribeAttributes
 
     public function one(Attribute $attribute): AttributeView
     {
-        return $this->many(new Collection([$attribute]))[0];
+        $view = $this->many(new Collection([$attribute]))[0];
+
+        return new AttributeView($view->attribute, $view->products, $view->productsPerValue, $this->products->withoutAnswer($attribute->id));
     }
 
     /**

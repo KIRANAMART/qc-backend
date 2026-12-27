@@ -61,7 +61,7 @@ php artisan identity:create-staff admin@kiranamart.test "Super Admin" --phone=98
 - **System roles** (seeded by the migration, read-only, duplicate only): `super_admin`, `admin`, `city_head` (city scope), `store_manager` (stores scope), `support`, `finance`. Definitions: `Application/Access/SystemRoles.php`.
 - **`GET /auth/me` `permissions`** = action codes (`orders.list.view`) + page codes the admin web checks with `requireAccess` (`orders.list`, any action on the entry) + `account.*`. No roles = empty list.
 - **Scope**: `platform` (all cities) > `city` (`city_ids`) > `stores` (one city + `store_ids`). A role's `scope_level` is the widest scope its holders may get.
-- **Middleware** `staff.permission:<code>` on every admin endpoint (test `protects every admin endpoint`): 403 without the permission; 404 when a bound record implementing `InStaffScope` is outside your scope. Lists filter by scope in their query. New modules: make scoped models implement `InStaffScope` and filter list queries by `StaffAccess::scope()`.
+- **Middleware** `staff.permission:<code>` on every admin endpoint (several codes with `|` between them: one is enough) (test `protects every admin endpoint`): 403 without the permission; 404 when a bound record implementing `InStaffScope` is outside your scope. Lists filter by scope in their query. New modules: make scoped models implement `InStaffScope` and filter list queries by `StaffAccess::scope()`.
 - **No escalation**: you only grant permissions you hold and scope inside yours; nobody edits their own access or a role they hold. Changes apply on the next request (no sign-out) and are audited.
 
 | Method | Path | Permission | Notes |

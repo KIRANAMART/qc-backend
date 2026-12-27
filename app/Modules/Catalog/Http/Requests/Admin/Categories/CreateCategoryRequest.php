@@ -32,6 +32,8 @@ final class CreateCategoryRequest extends CategoryRequest
             productGroup: $this->productGroup(),
             slug: (string) $this->validated('slug'),
             status: $this->status(),
+            food: $this->food(),
+            imageId: $this->pickedImage(null),
         );
     }
 }

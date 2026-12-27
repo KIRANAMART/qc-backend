@@ -49,6 +49,8 @@ final class AttributeResource extends JsonResource
             ])->values()->all(),
             /** @var int Products with an answer, all statuses. */
             'products' => $this->resource->products,
+            /** @var int|null Products that are asked for it but have no answer. Show it before it becomes required: they stay on sale, but the next save asks for it. Null in lists. */
+            'products_without_answer' => $this->resource->withoutAnswer,
             /** @var int Send it back when you update the attribute. */
             'version' => $attribute->version,
             /** @var string|null Staff member of the last change. */

@@ -9,7 +9,7 @@ use App\Modules\Catalog\Domain\Enums\CatalogStatus;
 /** Search, filters and sort of the brands list. */
 final readonly class BrandFilters
 {
-    public const SORTS = ['name', 'updated_at'];
+    public const SORTS = ['name', 'products', 'updated_at'];
 
     public function __construct(
         public ?string $search = null,

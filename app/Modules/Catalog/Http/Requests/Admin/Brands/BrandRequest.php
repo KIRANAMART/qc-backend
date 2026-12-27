@@ -30,6 +30,8 @@ abstract class BrandRequest extends CatalogChangeRequest
             // The brand owner is confirmed.
             'registered' => ['required', 'boolean'],
             'status' => ['required', Rule::enum(CatalogStatus::class)],
+            // The logo: an image of the media library, 512 x 512 px or more. null = none; not sent = keep it.
+            'image_id' => ['sometimes', 'nullable', 'ulid'],
         ];
     }
 
@@ -43,7 +45,13 @@ abstract class BrandRequest extends CatalogChangeRequest
             'max_discount_percent.*' => 'Enter 1 to 90.',
             'registered.*' => 'Say if the brand is registered.',
             'status.*' => 'Pick Active or Hidden.',
+            'image_id.*' => 'Pick an image of the media library.',
         ];
+    }
+
+    protected function savedImageId(): ?string
+    {
+        return null;
     }
 
     public function brandData(): BrandData
@@ -56,6 +64,7 @@ abstract class BrandRequest extends CatalogChangeRequest
             maxDiscountPercent: $percent === null ? null : (int) $percent,
             registered: $this->boolean('registered'),
             status: CatalogStatus::from((string) $this->validated('status')),
+            imageId: $this->pickedImage($this->savedImageId()),
         );
     }
 }

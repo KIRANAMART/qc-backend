@@ -21,5 +21,8 @@ Schedule::command('model:prune', ['--model' => [ServiceRequest::class]])->dailyA
 // Vendor applications nobody sent (KAN-316): deleted with their files 30 days after the last save.
 Schedule::command('partners:delete-old-drafts')->dailyAt('03:15')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
 
+// Product pictures (KAN-405): delete uploads nobody finished, restart resize jobs that got lost.
+Schedule::command('catalog:clean-up-media')->hourly()->onOneServer()->withoutOverlapping();
+
 // Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
 Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

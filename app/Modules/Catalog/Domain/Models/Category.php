@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $slug never changes and is never reused
  * @property ProductGroup|null $product_group main categories only; everything below follows it
  * @property CatalogStatus $status
+ * @property bool|null $food main categories only: what is inside is food; everything below follows it
+ * @property string|null $image_id
  * @property int $position among the categories with the same parent
  */
 #[UseFactory(CategoryFactory::class)]
@@ -28,7 +30,7 @@ final class Category extends CatalogRecord
 
     protected $table = 'catalog.categories';
 
-    protected $fillable = ['parent_id', 'name', 'slug', 'product_group', 'status'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'product_group', 'food', 'status', 'image_id'];
 
     protected function casts(): array
     {
@@ -36,6 +38,7 @@ final class Category extends CatalogRecord
             ...parent::casts(),
             'product_group' => ProductGroup::class,
             'status' => CatalogStatus::class,
+            'food' => 'boolean',
             'position' => 'integer',
         ];
     }

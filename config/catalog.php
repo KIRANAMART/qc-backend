@@ -14,4 +14,20 @@ return [
 
     // Attributes made by staff, next to the five built in ones.
     'max_own_attributes' => 30,
+
+    // Pictures (KAN-405): uploads, originals and the shop sizes.
+    'media' => [
+        // local = storage/app/private on this machine; media = the bucket (MEDIA_* in .env). The API and the queue
+        // worker must see the same files.
+        'disk' => env('CATALOG_MEDIA_DISK', 'local'),
+        // Address of the CDN in front of the bucket (KAN-381), without a slash at the end. It must serve only the
+        // folder catalog/images; originals stay private. Empty = signed links that end.
+        'public_url' => (string) env('CATALOG_MEDIA_URL', ''),
+        // Upload links and links to originals.
+        'link_minutes' => 5,
+        // Signed links to the shop sizes, only without public_url.
+        'view_link_minutes' => 60,
+        // Memory the resize job may use: 25 megapixels open twice.
+        'memory_mb' => 320,
+    ],
 ];

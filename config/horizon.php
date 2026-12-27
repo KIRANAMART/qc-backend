@@ -110,6 +110,7 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        'redis:media' => 300,
     ],
 
     /*
@@ -222,6 +223,19 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+        // Resizing product pictures (KAN-405): one at a time, because an open picture needs up to 300 MB.
+        'supervisor-media' => [
+            'connection' => 'redis',
+            'queue' => ['media'],
+            'balance' => 'off',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 128,
+            'tries' => 1,
+            'timeout' => 60,
+            'nice' => 5,
+        ],
     ],
 
     'environments' => [
@@ -231,12 +245,14 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-media' => [],
         ],
 
         'local' => [
             'supervisor-1' => [
                 'maxProcesses' => 3,
             ],
+            'supervisor-media' => [],
         ],
     ],
 

@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property PriceRule $price_rule
  * @property int|null $max_discount_percent only for the rule max_discount
  * @property CatalogStatus $status
+ * @property string|null $image_id the logo
  * @property Carbon|null $registered_at set = the brand owner is confirmed
  * @property string|null $registered_by_id
  * @property string|null $registered_by_name
@@ -30,7 +31,7 @@ final class Brand extends CatalogRecord
 
     protected $table = 'catalog.brands';
 
-    protected $fillable = ['name', 'price_rule', 'max_discount_percent', 'status'];
+    protected $fillable = ['name', 'price_rule', 'max_discount_percent', 'status', 'image_id'];
 
     protected function casts(): array
     {

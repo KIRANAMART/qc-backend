@@ -29,6 +29,8 @@ final class UpdateCategoryRequest extends CategoryRequest
             productGroup: $this->productGroup(),
             slug: $this->category()->slug,
             status: $this->status(),
+            food: $this->food(),
+            imageId: $this->pickedImage($this->category()->image_id),
         );
     }
 

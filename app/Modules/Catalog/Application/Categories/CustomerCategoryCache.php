@@ -20,7 +20,7 @@ final class CustomerCategoryCache
 {
     private const ROUND = 'catalog.categories.customer.round';
 
-    private const TREE = 'catalog.categories.customer.v1.';
+    private const TREE = 'catalog.categories.customer.v2.';
 
     public function __construct(
         private readonly Repository $cache,
@@ -33,7 +33,7 @@ final class CustomerCategoryCache
      */
     public function remember(Closure $load): array
     {
-        /** @var list<array{id: string, name: string, slug: string, children: list<mixed>}> $nodes */
+        /** @var list<array{id: string, name: string, slug: string, image: array{id: string, revision: int, alt_text: string|null}|null, children: list<mixed>}> $nodes */
         $nodes = $this->cache->remember(self::TREE.$this->round(), $this->seconds,
             fn (): array => array_map(fn (CategoryNode $node): array => $node->toArray(), $load()));
 

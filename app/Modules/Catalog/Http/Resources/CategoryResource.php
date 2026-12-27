@@ -32,7 +32,11 @@ final class CategoryResource extends JsonResource
             'slug' => $category->slug,
             // Below level 1 it is the one of the main category.
             'product_group' => $this->resource->group,
+            /** @var bool Products inside are food, so the product form asks food type and shelf life. Follows the main category too. */
+            'food' => $this->resource->food,
             'status' => $category->status,
+            /** @var ImageSummaryResource|null */
+            'image' => $this->resource->image === null ? null : new ImageSummaryResource($this->resource->image),
             /** @var bool False when this category or one above it is hidden. */
             'visible' => $this->resource->visible,
             /** @var int Products in it and in everything below it, all statuses. */

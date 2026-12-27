@@ -12,7 +12,7 @@ KiranaMart quick commerce backend: one **Laravel 13** codebase (PHP 8.4) run as 
 | One test file | `php artisan test tests/Feature/ExampleTest.php` |
 | Code style | `vendor/bin/pint` (CI runs `vendor/bin/pint --test`) |
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan, level 6 in `phpstan.neon`) |
-| Queues | `php artisan horizon` (queues `default`, `outbox`); scheduler `php artisan schedule:work` |
+| Queues | `php artisan horizon` (queues `default`, `outbox`, `media`); scheduler `php artisan schedule:work` |
 | Outbox | `php artisan outbox:dispatch` (send pending events now); see [docs/outbox-and-queues.md](docs/outbox-and-queues.md) |
 | OpenAPI contract | `php artisan api:openapi` (writes `openapi/*.json`; commit them when an endpoint changes) |
 | API clients | `cd clients && pnpm install && pnpm generate && pnpm build && pnpm test` (see `clients/README.md`) |
@@ -37,6 +37,8 @@ Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image
 - Vendor registration and KYC files (KAN-316, `app/Modules/Partners`): `/vendor/v1/partners/registration/*` and `/application/*`, guard `auth:vendor-applicant` (SMS code, no login yet); the application always comes from the session. Rules of a complete application only in `ApplicationProblems`; files are private, opened only with 5-minute links: [docs/vendor-registration.md](docs/vendor-registration.md).
 - Vendor profile and locations (KAN-317, `app/Modules/Partners`): `/vendor/v1/partners/profile` and `/locations`; the signed-in vendor comes from `Http/CurrentVendor`, other modules use `Identity\Contracts\CurrentVendorUser`. The serviceability answer has `vendor_locations`; `serviceable` means our own stores only: [docs/vendor-locations.md](docs/vendor-locations.md).
 - Catalog masters (KAN-368, `app/Modules/Catalog`): categories, brands, attributes, tax classes under `/admin/v1/catalog/*`; changes need the scope "All cities" and run in `CatalogTransaction` (one lock). The customer category tree is cached: clear it with `CustomerCategoryCache::clearAfterCommit()`. Rules and 409 codes: [docs/catalog.md](docs/catalog.md).
+- Products (KAN-369): `/admin/v1/catalog/products`, saved with pack sizes, answers and images in one `ProductTransaction`; what an active product needs only in `ProductGaps`; events `catalog.product_created/updated.v1`: [docs/products.md](docs/products.md).
+- Media library (KAN-369): `/admin/v1/catalog/media`, signed upload, then `ResizeImage` on Horizon queue `media` (needs PHP `gd` + `exif`): [docs/media-library.md](docs/media-library.md). Point to an image by id; addresses only from `ImageFiles::urls()`.
 - Payments and Orders are critical modules: write tests first, keep money in integer paise, make webhook handlers idempotent.
 - Follow SOLID; keep controllers thin (validate with Form Requests, delegate to actions/services).
 

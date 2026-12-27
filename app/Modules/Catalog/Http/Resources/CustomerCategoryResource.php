@@ -16,13 +16,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class CustomerCategoryResource extends JsonResource
 {
-    /** @return array{id: string, name: string, slug: string, children: AnonymousResourceCollection<CustomerCategoryResource>} */
+    /** @return array{id: string, name: string, slug: string, image: array{alt_text: string, sizes: array{thumb: string, card: string, full: string}}|null, children: AnonymousResourceCollection<CustomerCategoryResource>} */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->resource->id,
             'name' => $this->resource->name,
             'slug' => $this->resource->slug,
+            /** Null when the category has no picture. */
+            'image' => $this->resource->imageSizes === null ? null : [
+                'alt_text' => $this->resource->image['alt_text'] ?? $this->resource->name,
+                'sizes' => $this->resource->imageSizes,
+            ],
             'children' => self::collection($this->resource->children),
         ];
     }

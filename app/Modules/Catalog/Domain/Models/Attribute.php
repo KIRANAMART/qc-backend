@@ -68,4 +68,15 @@ final class Attribute extends CatalogRecord
     {
         return $this->belongsToMany(Category::class, 'catalog.attribute_categories')->orderBy('position');
     }
+
+    /** An answer as people read it: "Chilled", "180 days", "Yes". Needs the values loaded. */
+    public function describe(ProductAnswer $answer): string
+    {
+        return match (true) {
+            $answer->value_id !== null => $this->values->firstWhere('id', $answer->value_id)->label ?? '',
+            $answer->number !== null => trim("{$answer->number} {$this->unit}"),
+            $answer->boolean !== null => $answer->boolean ? 'Yes' : 'No',
+            default => (string) $answer->text,
+        };
+    }
 }

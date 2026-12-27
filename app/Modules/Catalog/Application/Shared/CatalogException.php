@@ -60,6 +60,23 @@ final class CatalogException extends ProblemException
             extensions: ['products' => $products]);
     }
 
+    /** @param  list<array{field: string, message: string}>  $missing */
+    public static function productIncomplete(string $name, array $missing): self
+    {
+        return new self(409, 'PRODUCT_INCOMPLETE', "{$name} can't go on sale yet. ".count($missing).' field(s) are still missing.',
+            extensions: ['missing' => $missing]);
+    }
+
+    public static function productIsDraft(string $name): self
+    {
+        return new self(409, 'PRODUCT_IS_DRAFT', "{$name} is a draft, customers don't see it yet.");
+    }
+
+    public static function productWasOnSale(string $name): self
+    {
+        return new self(409, 'PRODUCT_NOT_DRAFT', "{$name} was on sale, so orders may point to it. Hide it instead.");
+    }
+
     public static function attributeBuiltIn(string $name): self
     {
         return new self(409, 'ATTRIBUTE_BUILT_IN', "{$name} is built in. The shop needs it, so it can only be looked at.");

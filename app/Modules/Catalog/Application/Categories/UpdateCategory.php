@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Categories;
 
+use App\Modules\Catalog\Application\Media\CheckPickedImage;
 use App\Modules\Catalog\Application\Shared\CatalogException;
 use App\Modules\Catalog\Application\Shared\CatalogTransaction;
 use App\Modules\Catalog\Application\Shared\SaveRecord;
+use App\Modules\Catalog\Domain\Enums\ImagePurpose;
 use App\Modules\Catalog\Domain\Models\Category;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -20,6 +22,7 @@ final class UpdateCategory
         private readonly CatalogTransaction $transaction,
         private readonly LoadCategoryTree $load,
         private readonly CategoryRules $rules,
+        private readonly CheckPickedImage $image,
         private readonly SaveRecord $record,
         private readonly CategoryAudit $audit,
         private readonly CustomerCategoryCache $cache,
@@ -38,10 +41,11 @@ final class UpdateCategory
             }
 
             $this->rules->check($tree, $data, $category);
+            ($this->image)($data->imageId, $category->image_id, ImagePurpose::Category);
 
             $before = CategoryAudit::snapshot($tree, $category);
             $oldParentId = $category->parent_id;
-            $category->fill($data->toArray());
+            $category->fill($data->toArray($category));
             $after = CategoryAudit::snapshot($tree, $category);
 
             if ($after === $before) {

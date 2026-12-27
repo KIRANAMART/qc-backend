@@ -1537,6 +1537,44 @@
                     "slug": {
                         "type": "string"
                     },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null when the category has no picture.",
+                        "properties": {
+                            "alt_text": {
+                                "type": "string"
+                            },
+                            "sizes": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "thumb": {
+                                        "type": "string"
+                                    },
+                                    "card": {
+                                        "type": "string"
+                                    },
+                                    "full": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "thumb",
+                                    "card",
+                                    "full"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "alt_text",
+                            "sizes"
+                        ]
+                    },
                     "children": {
                         "type": "array",
                         "items": {
@@ -1548,6 +1586,7 @@
                     "id",
                     "name",
                     "slug",
+                    "image",
                     "children"
                 ],
                 "title": "CustomerCategoryResource"

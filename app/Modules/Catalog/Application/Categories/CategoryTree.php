@@ -91,6 +91,12 @@ final class CategoryTree
         return $this->path($category)[0]->product_group;
     }
 
+    /** From the main category too. Decides which attributes a product is asked. Medicines never are. */
+    public function isFood(Category $category): bool
+    {
+        return $this->path($category)[0]->food === true;
+    }
+
     /** Hiding a category also hides everything below it. */
     public function isVisible(Category $category): bool
     {

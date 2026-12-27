@@ -38,5 +38,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="VENDOR_DOCUMENTS_DISK" value="local"/>
+        <env name="CATALOG_MEDIA_DISK" value="local"/>
+        <env name="CATALOG_MEDIA_URL" value=""/>
     </php>
 </phpunit>

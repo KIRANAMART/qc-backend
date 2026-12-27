@@ -37,6 +37,11 @@ final class FakeProductCounts implements CountsProducts
         return $this->only($taxClassIds);
     }
 
+    public function withoutAnswer(string $attributeId): int
+    {
+        return 0;
+    }
+
     /**
      * @param  list<string>  $ids
      * @return array<string, int>

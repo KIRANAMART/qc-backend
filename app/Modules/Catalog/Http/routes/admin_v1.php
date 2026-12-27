@@ -18,6 +18,21 @@ use App\Modules\Catalog\Http\Controllers\Admin\Categories\ListCategoriesControll
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\ReorderCategoriesController;
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\ShowCategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\UpdateCategoryController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\CropImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\DeleteImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\FinishImageUploadController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\ListImagesController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\ReplaceImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\ShowImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\StartImageUploadController;
+use App\Modules\Catalog\Http\Controllers\Admin\Media\UpdateImageController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\ActivateProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\CreateProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\DeleteProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\HideProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\ListProductsController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\ShowProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\Products\UpdateProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\TaxClasses\CreateTaxClassController;
 use App\Modules\Catalog\Http\Controllers\Admin\TaxClasses\DeleteTaxClassController;
 use App\Modules\Catalog\Http\Controllers\Admin\TaxClasses\ListTaxClassesController;
@@ -60,4 +75,31 @@ Route::prefix('catalog/tax-classes')->name('catalog.tax-classes.')->middleware('
     Route::get('{tax_class}', ShowTaxClassController::class)->middleware('staff.permission:catalog.tax.view')->name('show');
     Route::patch('{tax_class}', UpdateTaxClassController::class)->middleware('staff.permission:catalog.tax.edit')->name('update');
     Route::delete('{tax_class}', DeleteTaxClassController::class)->middleware('staff.permission:catalog.tax.delete')->name('destroy');
+});
+
+// Products with their pack sizes (KAN-404)
+Route::prefix('catalog/products')->name('catalog.products.')->middleware('auth:staff')->group(function (): void {
+    Route::get('/', ListProductsController::class)->middleware('staff.permission:catalog.products.view')->name('index');
+    Route::post('/', CreateProductController::class)->middleware('staff.permission:catalog.products.create')->name('store');
+    Route::get('{product}', ShowProductController::class)->middleware('staff.permission:catalog.products.view')->name('show');
+    Route::patch('{product}', UpdateProductController::class)->middleware('staff.permission:catalog.products.edit')->name('update');
+    Route::post('{product}/activate', ActivateProductController::class)->middleware('staff.permission:catalog.products.edit')->name('activate');
+    Route::post('{product}/hide', HideProductController::class)->middleware('staff.permission:catalog.products.edit')->name('hide');
+    Route::delete('{product}', DeleteProductController::class)->middleware('staff.permission:catalog.products.delete')->name('destroy');
+});
+
+// Media library (KAN-405). The product, category and brand forms upload and pick images too, so their editors may.
+Route::prefix('catalog/media')->name('catalog.media.')->middleware('auth:staff')->group(function (): void {
+    $look = 'staff.permission:catalog.media.view|catalog.products.create|catalog.products.edit|catalog.categories.create|catalog.categories.edit|catalog.brands.create|catalog.brands.edit';
+    $upload = 'staff.permission:catalog.media.create|catalog.media.edit|catalog.products.create|catalog.products.edit|catalog.categories.create|catalog.categories.edit|catalog.brands.create|catalog.brands.edit';
+    $crop = 'staff.permission:catalog.media.edit|catalog.products.create|catalog.products.edit';
+
+    Route::get('/', ListImagesController::class)->middleware($look)->name('index');
+    Route::post('uploads', StartImageUploadController::class)->middleware($upload)->name('uploads.store');
+    Route::post('uploads/{upload}/complete', FinishImageUploadController::class)->middleware($upload)->name('uploads.complete');
+    Route::get('{image}', ShowImageController::class)->middleware($look)->name('show');
+    Route::patch('{image}', UpdateImageController::class)->middleware('staff.permission:catalog.media.edit')->name('update');
+    Route::post('{image}/crop', CropImageController::class)->middleware($crop)->name('crop');
+    Route::post('{image}/replace', ReplaceImageController::class)->middleware('staff.permission:catalog.media.edit')->name('replace');
+    Route::delete('{image}', DeleteImageController::class)->middleware('staff.permission:catalog.media.delete')->name('destroy');
 });

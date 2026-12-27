@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Categories;
 
+use App\Modules\Catalog\Application\Media\ImageSummary;
 use App\Modules\Catalog\Domain\Models\Category;
 use App\Modules\Partners\Contracts\ProductGroup;
 
@@ -19,5 +20,7 @@ final readonly class CategoryView
         public int $products,
         public int $subCategories,
         public string $childrenVersion,
+        public bool $food,
+        public ?ImageSummary $image,
     ) {}
 }

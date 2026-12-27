@@ -32,6 +32,8 @@ final class BrandResource extends JsonResource
             'registered_at' => $brand->registered_at?->toIso8601String(),
             /** @var string|null Staff member who ticked "Registered brand". */
             'registered_by' => $brand->registered_by_name,
+            /** @var ImageSummaryResource|null The logo. */
+            'image' => $this->resource->image === null ? null : new ImageSummaryResource($this->resource->image),
             /** @var int All products of the brand, all statuses. */
             'products' => $this->resource->products,
             /** @var int Send it back when you update the brand. */

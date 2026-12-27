@@ -370,3 +370,22 @@ it('runs every change under one lock', function (): void {
         expect((int) DB::scalar("select count(*) from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()"))->toBe(1);
     });
 });
+
+it('knows which main categories are food: all but medicines, unless staff say otherwise (KAN-369)', function (): void {
+    $admin = catalogStaff();
+    $body = fn (string $name, array $extra = []): array => ['name' => $name, 'slug' => strtolower($name), 'parent_id' => null, 'product_group' => 'grocery', 'status' => 'active', ...$extra];
+    $path = '/admin/v1/catalog/categories';
+
+    $snacks = $admin->postJson($path, $body('Snacks'))->assertCreated()->assertJsonPath('data.food', true)->json('data.id');
+    $admin->postJson($path, $body('Medicines', ['product_group' => 'basic_medicines']))->assertCreated()->assertJsonPath('data.food', false);
+    $home = $admin->postJson($path, $body('Cleaning', ['food' => false]))->assertCreated()->assertJsonPath('data.food', false)->json('data.id');
+    // Below, it follows the main category.
+    $mops = $admin->postJson($path, ['name' => 'Mops', 'slug' => 'mops', 'parent_id' => $home, 'status' => 'active'])->assertCreated()->assertJsonPath('data.food', false)->json('data.id');
+    $admin->patchJson("{$path}/{$mops}", ['name' => 'Mops', 'parent_id' => $snacks, 'status' => 'active', 'version' => 1])->assertOk()->assertJsonPath('data.food', true);
+    // Not sent = keep it.
+    $admin->patchJson("{$path}/{$home}", [...array_diff_key($body('Cleaning'), ['slug' => 1]), 'name' => 'Home', 'version' => 1])->assertOk()->assertJsonPath('data.food', false);
+
+    expect(catalogErrors($admin->postJson($path, $body('Pills', ['product_group' => 'basic_medicines', 'food' => true]))))->toBe(['food' => 'Medicines are not food.'])
+        ->and(catalogErrors($admin->postJson($path, ['name' => 'Chips', 'slug' => 'chips', 'parent_id' => $snacks, 'status' => 'active', 'food' => true])))
+        ->toBe(['food' => 'Only a main category says if it is food. Sub-categories follow it.']);
+});

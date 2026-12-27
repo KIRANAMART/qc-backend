@@ -44,6 +44,17 @@ class CatalogChangeRequest extends FormRequest
         };
     }
 
+    /** The field image_id. Older screens don't know it, so not sent means: keep the saved one. */
+    protected function pickedImage(?string $saved): ?string
+    {
+        if (! $this->has('image_id')) {
+            return $saved;
+        }
+        $id = $this->validated('image_id');
+
+        return is_string($id) ? strtolower($id) : null;
+    }
+
     /** Trims a text field and turns several spaces into one, before the rules run. */
     protected function squish(string ...$fields): void
     {

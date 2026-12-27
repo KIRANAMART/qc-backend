@@ -25,6 +25,7 @@ final class CategoryFactory extends Factory
             'parent_id' => null,
             'slug' => fn (array $fields): string => Str::slug($fields['name']),
             'product_group' => fn (array $fields): ?ProductGroup => $fields['parent_id'] === null ? ProductGroup::Grocery : null,
+            'food' => fn (array $fields): ?bool => $fields['parent_id'] === null ? true : null,
             'status' => 'active',
             'position' => fn (array $fields): int => 1 + (int) Category::query()->where('parent_id', $fields['parent_id'])->max('position'),
         ];

@@ -1,6 +1,6 @@
 # Catalog masters: categories, brands, attributes, tax classes (KAN-368)
 
-What products are sorted and described by. Products themselves come with KAN-369. Code: `app/Modules/Catalog`, tables in the Postgres schema `catalog`. Defaults come from the catalog wireframes (KAN-362 to KAN-367).
+What products are sorted and described by. Products: [products.md](products.md), pictures: [media-library.md](media-library.md). Code: `app/Modules/Catalog`, tables in the Postgres schema `catalog`. Defaults come from the catalog wireframes (KAN-362 to KAN-367).
 
 ## Endpoints
 
@@ -24,6 +24,8 @@ What products are sorted and described by. Products themselves come with KAN-369
 - The admin list is flat, in display order, with `level`, `path`, `visible` and counts that include everything below.
 - `product_group` (which vendors may sell here) is saved on the main category; everything below follows it. It is locked while products are inside.
 - `slug` is the web address. It is set once and never given to another category, not even after a delete. The name is unique under one parent.
+- `food` (main category) decides if food type and shelf life are asked inside. Default: yes, except medicines.
+- `image_id` is a picture of the media library (brands: the logo). Not sent = keep it.
 - Hiding a category hides everything below it.
 - `reorder` takes all ids of one branch and the version of that order: `children_version` of the parent, or `meta.main_version`.
 
@@ -42,6 +44,7 @@ What products are sorted and described by. Products themselves come with KAN-369
 - Own ones (30 at most) are a choice, number, yes/no or text. `type`, `belongs_to` and `code` never change.
 - Values keep their id when they are renamed. A value that products use can't be removed.
 - `used_in`: all categories, some main categories, or `food_only` (built in only).
+- `products_without_answer` (one opened attribute): products that would have to answer if it became required.
 
 ## Tax classes
 
@@ -72,9 +75,8 @@ Every change runs in `CatalogTransaction`, which takes one lock for all masters.
 
 ## For later tickets
 
-- **KAN-369 (products):** bind a real `Application\Products\CountsProducts` instead of `NoProductsYet`; until then all counts are 0 and nothing is "in use". Saving a product must take the lock of `CatalogTransaction` in shared mode, else a category could be deleted under it. Category pictures and brand logos are not here yet: there is no media table. Decide there what counts as food for `food_only`.
 - **KAN-372 (customer catalog):** the customer tree has all active categories, also those with nothing to buy.
 - **KAN-83 (pricing):** apply `price_rule`.
 - **KAN-380:** seeds the first tree.
 
-Tests: `tests/Feature/Catalog`, helpers in `tests/Support/catalog.php` (`catalogProducts()` fakes the counts).
+Tests: `tests/Feature/Catalog`, helpers in `tests/Support/catalog.php` (`catalogProducts()` fakes the counts of `CountsProducts`).

@@ -19,8 +19,10 @@ final class CategoryAudit
             'parent' => $tree->find($category->parent_id)?->name,
             'parent_id' => $category->parent_id,
             'product_group' => $category->product_group?->value,
+            'food' => $category->food,
             'slug' => $category->slug,
             'status' => $category->status->value,
+            'image_id' => $category->image_id,
         ];
     }
 

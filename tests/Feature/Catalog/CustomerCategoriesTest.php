@@ -38,9 +38,9 @@ it('shows active categories as a tree, without login and without staff fields', 
     Category::factory()->below($pets)->create(['name' => 'Dog food']);
 
     $this->getJson(SHOP_CATEGORIES)->assertOk()->assertExactJson(['data' => [[
-        'id' => $dairy->id, 'name' => 'Dairy', 'slug' => 'dairy', 'children' => [[
-            'id' => $milk->id, 'name' => 'Milk', 'slug' => 'milk', 'children' => [[
-                'id' => $toned->id, 'name' => 'Toned milk', 'slug' => 'toned-milk', 'children' => [],
+        'id' => $dairy->id, 'name' => 'Dairy', 'slug' => 'dairy', 'image' => null, 'children' => [[
+            'id' => $milk->id, 'name' => 'Milk', 'slug' => 'milk', 'image' => null, 'children' => [[
+                'id' => $toned->id, 'name' => 'Toned milk', 'slug' => 'toned-milk', 'image' => null, 'children' => [],
             ]],
         ]],
     ]]]);

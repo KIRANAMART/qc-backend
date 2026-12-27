@@ -26,6 +26,8 @@ jobs:
     uses: KIRANAMART/qc-ci-templates/.github/workflows/php-quality.yml@v1
     with:
       openapi-apis: "admin-v1 customer-v1 vendor-v1"
+      # The default list of the shared workflow plus gd and exif for product pictures (KAN-405).
+      extensions: "pdo_pgsql, pgsql, redis, pcntl, intl, mbstring, zip, gd, exif"
 
   # KAN-46: typed TypeScript clients from openapi/*.json. Generates, type-checks and builds
   # @kiranamart/api-{admin,customer,vendor}, tests the versioning rules (breaking change = major)

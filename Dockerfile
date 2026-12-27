@@ -12,7 +12,7 @@ RUN cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/fra
 # ---- Stage 2: runtime (FrankenPHP + Laravel Octane) ----
 FROM dunglas/frankenphp:1-php8.4-alpine AS app
 
-RUN install-php-extensions pdo_pgsql redis pcntl intl zip bcmath opcache
+RUN install-php-extensions pdo_pgsql redis pcntl intl zip bcmath opcache gd exif
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
