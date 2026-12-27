@@ -18,6 +18,9 @@ x-app: &app
     MAIL_MAILER: smtp
     MAIL_HOST: mailpit
     MAIL_PORT: "1025"
+  # api takes uploads, worker resizes them: both need the same files (KAN-405)
+  volumes:
+    - files:/app/storage/app/private
   depends_on:
     postgres:
       condition: service_healthy
@@ -88,4 +91,5 @@ services:
       - "4566:4566"
 
 volumes:
+  files:
   pgdata:
