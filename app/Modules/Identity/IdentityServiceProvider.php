@@ -14,6 +14,7 @@ use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\ApplicantMobileCodes;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
+use App\Modules\Identity\Application\Customers\CustomerDirectory;
 use App\Modules\Identity\Application\Users\NotifyStaffMember;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\EndVendorSessions;
@@ -31,6 +32,7 @@ use App\Modules\Identity\Contracts\CurrentStaffScope;
 use App\Modules\Identity\Contracts\CurrentVendorUser;
 use App\Modules\Identity\Contracts\EndsVendorSessions;
 use App\Modules\Identity\Contracts\FindsCityHeads;
+use App\Modules\Identity\Contracts\FindsCustomers;
 use App\Modules\Identity\Contracts\FindsVendorPeople;
 use App\Modules\Identity\Contracts\InvitesVendorOwner;
 use App\Modules\Identity\Contracts\NotifiesStaff;
@@ -69,6 +71,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->bind(ActsAsStaff::class, ActAsStaffMember::class);
         $this->app->bind(NotifiesStaff::class, NotifyStaffMember::class);
         $this->app->bind(CurrentCustomer::class, SignedInCustomer::class);
+        $this->app->bind(FindsCustomers::class, CustomerDirectory::class);
         $this->app->bind(CurrentVendorUser::class, SignedInVendorUser::class);
         $this->app->bind(FindsCityHeads::class, CityHeadDirectory::class);
         // Shared audit log for every module (KAN-161).

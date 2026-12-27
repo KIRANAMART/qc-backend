@@ -1,6 +1,6 @@
 # Fees, commission and cash on delivery (KAN-442, with KAN-473 to KAN-475)
 
-Settings that staff change on the screens of KAN-446. Code: `app/Modules/Pricing` (`Application/Fees`, `Commission`, `Cod`, `Settings`). All money is integer paise **with GST**. Not here: coupons (KAN-443) and the bill (KAN-444).
+Settings that staff change on the screens of KAN-446. Code: `app/Modules/Pricing` (`Application/Fees`, `Commission`, `Cod`, `Settings`). All money is integer paise **with GST**. Not here: coupons ([coupons.md](coupons.md)) and the bill (KAN-444).
 
 ## The settings
 

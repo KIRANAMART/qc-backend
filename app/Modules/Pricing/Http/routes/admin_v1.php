@@ -14,6 +14,16 @@ use App\Modules\Pricing\Http\Controllers\Admin\Commission\SaveDefaultRateControl
 use App\Modules\Pricing\Http\Controllers\Admin\Commission\SaveVendorRateController;
 use App\Modules\Pricing\Http\Controllers\Admin\Commission\ShowDefaultRateController;
 use App\Modules\Pricing\Http\Controllers\Admin\Commission\ShowVendorRateController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\CreateCouponController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\DeleteCouponController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\ListCouponHistoryController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\ListCouponsController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\ListCouponUsesController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\ShowCouponController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\ShowCouponReportController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\SwitchCouponOffController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\SwitchCouponOnController;
+use App\Modules\Pricing\Http\Controllers\Admin\Coupons\UpdateCouponController;
 use App\Modules\Pricing\Http\Controllers\Admin\Fees\ListFeeHistoryController;
 use App\Modules\Pricing\Http\Controllers\Admin\Fees\ListFeePlacesController;
 use App\Modules\Pricing\Http\Controllers\Admin\Fees\RemoveOwnFeesController;
@@ -138,4 +148,19 @@ Route::prefix('pricing/commission')->name('pricing.commission.')->middleware('au
     Route::get('vendor-rates/{vendor_id}', ShowVendorRateController::class)->middleware($look)->name('vendor-rates.show');
     Route::put('vendor-rates/{vendor_id}', SaveVendorRateController::class)->middleware($change)->name('vendor-rates.update');
     Route::post('vendor-rates/{vendor_id}/remove', RemoveVendorRateController::class)->middleware($change)->name('vendor-rates.remove');
+});
+
+// Coupons and what they cost (KAN-443)  ->  Rules: docs/coupons.md
+Route::prefix('pricing/coupons')->name('pricing.coupons.')->middleware('auth:staff')->group(function (): void {
+    $can = fn (string $action): string => "staff.permission:pricing.coupons.{$action}";
+    Route::get('/', ListCouponsController::class)->middleware($can('view'))->name('index');
+    Route::post('/', CreateCouponController::class)->middleware($can('create'))->name('store');
+    Route::get('report', ShowCouponReportController::class)->middleware($can('view'))->name('report');
+    Route::get('{coupon}', ShowCouponController::class)->middleware($can('view'))->name('show');
+    Route::patch('{coupon}', UpdateCouponController::class)->middleware($can('edit'))->name('update');
+    Route::delete('{coupon}', DeleteCouponController::class)->middleware($can('delete'))->name('destroy');
+    Route::post('{coupon}/switch-off', SwitchCouponOffController::class)->middleware($can('edit'))->name('switch-off');
+    Route::post('{coupon}/switch-on', SwitchCouponOnController::class)->middleware($can('edit'))->name('switch-on');
+    Route::get('{coupon}/history', ListCouponHistoryController::class)->middleware($can('view'))->name('history');
+    Route::get('{coupon}/uses', ListCouponUsesController::class)->middleware($can('view'))->name('uses');
 });

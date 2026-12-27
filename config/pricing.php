@@ -35,6 +35,17 @@ return [
         'cache_seconds' => 60,
     ],
 
+    // Coupons (KAN-443). What a coupon gives and who can use it is in the database; staff change it.
+    'coupons' => [
+        // Codes we don't know, per customer or IP address of a guest, before the check stops for a while.
+        'wrong_codes' => 10,
+        'wrong_codes_minutes' => 10,
+        // In the list of the cart.
+        'list_max' => 20,
+        'report_days' => 30,
+        'report_max_days' => 90,
+    ],
+
     'history' => [
         // Days that one question may cover, unless it is about one product in one store.
         'max_days' => 90,

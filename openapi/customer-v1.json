@@ -1869,6 +1869,122 @@
                 "security": []
             }
         },
+        "/pricing/coupons": {
+            "get": {
+                "operationId": "customer.v1.pricing.coupons.index",
+                "description": "First what works now, the largest saving first; then what only needs a bigger cart. At most 20. Coupons by code only are\nnever in it. No login needed; signed-in customers don't get coupons they have used up.",
+                "summary": "List the coupons for a cart",
+                "tags": [
+                    "Coupons",
+                    "ListCartCoupons"
+                ],
+                "parameters": [
+                    {
+                        "name": "item_total_paise",
+                        "in": "query",
+                        "required": true,
+                        "description": "Selling prices with GST x quantity, before a coupon and without fees. 0 for an empty cart.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000000
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: coupons of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CartCouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CartCouponResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/pricing/coupons/check": {
+            "post": {
+                "operationId": "customer.v1.pricing.coupons.check",
+                "description": "Always 200 for a code we can answer: works, or problem with its code and values. It reserves nothing; the order checks the\ncoupon again with the prices of the server. No login needed; the limit for each customer is checked after login. 429\nCOUPON_TOO_MANY_TRIES after 10 unknown codes in 10 minutes; coupons from the list still work then.",
+                "summary": "Check a coupon code for a cart",
+                "tags": [
+                    "Coupons",
+                    "CheckCoupon"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: coupons of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CheckCouponRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CouponCheckResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponCheckResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "customer.v1.health",
@@ -2084,6 +2200,33 @@
                 ],
                 "title": "AddressLabel"
             },
+            "CartCouponResource": {
+                "type": "object",
+                "properties": {
+                    "coupon": {
+                        "$ref": "#/components/schemas/ShopCouponResource"
+                    },
+                    "works": {
+                        "type": "boolean",
+                        "description": "False: only the cart is too small, see missing_paise."
+                    },
+                    "saving_paise": {
+                        "type": "integer",
+                        "description": "What this cart saves with it. 0 when it does not work yet."
+                    },
+                    "missing_paise": {
+                        "type": "integer",
+                        "description": "How much more the cart needs. 0 when it works."
+                    }
+                },
+                "required": [
+                    "coupon",
+                    "works",
+                    "saving_paise",
+                    "missing_paise"
+                ],
+                "title": "CartCouponResource"
+            },
             "CategoryPageResource": {
                 "type": "object",
                 "properties": {
@@ -2161,6 +2304,26 @@
                 ],
                 "title": "CategoryPageResource"
             },
+            "CheckCouponRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "item_total_paise": {
+                        "type": "integer",
+                        "description": "Selling prices with GST x quantity, before a coupon and without fees. 0 for an empty cart.",
+                        "minimum": 0,
+                        "maximum": 100000000
+                    }
+                },
+                "required": [
+                    "code",
+                    "item_total_paise"
+                ],
+                "title": "CheckCouponRequest"
+            },
             "CheckServiceabilityRequest": {
                 "type": "object",
                 "properties": {
@@ -2181,6 +2344,127 @@
                     "longitude"
                 ],
                 "title": "CheckServiceabilityRequest"
+            },
+            "CouponCheckResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Without spaces, in capitals."
+                    },
+                    "works": {
+                        "type": "boolean"
+                    },
+                    "saving_paise": {
+                        "type": "integer"
+                    },
+                    "problem": {
+                        "anyOf": [
+                            {
+                                "description": "Null when it works.",
+                                "$ref": "#/components/schemas/CouponProblemResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "coupon": {
+                        "anyOf": [
+                            {
+                                "description": "Only when it works, or when just the minimum is missing.",
+                                "$ref": "#/components/schemas/ShopCouponResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "code",
+                    "works",
+                    "saving_paise",
+                    "problem",
+                    "coupon"
+                ],
+                "title": "CouponCheckResource"
+            },
+            "CouponProblemCode": {
+                "type": "string",
+                "description": "Why a coupon can't be used. The apps pick their text by this code.\n| |\n|---|\n| `COUPON_NOT_FOUND` <br/> Also for a coupon that was deleted. |\n| `COUPON_INACTIVE` <br/> Staff switched it off. |\n| `COUPON_NOT_STARTED` <br/>  |\n| `COUPON_EXPIRED` <br/>  |\n| `COUPON_NOT_HERE` <br/> It is for other cities or stores. |\n| `COUPON_USED_UP` <br/> All customers together reached the limit. |\n| `COUPON_ALREADY_USED` <br/> This customer reached the limit. |\n| `COUPON_MIN_ORDER` <br/> The only one that can solve itself: the coupon waits in the cart until the cart is big enough. |",
+                "enum": [
+                    "COUPON_NOT_FOUND",
+                    "COUPON_INACTIVE",
+                    "COUPON_NOT_STARTED",
+                    "COUPON_EXPIRED",
+                    "COUPON_NOT_HERE",
+                    "COUPON_USED_UP",
+                    "COUPON_ALREADY_USED",
+                    "COUPON_MIN_ORDER"
+                ],
+                "title": "CouponProblemCode"
+            },
+            "CouponProblemResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "$ref": "#/components/schemas/CouponProblemCode"
+                    },
+                    "starts_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "COUPON_NOT_STARTED"
+                    },
+                    "ends_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "COUPON_EXPIRED: the last second it worked"
+                    },
+                    "limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "COUPON_USED_UP: orders in total. COUPON_ALREADY_USED: orders of each customer."
+                    },
+                    "min_order_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "COUPON_MIN_ORDER"
+                    },
+                    "missing_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "COUPON_MIN_ORDER: how much more the cart needs"
+                    }
+                },
+                "required": [
+                    "code",
+                    "starts_at",
+                    "ends_at",
+                    "limit",
+                    "min_order_paise",
+                    "missing_paise"
+                ],
+                "title": "CouponProblemResource"
+            },
+            "CouponType": {
+                "type": "string",
+                "description": "| |\n|---|\n| `flat` <br/> A fixed amount, like \u20b950 off. |\n| `percent` <br/> Like 20% off, up to \u20b9100. |",
+                "enum": [
+                    "flat",
+                    "percent"
+                ],
+                "title": "CouponType"
             },
             "CreateServiceRequestRequest": {
                 "type": "object",
@@ -3962,6 +4246,80 @@
                     "closure_name"
                 ],
                 "title": "ServiceableVendorLocationResource"
+            },
+            "ShopCouponResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/CouponType"
+                    },
+                    "amount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Flat only."
+                    },
+                    "percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only."
+                    },
+                    "max_discount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only: the largest discount."
+                    },
+                    "min_order_paise": {
+                        "type": "integer",
+                        "description": "Item total before fees that it needs."
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "description": "The last second it works."
+                    },
+                    "per_customer_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders for each customer. Null: no limit."
+                    },
+                    "city_names": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Null: all our cities.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "only_some_areas": {
+                        "type": "boolean",
+                        "description": "True: only for some areas of these cities."
+                    }
+                },
+                "required": [
+                    "code",
+                    "type",
+                    "amount_paise",
+                    "percent",
+                    "max_discount_paise",
+                    "min_order_paise",
+                    "ends_at",
+                    "per_customer_limit",
+                    "city_names",
+                    "only_some_areas"
+                ],
+                "title": "ShopCouponResource"
             },
             "ShopImageResource": {
                 "type": "object",

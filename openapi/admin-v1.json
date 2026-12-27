@@ -2954,6 +2954,1022 @@
                 }
             }
         },
+        "/pricing/coupons": {
+            "get": {
+                "operationId": "admin.v1.pricing.coupons.index",
+                "description": "The next one to end first, 20 per page (max 100); finished ones the latest first. meta.status_counts has the numbers for the\ntabs, for the same search and place. Coupons of cities you don't work in are left out. Needs permission pricing.coupons.view.",
+                "summary": "List the coupons",
+                "tags": [
+                    "Coupons",
+                    "ListCoupons"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "finished: used up, ended or switched off. Default: live.",
+                        "schema": {
+                            "$ref": "#/components/schemas/CouponTab"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the code or of the discount, like \"save\" or \"20% off\".",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "minLength": 2,
+                            "maxLength": 60
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "description": "Coupons that work in this city, or in this store. Also finds those for all cities.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CouponResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "live": {
+                                                            "type": "integer"
+                                                        },
+                                                        "starts_later": {
+                                                            "type": "integer"
+                                                        },
+                                                        "finished": {
+                                                            "type": "integer"
+                                                        },
+                                                        "all": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "live",
+                                                        "starts_later",
+                                                        "finished",
+                                                        "all"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.pricing.coupons.store",
+                "description": "It goes live by itself at its start time, or at once. A code that another coupon has, also a finished one, is a 400 on code. The\nsame form sent twice adds one coupon. 403 for places you don't look after. Needs permission pricing.coupons.create.",
+                "summary": "Add a coupon",
+                "tags": [
+                    "Coupons",
+                    "CreateCoupon"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CouponRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/report": {
+            "get": {
+                "operationId": "admin.v1.pricing.coupons.report",
+                "description": "Coupons that were used in these days, the largest discount first. City heads get only orders of their own cities. Needs\npermission pricing.coupons.view.",
+                "summary": "Show what coupons cost",
+                "tags": [
+                    "Coupons",
+                    "ShowCouponReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "First and last day the orders were placed, Indian time. Default: the last 30 days. At most 90 days.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "description": "Orders of one city, or of one store.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UsageReportResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UsageReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/{coupon}": {
+            "get": {
+                "operationId": "admin.v1.pricing.coupons.show",
+                "description": "With the discount given so far. A coupon of a city you don't work in is 404. Needs permission pricing.coupons.view.",
+                "summary": "Show a coupon",
+                "tags": [
+                    "Coupons",
+                    "ShowCoupon"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "admin.v1.pricing.coupons.update",
+                "description": "Send the whole form. It counts at once. After the first use the code, discount, minimum and start are locked: 409\nCOUPON_OFFER_LOCKED. 409 COUPON_VERSION_CONFLICT when somebody else was faster. A total below the uses so far is a 400 on\ntotal_limit. A coupon that is switched off stays off. Needs permission pricing.coupons.edit.",
+                "summary": "Change a coupon",
+                "tags": [
+                    "Coupons",
+                    "UpdateCoupon"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCouponRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "admin.v1.pricing.coupons.destroy",
+                "description": "Only while nobody ever used it, else 409 COUPON_HAS_USES. Its code is free again. Needs permission pricing.coupons.delete.",
+                "summary": "Delete a coupon",
+                "tags": [
+                    "Coupons",
+                    "DeleteCoupon"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/{coupon}/switch-off": {
+            "post": {
+                "operationId": "admin.v1.pricing.coupons.switch-off",
+                "description": "For everybody at once, also in open carts. Orders that used it keep their discount. Needs permission pricing.coupons.edit.",
+                "summary": "Switch a coupon off",
+                "tags": [
+                    "Coupons",
+                    "SwitchCouponOff"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SwitchCouponRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/{coupon}/switch-on": {
+            "post": {
+                "operationId": "admin.v1.pricing.coupons.switch-on",
+                "description": "409 COUPON_ENDED or COUPON_LIMIT_REACHED when nobody could use it: change its end or total first. Needs permission\npricing.coupons.edit.",
+                "summary": "Switch a coupon on again",
+                "tags": [
+                    "Coupons",
+                    "SwitchCouponOn"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SwitchCouponRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CouponResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CouponResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/{coupon}/history": {
+            "get": {
+                "operationId": "admin.v1.pricing.coupons.history",
+                "description": "Newest first, 20 at a time (max 100); go on with meta.next_cursor. Needs permission pricing.coupons.view.",
+                "summary": "List the changes of a coupon",
+                "tags": [
+                    "Coupons",
+                    "ListCouponHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor, where the list has one.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CouponChangeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CouponChangeResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pricing/coupons/{coupon}/uses": {
+            "get": {
+                "operationId": "admin.v1.pricing.coupons.uses",
+                "description": "Newest first, 20 per page (max 100). meta.usage has the numbers for the tiles and tabs, for the same days and place. City heads\nget only orders of their own cities. Needs permission pricing.coupons.view.",
+                "summary": "List the orders with a coupon",
+                "tags": [
+                    "Coupons",
+                    "ListCouponUses"
+                ],
+                "parameters": [
+                    {
+                        "name": "coupon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "First and last day the orders were placed, Indian time. Default: the last 30 days. At most 90 days.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "description": "Orders of one city, or of one store.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Default: both.\n| |\n|---|\n| `counted` <br/>  |\n| `given_back` <br/> The order was cancelled: it counts neither for the customer nor for the total limit. |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/CouponUseStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CouponUseResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CouponUseResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "usage": {
+                                                    "$ref": "#/components/schemas/UsageNumbersResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "usage"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/stores": {
             "get": {
                 "operationId": "admin.v1.stores.index",
@@ -13682,6 +14698,597 @@
                 ],
                 "title": "CopyPricesRequest"
             },
+            "CouponAction": {
+                "type": "string",
+                "enum": [
+                    "added",
+                    "changed",
+                    "switched_off",
+                    "switched_on",
+                    "deleted"
+                ],
+                "title": "CouponAction"
+            },
+            "CouponChangeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "$ref": "#/components/schemas/CouponAction"
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: the system."
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_fields": {
+                        "type": "array",
+                        "description": "Names of the values that are different, like \"total_limit\". Empty for a new coupon.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "before": {
+                        "anyOf": [
+                            {
+                                "description": "Null: it was new.",
+                                "$ref": "#/components/schemas/CouponValuesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "after": {
+                        "anyOf": [
+                            {
+                                "description": "Null: it was deleted.",
+                                "$ref": "#/components/schemas/CouponValuesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "action",
+                    "changed_at",
+                    "changed_by_name",
+                    "note",
+                    "changed_fields",
+                    "before",
+                    "after"
+                ],
+                "title": "CouponChangeResource"
+            },
+            "CouponRequest": {
+                "type": "object",
+                "description": "The coupon form: add, copy and change.",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "4 to 15 letters and numbers, saved in capitals.",
+                        "pattern": "^[A-Z0-9]{4,15}$"
+                    },
+                    "type": {
+                        "description": "flat: a fixed amount. percent: a percentage with a maximum.\n\n| |\n|---|\n| `flat` <br/> A fixed amount, like \u20b950 off. |\n| `percent` <br/> Like 20% off, up to \u20b9100. |",
+                        "$ref": "#/components/schemas/CouponType"
+                    },
+                    "amount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Flat only. Whole rupees, 100 to 500000, less than min_order_paise.",
+                        "minimum": 100,
+                        "maximum": 500000
+                    },
+                    "percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only. 1 to 90.",
+                        "minimum": 1,
+                        "maximum": 90
+                    },
+                    "max_discount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only: the largest discount for one order. Whole rupees, 100 to 500000.",
+                        "minimum": 100,
+                        "maximum": 500000
+                    },
+                    "min_order_paise": {
+                        "type": "integer",
+                        "description": "Item total with GST, before the coupon and without fees. Whole rupees, 0 for every order.",
+                        "minimum": 0,
+                        "maximum": 5000000
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "description": "With a time zone, to the minute. Not before today."
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "description": "The last minute it works, up to its last second. At most 1 year after the start."
+                    },
+                    "total_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders of all customers together. Null: no limit.",
+                        "minimum": 1,
+                        "maximum": 1000000
+                    },
+                    "per_customer_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders for each customer. Null: no limit.",
+                        "minimum": 1,
+                        "maximum": 10
+                    },
+                    "scope_type": {
+                        "description": "Everywhere, in cities (all stores there), or in stores.",
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "place_ids": {
+                        "type": "array",
+                        "description": "Cities or stores, up to 50. Leave it out for all cities.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 50
+                    },
+                    "is_listed": {
+                        "type": "boolean",
+                        "description": "False: only people who know the code can use it."
+                    },
+                    "staff_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Customers never see it.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "code",
+                    "type",
+                    "min_order_paise",
+                    "starts_at",
+                    "ends_at",
+                    "total_limit",
+                    "per_customer_limit",
+                    "scope_type",
+                    "is_listed"
+                ],
+                "title": "CouponRequest"
+            },
+            "CouponResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "Worked out from the dates, the uses and the switch at this moment.\n| |\n|---|\n| `live` <br/>  |\n| `starts_later` <br/>  |\n| `used_up` <br/> Every use is taken. Live again when an order is cancelled or the limit goes up. |\n| `ended` <br/>  |\n| `switched_off` <br/> By hand. Wins over all others. |",
+                        "$ref": "#/components/schemas/CouponStatus"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/CouponType"
+                    },
+                    "amount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Flat only."
+                    },
+                    "percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only."
+                    },
+                    "max_discount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only: the largest discount for one order."
+                    },
+                    "min_order_paise": {
+                        "type": "integer",
+                        "description": "Item total with GST, before the coupon and without fees."
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "description": "The last second it works."
+                    },
+                    "total_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders of all customers together. Null: no limit."
+                    },
+                    "per_customer_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null: no limit."
+                    },
+                    "used_count": {
+                        "type": "integer",
+                        "description": "Orders placed with it in all cities, without cancelled ones."
+                    },
+                    "scope_type": {
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "places": {
+                        "type": "array",
+                        "description": "Cities or stores. Empty: all cities.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "code"
+                            ]
+                        }
+                    },
+                    "is_listed": {
+                        "type": "boolean",
+                        "description": "False: only for people who know the code."
+                    },
+                    "staff_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "offer_locked": {
+                        "type": "boolean",
+                        "description": "True once a customer used it: code, discount, minimum and start can't change, and it can't be deleted."
+                    },
+                    "can_change": {
+                        "type": "boolean",
+                        "description": "False when it also works in places you don't look after."
+                    },
+                    "discount_given_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Of all orders that count, in all cities. Only when you ask for one coupon."
+                    },
+                    "changed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed_at": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "status",
+                    "type",
+                    "amount_paise",
+                    "percent",
+                    "max_discount_paise",
+                    "min_order_paise",
+                    "starts_at",
+                    "ends_at",
+                    "total_limit",
+                    "per_customer_limit",
+                    "used_count",
+                    "scope_type",
+                    "places",
+                    "is_listed",
+                    "staff_note",
+                    "offer_locked",
+                    "can_change",
+                    "discount_given_paise",
+                    "changed_by_name",
+                    "changed_at",
+                    "version"
+                ],
+                "title": "CouponResource"
+            },
+            "CouponStatus": {
+                "type": "string",
+                "description": "Never stored: it follows from the dates, the counter and the switch, so no job has to start or end a coupon.\n| |\n|---|\n| `live` <br/>  |\n| `starts_later` <br/>  |\n| `used_up` <br/> Every use is taken. Live again when an order is cancelled or the limit goes up. |\n| `ended` <br/>  |\n| `switched_off` <br/> By hand. Wins over all others. |",
+                "enum": [
+                    "live",
+                    "starts_later",
+                    "used_up",
+                    "ended",
+                    "switched_off"
+                ],
+                "title": "CouponStatus"
+            },
+            "CouponTab": {
+                "type": "string",
+                "description": "Tabs of the coupon list. Finished = used up, ended or switched off.\n",
+                "enum": [
+                    "live",
+                    "starts_later",
+                    "finished",
+                    "all"
+                ],
+                "title": "CouponTab"
+            },
+            "CouponType": {
+                "type": "string",
+                "description": "| |\n|---|\n| `flat` <br/> A fixed amount, like \u20b950 off. |\n| `percent` <br/> Like 20% off, up to \u20b9100. |",
+                "enum": [
+                    "flat",
+                    "percent"
+                ],
+                "title": "CouponType"
+            },
+            "CouponUsageResource": {
+                "type": "object",
+                "properties": {
+                    "coupon": {
+                        "$ref": "#/components/schemas/CouponResource"
+                    },
+                    "usage": {
+                        "$ref": "#/components/schemas/UsageNumbersResource"
+                    }
+                },
+                "required": [
+                    "coupon",
+                    "usage"
+                ],
+                "title": "CouponUsageResource"
+            },
+            "CouponUseResource": {
+                "type": "object",
+                "properties": {
+                    "order_id": {
+                        "type": "string"
+                    },
+                    "order_number": {
+                        "type": "string"
+                    },
+                    "placed_at": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "given_back: the order was cancelled.\n| |\n|---|\n| `counted` <br/>  |\n| `given_back` <br/> The order was cancelled: it counts neither for the customer nor for the total limit. |",
+                        "$ref": "#/components/schemas/CouponUseStatus"
+                    },
+                    "customer_id": {
+                        "type": "string"
+                    },
+                    "customer_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"Neha G.\" Null: no name yet."
+                    },
+                    "customer_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"98\u2022\u2022\u2022\u2022\u2022\u202241\""
+                    },
+                    "store_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null: only vendors delivered there."
+                    },
+                    "store_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "city_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "item_total_paise": {
+                        "type": "integer"
+                    },
+                    "discount_paise": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "order_id",
+                    "order_number",
+                    "placed_at",
+                    "status",
+                    "customer_id",
+                    "customer_name",
+                    "customer_phone",
+                    "store_name",
+                    "store_code",
+                    "city_name",
+                    "item_total_paise",
+                    "discount_paise"
+                ],
+                "title": "CouponUseResource"
+            },
+            "CouponUseStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `counted` <br/>  |\n| `given_back` <br/> The order was cancelled: it counts neither for the customer nor for the total limit. |",
+                "enum": [
+                    "counted",
+                    "given_back"
+                ],
+                "title": "CouponUseStatus"
+            },
+            "CouponValuesResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "flat",
+                            "percent"
+                        ]
+                    },
+                    "amount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "max_discount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "min_order_paise": {
+                        "type": "integer"
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    },
+                    "total_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "per_customer_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "scope_type": {
+                        "type": "string",
+                        "enum": [
+                            "all",
+                            "city",
+                            "store"
+                        ]
+                    },
+                    "places": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "code"
+                            ]
+                        }
+                    },
+                    "is_listed": {
+                        "type": "boolean"
+                    },
+                    "staff_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "switched_off": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "code",
+                    "type",
+                    "amount_paise",
+                    "percent",
+                    "max_discount_paise",
+                    "min_order_paise",
+                    "starts_at",
+                    "ends_at",
+                    "total_limit",
+                    "per_customer_limit",
+                    "scope_type",
+                    "places",
+                    "is_listed",
+                    "staff_note",
+                    "switched_off"
+                ],
+                "title": "CouponValuesResource"
+            },
             "CreateAttributeRequest": {
                 "type": "object",
                 "properties": {
@@ -21511,6 +23118,19 @@
                 ],
                 "title": "SuspendVendorRequest"
             },
+            "SwitchCouponRequest": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    }
+                },
+                "title": "SwitchCouponRequest"
+            },
             "TaxClassResource": {
                 "type": "object",
                 "properties": {
@@ -21978,6 +23598,129 @@
                     "version"
                 ],
                 "title": "UpdateClosureRequest"
+            },
+            "UpdateCouponRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "4 to 15 letters and numbers, saved in capitals.",
+                        "pattern": "^[A-Z0-9]{4,15}$"
+                    },
+                    "type": {
+                        "description": "flat: a fixed amount. percent: a percentage with a maximum.\n\n| |\n|---|\n| `flat` <br/> A fixed amount, like \u20b950 off. |\n| `percent` <br/> Like 20% off, up to \u20b9100. |",
+                        "$ref": "#/components/schemas/CouponType"
+                    },
+                    "amount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Flat only. Whole rupees, 100 to 500000, less than min_order_paise.",
+                        "minimum": 100,
+                        "maximum": 500000
+                    },
+                    "percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only. 1 to 90.",
+                        "minimum": 1,
+                        "maximum": 90
+                    },
+                    "max_discount_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent only: the largest discount for one order. Whole rupees, 100 to 500000.",
+                        "minimum": 100,
+                        "maximum": 500000
+                    },
+                    "min_order_paise": {
+                        "type": "integer",
+                        "description": "Item total with GST, before the coupon and without fees. Whole rupees, 0 for every order.",
+                        "minimum": 0,
+                        "maximum": 5000000
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "description": "With a time zone, to the minute. Not before today."
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "description": "The last minute it works, up to its last second. At most 1 year after the start."
+                    },
+                    "total_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders of all customers together. Null: no limit.",
+                        "minimum": 1,
+                        "maximum": 1000000
+                    },
+                    "per_customer_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Orders for each customer. Null: no limit.",
+                        "minimum": 1,
+                        "maximum": 10
+                    },
+                    "scope_type": {
+                        "description": "Everywhere, in cities (all stores there), or in stores.",
+                        "$ref": "#/components/schemas/RuleScope"
+                    },
+                    "place_ids": {
+                        "type": "array",
+                        "description": "Cities or stores, up to 50. Leave it out for all cities.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 50
+                    },
+                    "is_listed": {
+                        "type": "boolean",
+                        "description": "False: only people who know the code can use it."
+                    },
+                    "staff_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Customers never see it.",
+                        "maxLength": 200
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Of the coupon as you loaded it. Orders that use it don't change the version.",
+                        "minimum": 1
+                    },
+                    "change_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why, for the change history.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "code",
+                    "type",
+                    "min_order_paise",
+                    "starts_at",
+                    "ends_at",
+                    "total_limit",
+                    "per_customer_limit",
+                    "scope_type",
+                    "is_listed",
+                    "version"
+                ],
+                "title": "UpdateCouponRequest"
             },
             "UpdateImageRequest": {
                 "type": "object",
@@ -23054,6 +24797,61 @@
                     "version"
                 ],
                 "title": "UpdateVendorRequest"
+            },
+            "UsageNumbersResource": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "integer",
+                        "description": "Orders with a coupon, without cancelled ones. The amounts are of these."
+                    },
+                    "discount_paise": {
+                        "type": "integer"
+                    },
+                    "item_total_paise": {
+                        "type": "integer",
+                        "description": "With GST, before the coupon and without fees."
+                    },
+                    "average_item_total_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Item total of one order, in whole rupees. Null without orders."
+                    },
+                    "given_back": {
+                        "type": "integer",
+                        "description": "Orders that were cancelled."
+                    }
+                },
+                "required": [
+                    "orders",
+                    "discount_paise",
+                    "item_total_paise",
+                    "average_item_total_paise",
+                    "given_back"
+                ],
+                "title": "UsageNumbersResource"
+            },
+            "UsageReportResource": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "$ref": "#/components/schemas/UsageNumbersResource"
+                    },
+                    "coupons": {
+                        "type": "array",
+                        "description": "The largest discount first.",
+                        "items": {
+                            "$ref": "#/components/schemas/CouponUsageResource"
+                        }
+                    }
+                },
+                "required": [
+                    "total",
+                    "coupons"
+                ],
+                "title": "UsageReportResource"
             },
             "VendorApplicationDocumentResource": {
                 "type": "object",

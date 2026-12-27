@@ -13,6 +13,13 @@ final class SignedInCustomer implements CurrentCustomer
 {
     public function __construct(private readonly Factory $auth) {}
 
+    public function id(): ?string
+    {
+        $user = $this->auth->guard('customer')->user();
+
+        return $user instanceof Customer ? $user->id : null;
+    }
+
     public function verifiedPhone(): ?string
     {
         $user = $this->auth->guard('customer')->user();
