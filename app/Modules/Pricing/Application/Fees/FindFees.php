@@ -15,8 +15,11 @@ final class FindFees
 {
     public function __construct(private readonly SettingsCache $settings) {}
 
-    /** @param  string|null  $storeId  the dark store of the address; null = only vendors deliver there, then the city decides */
-    public function __invoke(?string $storeId, string $cityId): FeesThere
+    /**
+     * @param  string|null  $storeId  the dark store of the address; null = only vendors deliver there, then the city decides
+     * @param  string|null  $cityId  null = no city of ours is near, then the default counts
+     */
+    public function __invoke(?string $storeId, ?string $cityId): FeesThere
     {
         $book = new FeeBook($this->settings->fees());
         $delivery = $book->for(FeeKind::Delivery, $storeId, $cityId)->fees();

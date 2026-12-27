@@ -1,6 +1,6 @@
 # Fees, commission and cash on delivery (KAN-442, with KAN-473 to KAN-475)
 
-Settings that staff change on the screens of KAN-446. Code: `app/Modules/Pricing` (`Application/Fees`, `Commission`, `Cod`, `Settings`). All money is integer paise **with GST**. Not here: coupons ([coupons.md](coupons.md)) and the bill (KAN-444).
+Settings that staff change on the screens of KAN-446. Code: `app/Modules/Pricing` (`Application/Fees`, `Commission`, `Cod`, `Settings`). All money is integer paise **with GST**. Not here: coupons ([coupons.md](coupons.md)) and the bill ([quotes.md](quotes.md)).
 
 ## The settings
 
@@ -60,7 +60,7 @@ A new commission counts for orders placed from now on, **without notice** (not c
 
 ## For later modules
 
-- **KAN-444 (bill):** `Application\Fees\FindFees` gives the fees of a store or city from the cache.
+- **Bill (KAN-444):** other modules take the fees from the bill, `Pricing\Contracts\Quotes\QuotePrices` ([quotes.md](quotes.md)). Inside Pricing, `Application\Fees\FindFees` reads them from the cache.
 - **KAN-85 (checkout):** `Pricing\Contracts\Cod\FindsCashOnDelivery`, on the payment step and again when the order is placed.
 - **KAN-86 (orders):** `Pricing\Contracts\Commission\FindsCommissionRates`. Copy the rate to the order line when the order is placed; a later change never touches old orders.
 - **KAN-87 (payments):** bind `Payments\Contracts\ChecksOnlinePayments`. Until then the answer is no, so cash can't be switched off.

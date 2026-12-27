@@ -2014,6 +2014,164 @@
                 }
             }
         },
+        "/pricing/prices": {
+            "get": {
+                "operationId": "customer.v1.pricing.prices.index",
+                "description": "For product cards, the size sheet and the seller sheet: price, MRP, \"% off MRP\" and the lowest price of 30 days, of every\nseller. At most 100 pack sizes. What nobody sells there is left out. The place is the one of the shop pages.",
+                "summary": "List the prices of pack sizes",
+                "tags": [
+                    "Prices and bill",
+                    "ListShopPrices"
+                ],
+                "parameters": [
+                    {
+                        "name": "pack_size_ids[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `PackSizePricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PackSizePricesResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/pricing/quotes": {
+            "post": {
+                "operationId": "customer.v1.pricing.quotes.store",
+                "description": "Every amount comes from here; the app adds nothing up. Items that nobody can get are not on the bill, see lines.*.status.\nSend seen_price_paise and seen_fees to hear what changed and if the customer has to say yes. With keep_prices at the start\nof the checkout the prices count for 10 minutes: kept has the id. It is null while the cart can't be ordered (can_order). No\nstock and no coupon is reserved. 429 COUPON_TOO_MANY_TRIES after 10 unknown codes, so take an unknown code out of the cart.",
+                "summary": "Work out the bill of a cart",
+                "tags": [
+                    "Prices and bill",
+                    "QuoteCart"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: prices and fees of the main store, and nothing can be ordered.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuoteCartRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuoteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/QuoteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/pricing/quotes/{quote}": {
+            "get": {
+                "operationId": "customer.v1.pricing.quotes.show",
+                "description": "409 PRICE_QUOTE_EXPIRED when the 10 minutes are over, and also for an unknown id or one of somebody else: ask for a new\nbill. The same customer must be signed in as when it was made; a bill of a guest is gone after login.",
+                "summary": "Show a bill that is kept for the checkout",
+                "tags": [
+                    "Prices and bill",
+                    "ShowQuote"
+                ],
+                "parameters": [
+                    {
+                        "name": "quote",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuoteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/QuoteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/partners/sellers/{vendor}": {
             "get": {
                 "operationId": "customer.v1.partners.sellers.show",
@@ -2199,6 +2357,65 @@
                     "other"
                 ],
                 "title": "AddressLabel"
+            },
+            "BillResource": {
+                "type": "object",
+                "properties": {
+                    "item_total_paise": {
+                        "type": "integer",
+                        "description": "Before the coupon and without fees."
+                    },
+                    "mrp_total_paise": {
+                        "type": "integer",
+                        "description": "Strike it when it is higher than the item total."
+                    },
+                    "coupon_discount_paise": {
+                        "type": "integer"
+                    },
+                    "delivery_fee_paise": {
+                        "type": "integer",
+                        "description": "0 = free."
+                    },
+                    "small_cart_fee_paise": {
+                        "type": "integer",
+                        "description": "0 = leave the line out."
+                    },
+                    "handling_fee_paise": {
+                        "type": "integer",
+                        "description": "0 = leave the line out."
+                    },
+                    "to_pay_paise": {
+                        "type": "integer"
+                    },
+                    "saving_paise": {
+                        "type": "integer",
+                        "description": "Off MRP and with the coupon. Free delivery is not counted."
+                    },
+                    "free_delivery_missing_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "\"Add \u20b9x more for free delivery\". 0 = it is free, null = never free here."
+                    },
+                    "small_cart_missing_paise": {
+                        "type": "integer",
+                        "description": "\"With \u20b9x more the small cart fee goes away\". 0 = there is none."
+                    }
+                },
+                "required": [
+                    "item_total_paise",
+                    "mrp_total_paise",
+                    "coupon_discount_paise",
+                    "delivery_fee_paise",
+                    "small_cart_fee_paise",
+                    "handling_fee_paise",
+                    "to_pay_paise",
+                    "saving_paise",
+                    "free_delivery_missing_paise",
+                    "small_cart_missing_paise"
+                ],
+                "title": "BillResource"
             },
             "CartCouponResource": {
                 "type": "object",
@@ -2886,6 +3103,67 @@
                 ],
                 "title": "EmailRequest"
             },
+            "FeeTableResource": {
+                "type": "object",
+                "properties": {
+                    "delivery_steps": {
+                        "type": "array",
+                        "description": "The last step that is not above the item total counts.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "from_paise": {
+                                    "type": "integer"
+                                },
+                                "fee_paise": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "from_paise",
+                                "fee_paise"
+                            ]
+                        }
+                    },
+                    "free_from_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null = never free."
+                    },
+                    "small_cart": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null = no such fee here.",
+                        "properties": {
+                            "below_paise": {
+                                "type": "integer"
+                            },
+                            "fee_paise": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "below_paise",
+                            "fee_paise"
+                        ]
+                    },
+                    "handling_paise": {
+                        "type": "integer",
+                        "description": "0 = no such fee here."
+                    }
+                },
+                "required": [
+                    "delivery_steps",
+                    "free_from_paise",
+                    "small_cart",
+                    "handling_paise"
+                ],
+                "title": "FeeTableResource"
+            },
             "FilterMenuResource": {
                 "type": "object",
                 "properties": {
@@ -3115,6 +3393,18 @@
                 ],
                 "title": "HomeFeedResource"
             },
+            "LineStatus": {
+                "type": "string",
+                "description": "Can this item be ordered now?\n| |\n|---|\n| `ok` <br/>  |\n| `not_enough_stock` <br/> Fewer pieces are left than the cart has. |\n| `closed` <br/> The shop takes no orders right now. |\n| `sold_out` <br/>  |\n| `not_sold_here` <br/> This seller does not sell it at this place, or not any more. |",
+                "enum": [
+                    "ok",
+                    "not_enough_stock",
+                    "closed",
+                    "sold_out",
+                    "not_sold_here"
+                ],
+                "title": "LineStatus"
+            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -3285,6 +3575,26 @@
                     "resends_left"
                 ],
                 "title": "OtpSentResource"
+            },
+            "PackSizePricesResource": {
+                "type": "object",
+                "properties": {
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "sellers": {
+                        "type": "array",
+                        "description": "The seller you get without choosing comes first.",
+                        "items": {
+                            "$ref": "#/components/schemas/SellerPriceResource"
+                        }
+                    }
+                },
+                "required": [
+                    "pack_size_id",
+                    "sellers"
+                ],
+                "title": "PackSizePricesResource"
             },
             "ProductPageResource": {
                 "type": "object",
@@ -3545,6 +3855,369 @@
                     "similar"
                 ],
                 "title": "ProductPageResource"
+            },
+            "QuoteCartRequest": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "description": "Each pack size of a seller once.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pack_size_id": {
+                                    "type": "string"
+                                },
+                                "listing_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "As in the shop: null = we sell it ourselves."
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 99
+                                },
+                                "seen_price_paise": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "description": "Price of one piece that the customer saw last, to hear what changed.",
+                                    "minimum": 1,
+                                    "maximum": 100000000
+                                }
+                            },
+                            "required": [
+                                "pack_size_id",
+                                "quantity"
+                            ]
+                        }
+                    },
+                    "coupon_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Small letters and spaces are fine.",
+                        "maxLength": 60
+                    },
+                    "seen_fees": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "\"fees\" of the bill the customer saw last, to hear what changed.",
+                        "properties": {
+                            "delivery_steps": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "from_paise": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 100000000
+                                        },
+                                        "fee_paise": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 100000000
+                                        }
+                                    }
+                                }
+                            },
+                            "free_from_paise": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 100000000
+                            },
+                            "small_cart": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "below_paise": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000000
+                                    },
+                                    "fee_paise": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000000
+                                    }
+                                }
+                            },
+                            "handling_paise": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100000000
+                            }
+                        }
+                    },
+                    "keep_prices": {
+                        "type": "boolean",
+                        "description": "True at the start of the checkout: keeps these prices for 10 minutes."
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "title": "QuoteCartRequest"
+            },
+            "QuoteChangesResource": {
+                "type": "object",
+                "properties": {
+                    "needs_yes": {
+                        "type": "boolean",
+                        "description": "Don't go on before the customer said yes. Also true when a cheaper item makes the whole bill higher."
+                    },
+                    "to_pay_before_paise": {
+                        "type": "integer",
+                        "description": "This cart with the prices and fees the customer saw."
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "Higher fees, higher prices, then lower ones; the largest difference first. An item: the price of one piece.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "item",
+                                        "delivery_fee",
+                                        "small_cart_fee",
+                                        "handling_fee"
+                                    ]
+                                },
+                                "pack_size_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "listing_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "before_paise": {
+                                    "type": "integer"
+                                },
+                                "now_paise": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "kind",
+                                "pack_size_id",
+                                "listing_id",
+                                "before_paise",
+                                "now_paise"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "needs_yes",
+                    "to_pay_before_paise",
+                    "items"
+                ],
+                "title": "QuoteChangesResource"
+            },
+            "QuoteLineResource": {
+                "type": "object",
+                "properties": {
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "listing_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = our own store sells it."
+                    },
+                    "vendor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = our own store sells it."
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "description": "sold_out and not_sold_here are not on the bill. The others are, but only ok can be ordered.\n| |\n|---|\n| `ok` <br/>  |\n| `not_enough_stock` <br/> Fewer pieces are left than the cart has. |\n| `closed` <br/> The shop takes no orders right now. |\n| `sold_out` <br/>  |\n| `not_sold_here` <br/> This seller does not sell it at this place, or not any more. |",
+                        "$ref": "#/components/schemas/LineStatus"
+                    },
+                    "price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Of one piece. Null when nobody sells it there."
+                    },
+                    "mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Of one piece. Null for loose items."
+                    },
+                    "total_paise": {
+                        "type": "integer"
+                    },
+                    "mrp_total_paise": {
+                        "type": "integer",
+                        "description": "The same at MRP; loose items at their price."
+                    },
+                    "available": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Only for not_enough_stock: how many are left."
+                    }
+                },
+                "required": [
+                    "pack_size_id",
+                    "listing_id",
+                    "vendor_id",
+                    "quantity",
+                    "status",
+                    "price_paise",
+                    "mrp_paise",
+                    "total_paise",
+                    "mrp_total_paise",
+                    "available"
+                ],
+                "title": "QuoteLineResource"
+            },
+            "QuoteResource": {
+                "type": "object",
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "description": "In the order of the cart.",
+                        "items": {
+                            "$ref": "#/components/schemas/QuoteLineResource"
+                        }
+                    },
+                    "bill": {
+                        "$ref": "#/components/schemas/BillResource"
+                    },
+                    "coupon": {
+                        "anyOf": [
+                            {
+                                "description": "Null without a code.",
+                                "$ref": "#/components/schemas/QuotedCouponResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "fees": {
+                        "description": "The rules behind the fees, for \"About the fees\". Send it back as seen_fees.",
+                        "$ref": "#/components/schemas/FeeTableResource"
+                    },
+                    "changes": {
+                        "anyOf": [
+                            {
+                                "description": "Null when the cart did not send what the customer saw.",
+                                "$ref": "#/components/schemas/QuoteChangesResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "can_order": {
+                        "type": "boolean",
+                        "description": "The address is known, and every item can be sold now in this quantity."
+                    },
+                    "store_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For \"Fees for Indiranagar\". Null when only vendors deliver there, and for a bill that is read again."
+                    },
+                    "kept": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Only with keep_prices. The checkout charges this bill until then.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "expires_at": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "expires_at"
+                        ]
+                    }
+                },
+                "required": [
+                    "lines",
+                    "bill",
+                    "coupon",
+                    "fees",
+                    "changes",
+                    "can_order",
+                    "store_name",
+                    "kept"
+                ],
+                "title": "QuoteResource"
+            },
+            "QuotedCouponResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Without spaces, in capitals."
+                    },
+                    "works": {
+                        "type": "boolean"
+                    },
+                    "discount_paise": {
+                        "type": "integer"
+                    },
+                    "problem": {
+                        "anyOf": [
+                            {
+                                "description": "Null when it works. Keep the coupon in the cart only for COUPON_MIN_ORDER.",
+                                "$ref": "#/components/schemas/CouponProblemResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "code",
+                    "works",
+                    "discount_paise",
+                    "problem"
+                ],
+                "title": "QuotedCouponResource"
             },
             "RefreshTokenRequest": {
                 "type": "object",
@@ -3990,6 +4663,91 @@
                     "newest"
                 ],
                 "title": "SearchSort"
+            },
+            "SellerPriceResource": {
+                "type": "object",
+                "properties": {
+                    "listing_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For the cart. Null = our own store sells it."
+                    },
+                    "vendor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = our own store sells it."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "in_stock": {
+                        "type": "boolean"
+                    },
+                    "price_paise": {
+                        "type": "integer"
+                    },
+                    "mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Strike it when the price is lower. Null for loose items. Can be the old one while packs with it are on the shelf."
+                    },
+                    "off_percent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "\"% off MRP\", rounded down. Null = don't show any: sold at MRP, first price here, or it was cheaper in the 30 days before."
+                    },
+                    "lowest_price": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Lowest price of 30 days, for next to a struck MRP. since_first_price: on sale here for less than 30 days before. Null with a struck MRP = the first price here.",
+                        "properties": {
+                            "paise": {
+                                "type": "integer"
+                            },
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "last_30_days",
+                                    "before_this_price",
+                                    "since_first_price"
+                                ]
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "until": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "paise",
+                            "kind",
+                            "from",
+                            "until"
+                        ]
+                    }
+                },
+                "required": [
+                    "listing_id",
+                    "vendor_id",
+                    "name",
+                    "in_stock",
+                    "price_paise",
+                    "mrp_paise",
+                    "off_percent",
+                    "lowest_price"
+                ],
+                "title": "SellerPriceResource"
             },
             "SellerResource": {
                 "type": "object",

@@ -46,6 +46,18 @@ return [
         'report_max_days' => 90,
     ],
 
+    // The bill of a cart (KAN-444).
+    'quotes' => [
+        // Cache store for the bills of the checkout. All api pods must share it.
+        'store' => env('PRICING_QUOTES_STORE', 'redis'),
+        // So long the customer pays the prices they saw when the checkout started.
+        'keep_minutes' => 10,
+        // For one question, not a rule for the cart.
+        'max_items' => 100,
+        'max_quantity' => 99,
+        'max_prices' => 100,
+    ],
+
     'history' => [
         // Days that one question may cover, unless it is about one product in one store.
         'max_days' => 90,

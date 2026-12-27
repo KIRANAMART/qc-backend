@@ -35,6 +35,16 @@ foreach ($modules as $module) {
         ]);
 }
 
+// KAN-444: a bill comes only from the contract QuotePrices, a kept one from HoldsPrices.
+arch('Cart, Orders and Payments use only the Contracts of Pricing')
+    ->expect('App\\Modules\\Pricing')
+    ->not->toBeUsedIn(['App\\Modules\\Cart', 'App\\Modules\\Orders', 'App\\Modules\\Payments'])
+    ->ignoring('App\\Modules\\Pricing\\Contracts');
+
+arch('the quote contracts show nothing from inside Pricing')
+    ->expect('App\\Modules\\Pricing\\Contracts\\Quotes')
+    ->not->toUse(['App\\Modules\\Pricing\\Domain', 'App\\Modules\\Pricing\\Application', 'App\\Modules\\Pricing\\Http', 'App\\Modules\\Pricing\\Infrastructure']);
+
 arch('module code uses strict types')
     ->expect('App\\Modules')
     ->toUseStrictTypes();

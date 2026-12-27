@@ -1,6 +1,6 @@
 # Prices (KAN-441, with KAN-469 to KAN-472)
 
-Selling prices of our own stores and of vendors. Code: `app/Modules/Pricing`. All money is integer paise **with GST**. The defaults come from the wireframes KAN-437 to KAN-440. Not here: fees, commission and cash on delivery (KAN-442, [fees-and-commission.md](fees-and-commission.md)), coupons ([coupons.md](coupons.md)) and the bill (KAN-444).
+Selling prices of our own stores and of vendors. Code: `app/Modules/Pricing`. All money is integer paise **with GST**. The defaults come from the wireframes KAN-437 to KAN-440. Not here: fees, commission and cash on delivery (KAN-442, [fees-and-commission.md](fees-and-commission.md)), coupons ([coupons.md](coupons.md)) and the bill ([quotes.md](quotes.md)).
 
 ## Two kinds of prices
 
@@ -78,7 +78,7 @@ CSV, up to 5,000 lines and 10 MB. Columns `store_code`, `sku`, `selling_price`, 
 
 ## Lowest price of the last 30 days
 
-`GET /history` for one pack size in one store (or one vendor listing) has `meta.lowest_30_days_paise`: the lowest price that was valid on any of the last 30 days, also when it began earlier. It is only shown to staff and the vendor, not to customers (**a lawyer has to say what the shop must show**).
+`GET /history` for one pack size in one store (or one vendor listing) has `meta.lowest_30_days_paise`: the lowest price that was valid on any of the last 30 days, also when it began earlier. It is for staff and the vendor. What customers see next to a struck MRP is worked out differently, see [quotes.md](quotes.md) (**a lawyer has to confirm it**).
 
 ## Error codes (409 unless noted)
 

@@ -1,6 +1,6 @@
 # Coupons (KAN-443, with KAN-476 to KAN-478)
 
-Coupons that staff make on the screens of KAN-447 and customers use in the cart. Code: `app/Modules/Pricing` (`Domain/Coupons`, `Application/Coupons`, `Contracts/Coupons`). All money is integer paise **with GST**. Not here: the bill (KAN-444) and placing orders (KAN-86).
+Coupons that staff make on the screens of KAN-447 and customers use in the cart. Code: `app/Modules/Pricing` (`Domain/Coupons`, `Application/Coupons`, `Contracts/Coupons`). All money is integer paise **with GST**. Not here: the bill ([quotes.md](quotes.md)) and placing orders (KAN-86).
 
 ## A coupon
 

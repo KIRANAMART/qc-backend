@@ -15,12 +15,16 @@ use App\Modules\Pricing\Application\Coupons\TakeCoupon;
 use App\Modules\Pricing\Application\Prices\FindStorePrices;
 use App\Modules\Pricing\Application\Prices\FollowNewStores;
 use App\Modules\Pricing\Application\Prices\FollowPackSizes;
+use App\Modules\Pricing\Application\Quotes\KeepQuotes;
+use App\Modules\Pricing\Application\Quotes\WorkOutQuote;
 use App\Modules\Pricing\Application\VendorPrices\FindListingPrices;
 use App\Modules\Pricing\Application\VendorPrices\FollowListings;
 use App\Modules\Pricing\Contracts\Cod\FindsCashOnDelivery;
 use App\Modules\Pricing\Contracts\Commission\FindsCommissionRates;
 use App\Modules\Pricing\Contracts\Coupons\ReleaseCoupon;
 use App\Modules\Pricing\Contracts\Coupons\ReserveCoupon;
+use App\Modules\Pricing\Contracts\Quotes\HoldsPrices;
+use App\Modules\Pricing\Contracts\Quotes\QuotePrices;
 use App\Modules\Pricing\Domain\Models\MrpRequest;
 use App\Modules\Pricing\Domain\Models\PriceLimit;
 use App\Modules\Pricing\Domain\Models\PriceRule;
@@ -29,7 +33,7 @@ use App\Modules\Stores\Contracts\Stores\FollowsNewStores;
 use App\Support\Modules\ModuleServiceProvider;
 use Illuminate\Support\Facades\Route;
 
-/** What things cost: store prices, vendor prices, price rules and the price history (KAN-441, docs/pricing.md); fees, commission and cash on delivery (KAN-442, docs/fees-and-commission.md); coupons (KAN-443, docs/coupons.md). */
+/** What things cost: store prices, vendor prices, price rules and the price history (KAN-441, docs/pricing.md); fees, commission and cash on delivery (KAN-442, docs/fees-and-commission.md); coupons (KAN-443, docs/coupons.md); the bill (KAN-444, docs/quotes.md). */
 final class PricingServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
@@ -43,6 +47,9 @@ final class PricingServiceProvider extends ModuleServiceProvider
         // For Orders (KAN-443).
         $this->app->bind(ReserveCoupon::class, TakeCoupon::class);
         $this->app->bind(ReleaseCoupon::class, GiveCouponBack::class);
+        // For Cart and Orders (KAN-444).
+        $this->app->bind(QuotePrices::class, WorkOutQuote::class);
+        $this->app->bind(HoldsPrices::class, KeepQuotes::class);
         // Told by the catalog and the stores in the transaction of their change.
         $this->app->tag([FollowPackSizes::class], FollowsPackSizes::class);
         $this->app->tag([FollowListings::class], FollowsListings::class);
@@ -59,6 +66,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         Route::pattern('city_id', $id);
         Route::pattern('listing', $id);
         Route::pattern('coupon', $id);
+        Route::pattern('quote', $id);
         Route::pattern('price_rule', $id);
         Route::bind('price_rule', fn (string $value): PriceRule => PriceRule::query()->findOrFail(strtolower($value)));
         Route::pattern('price_limit', $id);

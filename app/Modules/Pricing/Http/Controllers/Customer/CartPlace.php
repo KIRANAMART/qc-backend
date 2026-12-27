@@ -8,6 +8,7 @@ use App\Http\Api\DeliveryLocation;
 use App\Modules\Pricing\Domain\Coupons\CouponCart;
 use App\Modules\Stores\Contracts\Serviceability\ChecksServiceability;
 use App\Modules\Stores\Contracts\Serviceability\FindsShopPlace;
+use App\Modules\Stores\Contracts\Serviceability\Serviceability;
 use Illuminate\Http\Request;
 
 /**
@@ -23,9 +24,18 @@ final class CartPlace
 
     public function cart(Request $request, int $itemTotalPaise): CouponCart
     {
-        $pin = DeliveryLocation::from($request);
-        $place = $pin === null ? $this->shop->for(null)->serviceability : $this->delivery->at($pin->latitude, $pin->longitude);
+        return self::couponCart($this->serviceability($request), $itemTotalPaise);
+    }
 
+    public static function couponCart(Serviceability $place, int $itemTotalPaise): CouponCart
+    {
         return new CouponCart($place->store?->id, $place->store->cityId ?? $place->city?->id, $itemTotalPaise);
+    }
+
+    public function serviceability(Request $request): Serviceability
+    {
+        $pin = DeliveryLocation::from($request);
+
+        return $pin === null ? $this->shop->for(null)->serviceability : $this->delivery->at($pin->latitude, $pin->longitude);
     }
 }
