@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace App\Modules\Catalog;
 
 use App\Modules\Catalog\Application\Categories\CustomerCategoryCache;
+use App\Modules\Catalog\Application\Imports\ReadsProductForm;
 use App\Modules\Catalog\Application\Media\EditsPictures;
 use App\Modules\Catalog\Application\Products\CountProducts;
 use App\Modules\Catalog\Application\Products\CountsProducts;
+use App\Modules\Catalog\Domain\Enums\FileJobKind;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\Brand;
 use App\Modules\Catalog\Domain\Models\Category;
+use App\Modules\Catalog\Domain\Models\FileJob;
 use App\Modules\Catalog\Domain\Models\Image;
 use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\TaxClass;
 use App\Modules\Catalog\Domain\Models\VendorProductRequest;
+use App\Modules\Catalog\Infrastructure\Console\CleanUpFilesCommand;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpMediaCommand;
+use App\Modules\Catalog\Infrastructure\Imports\ProductFormReader;
 use App\Modules\Catalog\Infrastructure\Media\GdPictures;
 use App\Support\Modules\ModuleServiceProvider;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +31,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
     {
         $this->app->bind(CountsProducts::class, CountProducts::class);
         $this->app->bind(EditsPictures::class, GdPictures::class);
+        $this->app->bind(ReadsProductForm::class, ProductFormReader::class);
         $this->app->when(CustomerCategoryCache::class)->needs('$seconds')->giveConfig('catalog.category_cache_seconds');
     }
 
@@ -51,7 +57,13 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             ->where(strlen($value) === 26 ? ['id' => strtolower($value)] : ['number' => (int) substr($value, 3)])
             ->firstOrFail());
 
-        $this->commands([CleanUpMediaCommand::class]);
+        // By id or by the number staff see: IM-000031, EX-000032.
+        foreach (FileJobKind::cases() as $kind) {
+            Route::pattern($kind->value, "[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}|(?i:{$kind->prefix()})-[0-9]{1,9}");
+            Route::bind($kind->value, fn (string $value): FileJob => FileJob::byKey($kind, $value));
+        }
+
+        $this->commands([CleanUpMediaCommand::class, CleanUpFilesCommand::class]);
     }
 
     protected function moduleName(): string

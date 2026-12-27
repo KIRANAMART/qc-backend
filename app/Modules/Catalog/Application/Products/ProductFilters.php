@@ -20,6 +20,8 @@ final readonly class ProductFilters
         public ?string $taxClassId = null,
         public ?string $attributeId = null,
         public ?string $attributeValueId = null,
+        /** Products an import made or changed. */
+        public ?string $importId = null,
         public string $sort = 'name',
         public bool $descending = false,
         public int $perPage = 20,

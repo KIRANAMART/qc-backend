@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application\Products;
 
 use App\Modules\Catalog\Domain\Enums\AttributeType;
+use App\Modules\Catalog\Domain\Enums\ImportProductStatus;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\AttributeValue;
 use App\Modules\Catalog\Domain\Models\Brand;
 use App\Modules\Catalog\Domain\Models\Category;
+use App\Modules\Catalog\Domain\Models\ImportProduct;
 use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\ProductAnswer;
 use App\Modules\Catalog\Domain\Models\ProductVariant;
@@ -39,6 +41,8 @@ final class ListProducts
             ->when($filters->taxClassId !== null, fn (Builder $query) => $query->where('tax_class_id', $filters->taxClassId))
             ->when($filters->attributeId !== null, fn (Builder $query) => $this->answered($query, $context, (string) $filters->attributeId))
             ->when($filters->attributeValueId !== null, fn (Builder $query) => $this->hasValue($query, (string) $filters->attributeValueId))
+            ->when($filters->importId !== null, fn (Builder $query) => $query->whereIn('id', ImportProduct::query()->select('product_id')
+                ->where('file_job_id', $filters->importId)->where('status', ImportProductStatus::Saved)))
             ->when($exact !== null, fn (Builder $query) => $query->orderByRaw('(id = ?) desc', [$exact?->product_id]))
             ->when($filters->sort !== 'name', fn (Builder $query) => $query->orderBy($filters->sort, $direction))
             ->orderByRaw('lower(name) '.($filters->sort === 'name' ? $direction : 'asc'))

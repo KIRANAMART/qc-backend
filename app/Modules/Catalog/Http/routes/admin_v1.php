@@ -18,6 +18,20 @@ use App\Modules\Catalog\Http\Controllers\Admin\Categories\ListCategoriesControll
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\ReorderCategoriesController;
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\ShowCategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\Categories\UpdateCategoryController;
+use App\Modules\Catalog\Http\Controllers\Admin\Exports\CountExportController;
+use App\Modules\Catalog\Http\Controllers\Admin\Exports\CreateExportController;
+use App\Modules\Catalog\Http\Controllers\Admin\Exports\OpenExportFileController;
+use App\Modules\Catalog\Http\Controllers\Admin\Exports\ShowExportController;
+use App\Modules\Catalog\Http\Controllers\Admin\FileJobs\ListFileJobsController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\CheckImportController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\DownloadImportTemplateController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\ListImportProductsController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\OpenErrorFileController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\OpenImportFileController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\ShowImportController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\StartImportController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\StartImportUploadController;
+use App\Modules\Catalog\Http\Controllers\Admin\Imports\StopImportController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\CropImageController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\DeleteImageController;
 use App\Modules\Catalog\Http\Controllers\Admin\Media\FinishImageUploadController;
@@ -116,4 +130,27 @@ Route::prefix('catalog/media')->name('catalog.media.')->middleware('auth:staff')
     Route::post('{image}/crop', CropImageController::class)->middleware($crop)->name('crop');
     Route::post('{image}/replace', ReplaceImageController::class)->middleware('staff.permission:catalog.media.edit')->name('replace');
     Route::delete('{image}', DeleteImageController::class)->middleware('staff.permission:catalog.media.delete')->name('destroy');
+});
+
+// Import and export of products as CSV (KAN-407). An import can do what the product form can, so it needs those permissions too.
+Route::prefix('catalog')->name('catalog.')->middleware('auth:staff')->group(function (): void {
+    $look = 'staff.permission:catalog.import.view';
+    $import = ['staff.permission:catalog.import.create', 'staff.permission:catalog.products.create', 'staff.permission:catalog.products.edit'];
+
+    Route::get('file-jobs', ListFileJobsController::class)->middleware($look)->name('file-jobs.index');
+
+    Route::get('imports/template', DownloadImportTemplateController::class)->middleware($look)->name('imports.template');
+    Route::post('imports', StartImportUploadController::class)->middleware($import)->name('imports.store');
+    Route::get('imports/{import}', ShowImportController::class)->middleware($look)->name('imports.show');
+    Route::get('imports/{import}/products', ListImportProductsController::class)->middleware($look)->name('imports.products');
+    Route::get('imports/{import}/error-file', OpenErrorFileController::class)->middleware($look)->name('imports.error-file');
+    Route::get('imports/{import}/file', OpenImportFileController::class)->middleware($look)->name('imports.file');
+    Route::post('imports/{import}/check', CheckImportController::class)->middleware($import)->name('imports.check');
+    Route::post('imports/{import}/start', StartImportController::class)->middleware($import)->name('imports.start');
+    Route::post('imports/{import}/stop', StopImportController::class)->middleware($import)->name('imports.stop');
+
+    Route::get('exports/count', CountExportController::class)->middleware($look)->name('exports.count');
+    Route::post('exports', CreateExportController::class)->middleware($look)->name('exports.store');
+    Route::get('exports/{export}', ShowExportController::class)->middleware($look)->name('exports.show');
+    Route::get('exports/{export}/file', OpenExportFileController::class)->middleware($look)->name('exports.file');
 });

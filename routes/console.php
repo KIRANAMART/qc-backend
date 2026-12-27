@@ -24,5 +24,8 @@ Schedule::command('partners:delete-old-drafts')->dailyAt('03:15')->timezone('Asi
 // Product pictures (KAN-405): delete uploads nobody finished, restart resize jobs that got lost.
 Schedule::command('catalog:clean-up-media')->hourly()->onOneServer()->withoutOverlapping();
 
+// Imports and exports (KAN-407): delete old files, restart jobs that got lost.
+Schedule::command('catalog:clean-up-files')->hourlyAt(20)->onOneServer()->withoutOverlapping();
+
 // Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
 Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

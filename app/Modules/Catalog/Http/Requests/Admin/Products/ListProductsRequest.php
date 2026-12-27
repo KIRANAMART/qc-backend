@@ -27,6 +27,8 @@ final class ListProductsRequest extends FormRequest
             'attribute_id' => ['sometimes', 'nullable', 'ulid'],
             // Products with this value of a choice, or this unit.
             'attribute_value_id' => ['sometimes', 'nullable', 'ulid'],
+            // Products this import made or changed.
+            'import_id' => ['sometimes', 'nullable', 'ulid'],
             // Default: name (A to Z).
             'sort' => ['sometimes', Rule::in(ProductFilters::SORTS)],
             // Default: asc.
@@ -50,6 +52,7 @@ final class ListProductsRequest extends FormRequest
             taxClassId: $this->id('tax_class_id'),
             attributeId: $this->id('attribute_id'),
             attributeValueId: $this->id('attribute_value_id'),
+            importId: $this->id('import_id'),
             sort: (string) ($this->validated('sort') ?? 'name'),
             descending: $this->validated('direction') === 'desc',
             perPage: (int) ($this->validated('per_page') ?? 20),

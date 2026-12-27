@@ -236,6 +236,19 @@ return [
             'timeout' => 60,
             'nice' => 5,
         ],
+        // Imports and exports of products (KAN-407): one file at a time, the others wait.
+        'supervisor-files' => [
+            'connection' => 'redis',
+            'queue' => ['files'],
+            'balance' => 'off',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'timeout' => 80,
+            'nice' => 5,
+        ],
     ],
 
     'environments' => [
@@ -246,6 +259,7 @@ return [
                 'balanceCooldown' => 3,
             ],
             'supervisor-media' => [],
+            'supervisor-files' => [],
         ],
 
         'local' => [
@@ -253,6 +267,7 @@ return [
                 'maxProcesses' => 3,
             ],
             'supervisor-media' => [],
+            'supervisor-files' => [],
         ],
     ],
 

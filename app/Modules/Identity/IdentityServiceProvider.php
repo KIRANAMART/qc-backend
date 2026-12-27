@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\Access\ActAsStaffMember;
 use App\Modules\Identity\Application\Access\CityHeadDirectory;
 use App\Modules\Identity\Application\Access\ResolvesStaffAccess;
 use App\Modules\Identity\Application\Access\RoleAccessResolver;
@@ -13,12 +14,14 @@ use App\Modules\Identity\Application\Access\SignedInStaffScope;
 use App\Modules\Identity\Application\Audit\AuditTrail;
 use App\Modules\Identity\Application\CustomerAuth\ApplicantMobileCodes;
 use App\Modules\Identity\Application\CustomerAuth\Google\VerifiesGoogleIdToken;
+use App\Modules\Identity\Application\Users\NotifyStaffMember;
 use App\Modules\Identity\Application\VendorAuth\AllVendorsActive;
 use App\Modules\Identity\Application\VendorAuth\EndVendorSessions;
 use App\Modules\Identity\Application\VendorAuth\SignedInVendorUser;
 use App\Modules\Identity\Application\VendorStaff\InviteVendorOwnerAgain;
 use App\Modules\Identity\Application\VendorStaff\VendorOwnerAccounts;
 use App\Modules\Identity\Application\VendorStaff\VendorPeopleDirectory;
+use App\Modules\Identity\Contracts\ActsAsStaff;
 use App\Modules\Identity\Contracts\ChecksVendorStatus;
 use App\Modules\Identity\Contracts\ConfirmsApplicantMobile;
 use App\Modules\Identity\Contracts\CreatesVendorOwner;
@@ -30,6 +33,7 @@ use App\Modules\Identity\Contracts\EndsVendorSessions;
 use App\Modules\Identity\Contracts\FindsCityHeads;
 use App\Modules\Identity\Contracts\FindsVendorPeople;
 use App\Modules\Identity\Contracts\InvitesVendorOwner;
+use App\Modules\Identity\Contracts\NotifiesStaff;
 use App\Modules\Identity\Contracts\RecordAudit;
 use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\CustomerAddress;
@@ -61,6 +65,9 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         // Staff scope and city heads for other modules (KAN-259).
         $this->app->bind(CurrentStaffScope::class, SignedInStaffScope::class);
         $this->app->bind(CurrentStaffMember::class, SignedInStaffMember::class);
+        // Jobs that work in the name of a staff member (KAN-407).
+        $this->app->bind(ActsAsStaff::class, ActAsStaffMember::class);
+        $this->app->bind(NotifiesStaff::class, NotifyStaffMember::class);
         $this->app->bind(CurrentCustomer::class, SignedInCustomer::class);
         $this->app->bind(CurrentVendorUser::class, SignedInVendorUser::class);
         $this->app->bind(FindsCityHeads::class, CityHeadDirectory::class);

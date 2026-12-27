@@ -288,6 +288,8 @@ it('adds the vendor to an existing product without changing it', function (): vo
 });
 
 it('adds missing sizes and photos to the existing product', function (): void {
+    // The links to the images have the time in them.
+    $this->freezeSecond();
     $request = vendorRequest(photos: [pictureFile(), pictureFile(1200, 900)]);
     $admin = catalogStaff();
     $product = $admin->postJson(PRODUCTS, activeBody())->assertCreated()->json('data');

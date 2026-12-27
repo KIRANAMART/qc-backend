@@ -59,7 +59,7 @@ On EKS the pod's IAM role gives SQS access; leave `AWS_ACCESS_KEY_ID`/`AWS_SECRE
 
 | Compose service | Command | Does |
 |---|---|---|
-| `worker` | `php artisan horizon` | runs queues `default` and `outbox`, and `media` (product pictures, one at a time) |
+| `worker` | `php artisan horizon` | runs queues `default`, `outbox`, `media` (product pictures) and `files` (imports and exports), the last two one job at a time |
 | `scheduler` | `php artisan schedule:work` | queues the dispatcher every 10 s, daily prune |
 
 Manual run: `php artisan outbox:dispatch`.

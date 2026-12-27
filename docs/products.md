@@ -64,3 +64,5 @@ Which ones are asked: `ProductContext::askedIn()`. `used_in = food_only` follows
 Saves run in `ProductTransaction`: it shares the lock of the masters (nothing is deleted under a product) and takes its own, so two people can't take the same SKU. Reads never wait.
 
 Tests: `tests/Feature/Catalog/ProductsTest.php`, `ProductListTest.php`; helpers in `tests/Support/products.php`.
+
+Many products at once: [catalog-files.md](catalog-files.md). Products that vendors ask for: [product-requests.md](product-requests.md).

@@ -30,4 +30,20 @@ return [
         // Memory the resize job may use: 25 megapixels open twice.
         'memory_mb' => 320,
     ],
+
+    // Import and export of products as CSV (KAN-407), on the disk of the pictures.
+    'files' => [
+        'max_import_rows' => 5000,
+        'max_import_bytes' => 10 * 1024 * 1024,
+        'max_export_rows' => 50_000,
+        // A check older than this must be done again before the import starts.
+        'check_hours' => 24,
+        // A job works this long, then goes to the back of the queue. Keep it well below the timeout of RunFileJob.
+        'work_seconds' => 40,
+        // Files and rows, then the jobs themselves.
+        'keep_file_days' => 30,
+        'keep_job_days' => 90,
+        // The page in the admin web, for the email when a job is done.
+        'page_url' => env('CATALOG_FILES_URL', 'http://localhost:3000/dashboard/catalog/import'),
+    ],
 ];
