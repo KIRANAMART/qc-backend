@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application\Categories;
 
 use App\Modules\Catalog\Application\Media\CheckPickedImage;
+use App\Modules\Catalog\Application\Search\IndexProductsOf;
 use App\Modules\Catalog\Application\Shared\CatalogException;
 use App\Modules\Catalog\Application\Shared\CatalogTransaction;
 use App\Modules\Catalog\Application\Shared\SaveRecord;
@@ -25,6 +26,7 @@ final class UpdateCategory
         private readonly CheckPickedImage $image,
         private readonly SaveRecord $record,
         private readonly CategoryAudit $audit,
+        private readonly IndexProductsOf $index,
         private readonly CustomerCategoryCache $cache,
         private readonly NumberCategories $number,
     ) {}
@@ -63,6 +65,9 @@ final class UpdateCategory
                 ($this->number)(array_filter($tree->childrenOf($oldParentId), fn (Category $sibling): bool => $sibling->id !== $category->id));
             }
 
+            if ($category->wasChanged('name')) {
+                $this->index->category($category->id);
+            }
             $this->audit->record('category.updated', $category->id, $before, $after);
             $this->cache->clearAfterCommit();
 

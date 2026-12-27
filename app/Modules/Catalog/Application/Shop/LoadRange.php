@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class LoadRange
 {
+    /** Up to here it is faster to read only the asked products than to load and keep the whole category. */
+    private const FEW = 300;
+
     public function __construct(
         private readonly FindsOffers $offers,
         private readonly PackSizesOnSale $onSale,
@@ -32,20 +35,49 @@ final class LoadRange
     /** @return list<RangeItem> newest product first */
     public function __invoke(Serviceability $place, CategoryTree $tree, Category $main): array
     {
-        /** @var list<array{string, int, string, string|null, string|null, string|null, int, int, bool, bool, bool, int}> $rows */
-        $rows = $this->cache->remember("catalog.shop.range.v1.{$main->id}.".self::placeKey($place), $this->seconds,
-            fn (): array => array_map(fn (RangeItem $item): array => $item->toArray(), $this->load($place, $tree->visibleIds($main))));
+        return self::items($this->cache->remember(self::key($place, $main), $this->seconds,
+            fn (): array => array_map(fn (RangeItem $item): array => $item->toArray(), $this->load($place, $tree->visibleIds($main)))));
+    }
 
+    /**
+     * Only these products of the main category. For search.
+     *
+     * @param  array<string, mixed>  $products  by product id
+     * @return list<RangeItem> newest product first
+     */
+    public function only(Serviceability $place, CategoryTree $tree, Category $main, array $products): array
+    {
+        $kept = $this->cache->get(self::key($place, $main));
+        if (! is_array($kept) && count($products) <= self::FEW) {
+            return $this->load($place, $tree->visibleIds($main), array_keys($products));
+        }
+
+        return array_values(array_filter(is_array($kept) ? self::items($kept) : $this($place, $tree, $main), fn (RangeItem $item): bool => isset($products[$item->productId])));
+    }
+
+    /**
+     * @param  list<array{string, int, string, string|null, string|null, string|null, int, int, bool, bool, bool, int}>  $rows
+     * @return list<RangeItem>
+     */
+    private static function items(array $rows): array
+    {
         return array_map(fn (array $row): RangeItem => new RangeItem(...$row), $rows);
+    }
+
+    private static function key(Serviceability $place, Category $main): string
+    {
+        return "catalog.shop.range.v1.{$main->id}.".self::placeKey($place);
     }
 
     /**
      * @param  list<string>  $categoryIds
+     * @param  list<string>|null  $productIds  null = all
      * @return list<RangeItem>
      */
-    private function load(Serviceability $place, array $categoryIds): array
+    private function load(Serviceability $place, array $categoryIds, ?array $productIds = null): array
     {
         $rows = $this->onSale->in($categoryIds)
+            ->when($productIds !== null, fn (Builder $query) => $query->whereIn('p.id', $productIds))
             ->leftJoinSub($this->answers('food_type'), 'food', 'food.product_id', '=', 'p.id')
             ->leftJoinSub($this->answers('country_of_origin'), 'origin', 'origin.product_id', '=', 'p.id')
             ->orderByDesc('p.number')
@@ -79,7 +111,8 @@ final class LoadRange
             ->select(['answer.product_id', 'value.code']);
     }
 
-    private static function placeKey(Serviceability $place): string
+    /** The same for everybody who gets the same products, prices and delivery times. */
+    public static function placeKey(Serviceability $place): string
     {
         $shops = array_map(fn (ServiceableVendorLocation $shop): array => [$shop->id, $shop->deliveryMinutes, $shop->openNow], $place->vendorLocations);
         sort($shops);

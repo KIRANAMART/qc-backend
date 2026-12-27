@@ -27,5 +27,8 @@ Schedule::command('catalog:clean-up-media')->hourly()->onOneServer()->withoutOve
 // Imports and exports (KAN-407): delete old files, restart jobs that got lost.
 Schedule::command('catalog:clean-up-files')->hourlyAt(20)->onOneServer()->withoutOverlapping();
 
+// Product search (KAN-373): load the word list, index all products again, delete search counts after 90 days.
+Schedule::command('catalog:refresh-search')->dailyAt('03:45')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
+
 // Audit retention (KAN-173): entries older than AUDIT_RETENTION_DAYS (default 1 year) move to the archive disk.
 Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

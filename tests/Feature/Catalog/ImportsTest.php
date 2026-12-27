@@ -326,7 +326,7 @@ it('goes to the back of the queue when its time is over, and goes on where it wa
     work($id);
     // Lost and restarted by the clean-up while it was done already.
     work($id);
-    expect(Product::query()->pluck('name')->all())->toBe(['One', 'Two']);
+    expect(Product::query()->orderBy('name')->pluck('name')->all())->toBe(['One', 'Two']);
     $admin->getJson(IMPORTS."/{$id}")->assertJsonPath('data.status', 'done')->assertJsonPath('data.counts.saved', 2);
     Notification::assertCount(1);
 });

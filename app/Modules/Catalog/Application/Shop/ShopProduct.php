@@ -20,6 +20,8 @@ final readonly class ShopProduct
         public ?ImageSummary $image,
         public ?string $foodType,
         public array $sizes,
+        /** The size a customer searched for goes on the card, also when it is sold out. */
+        public ?string $wantedSizeId = null,
     ) {}
 
     /** The last part of its address: "amul-toned-milk-pr-000482". Only the number at the end counts. */
@@ -30,11 +32,18 @@ final readonly class ShopProduct
 
     public function onCard(): ?ShopSize
     {
-        return $this->sizes === [] ? null : SizeOrder::onCard($this->sizes, fn (ShopSize $size): bool => $size->inStock());
+        $wanted = $this->wantedSizeId === null ? null : array_find($this->sizes, fn (ShopSize $size): bool => $size->packSize->id === $this->wantedSizeId);
+
+        return $wanted ?? $this->usualOnCard();
     }
 
     public function inStock(): bool
     {
-        return $this->onCard()?->inStock() ?? false;
+        return $this->usualOnCard()?->inStock() ?? false;
+    }
+
+    private function usualOnCard(): ?ShopSize
+    {
+        return $this->sizes === [] ? null : SizeOrder::onCard($this->sizes, fn (ShopSize $size): bool => $size->inStock());
     }
 }

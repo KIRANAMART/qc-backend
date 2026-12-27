@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Shop;
 
+use App\Modules\Catalog\Application\Categories\CategoryTree;
 use App\Modules\Catalog\Domain\Models\AttributeValue;
 use App\Modules\Catalog\Domain\Models\Brand;
 
@@ -36,6 +37,24 @@ final class BuildFilterMenu
             prices: $this->prices($items, $picked),
             countries: $countries,
         );
+    }
+
+    /**
+     * The categories the products are in, lowest level, most products first. For search results.
+     *
+     * @param  list<RangeItem>  $items  the whole list, before any filter
+     * @return list<FilterChoice> value: slug
+     */
+    public function categories(array $items, ShopFilters $picked, CategoryTree $tree): array
+    {
+        $names = [];
+        foreach ($items as $item) {
+            $names[$item->categoryId] ??= (string) $tree->find($item->categoryId)?->name;
+        }
+        $choices = $this->choices($items, $picked, ShopFilter::Category, fn (RangeItem $item): string => $item->categoryId, $picked->categoryIds ?? [], $names);
+        usort($choices, fn (FilterChoice $a, FilterChoice $b): int => [$b->count, mb_strtolower((string) $a->label)] <=> [$a->count, mb_strtolower((string) $b->label)]);
+
+        return array_map(fn (FilterChoice $choice): FilterChoice => new FilterChoice((string) $tree->find($choice->value)?->slug, $choice->label, $choice->count), $choices);
     }
 
     /**

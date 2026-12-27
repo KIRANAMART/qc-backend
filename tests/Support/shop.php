@@ -6,13 +6,19 @@ use App\Modules\Catalog\Contracts\StoreGoods\FindsStorePrices;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
 use App\Modules\Catalog\Domain\Models\Attribute;
 use App\Modules\Catalog\Domain\Models\Category;
+use App\Modules\Catalog\Domain\Models\Image;
 use App\Modules\Catalog\Domain\Models\Product;
+use App\Modules\Catalog\Domain\Models\ProductAnswer;
 use App\Modules\Catalog\Domain\Models\ProductVariant;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorLocation;
 use App\Modules\Stores\Domain\Models\City;
 use App\Modules\Stores\Domain\Models\DarkStore;
 use App\Support\Geo\GeoPoint;
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Factories\Sequence;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -107,4 +113,71 @@ function visitor(?GeoPoint $place): TestCase
     test()->flushHeaders();
 
     return test()->withHeaders($place === null ? [] : ['X-Delivery-Location' => "{$place->latitude},{$place->longitude}"]);
+}
+
+/** Loads the word list and puts all products made so far into the search. Factories skip the events that do this. */
+function searchable(): void
+{
+    test()->artisan('catalog:refresh-search')->assertSuccessful();
+}
+
+/** Names in the answer of the search, in order. */
+function searchNames(array $query, ?GeoPoint $place = null): array
+{
+    return array_column(visitor($place)->getJson(SHOP.'/search?'.http_build_query($query))->assertOk()->json('data'), 'name');
+}
+
+/** Time in ms that this share of the requests stays under. */
+function shopSpeed(float $share, int $times, Closure $request): float
+{
+    $took = [];
+    for ($i = 0; $i < $times; $i++) {
+        $start = hrtime(true);
+        $request($i);
+        $took[] = (hrtime(true) - $start) / 1e6;
+    }
+    sort($took);
+
+    return $took[(int) ceil($share * $times) - 1];
+}
+
+/**
+ * 2,000 products of 2 sizes in 2 main categories with 5 sub-categories each, and 5 vendor shops with 200 of them each.
+ *
+ * @param  (Closure(int, int, int): string)|null  $nameOf  name by main category, sub-category and index
+ */
+function fillShop(DarkStore $store, ?Closure $nameOf = null): void
+{
+    $nameOf ??= fn (int $m, int $s, int $index): string => "Product {$m} {$s} {$index}";
+    $image = Image::factory()->create();
+    foreach (range(1, 2) as $m) {
+        $main = Category::factory()->create(['name' => "Main {$m}"]);
+        foreach (range(1, 5) as $s) {
+            $category = Category::factory()->below($main)->create(['name' => "Sub {$m} {$s}"]);
+            foreach (Product::factory()->count(200)->sequence(fn (Sequence $sequence): array => ['name' => $nameOf($m, $s, $sequence->index)])->create(['category_id' => $category->id]) as $index => $product) {
+                $big = ProductFactory::addPackSize($product, ['size' => 1, 'unit' => 'kg', 'mrp_paise' => 9000]);
+                $product->images()->create(['image_id' => $image->id, 'position' => 1]);
+                $small = ProductVariant::query()->where('product_id', $product->id)->where('position', 1)->firstOrFail();
+                stockUp($store, $small, 3000 + $index * 10, $index % 10);
+                stockUp($store, $big, 8000);
+            }
+        }
+    }
+    $answers = [];
+    [$food, $origin] = [answer('food_type', 'veg'), answer('country_of_origin', 'in')];
+    foreach (Product::query()->pluck('id') as $id) {
+        $answers[] = ['id' => strtolower((string) Str::ulid()), 'product_id' => $id, 'attribute_id' => $food['attribute_id'], 'value_id' => $food['value']];
+        $answers[] = ['id' => strtolower((string) Str::ulid()), 'product_id' => $id, 'attribute_id' => $origin['attribute_id'], 'value_id' => $origin['value']];
+    }
+    foreach (array_chunk($answers, 1000) as $some) {
+        ProductAnswer::query()->insert($some);
+    }
+    $sold = Category::query()->where('name', 'like', 'Sub 1 %')->pluck('id');
+    for ($shops = 0; $shops < 5; $shops++) {
+        $shop = shopNear($store->location);
+        foreach (Product::query()->whereIn('category_id', $sold)->limit(200)->get() as $product) {
+            listing($shop->vendor, $product, $shop, 4000, 5);
+        }
+    }
+    DB::statement('analyze');
 }

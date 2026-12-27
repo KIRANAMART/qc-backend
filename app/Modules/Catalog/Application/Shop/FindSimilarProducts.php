@@ -24,18 +24,28 @@ final class FindSimilarProducts
     /** @return list<ShopProduct> none, or at least 4 */
     public function __invoke(Serviceability $place, ShopProduct $to): array
     {
+        return $this->inCategory($place, $to->product->category_id, [$to->product->id], $to->onCard()?->seller()->pricePaise);
+    }
+
+    /**
+     * @param  list<string>  $without  product ids
+     * @param  int|null  $price  the closest to it come first; null = the usual order
+     * @param  bool  $alsoAbove  go on with the categories above when this one has too few
+     * @return list<ShopProduct> none, or at least 4
+     */
+    public function inCategory(Serviceability $place, string $categoryId, array $without, ?int $price = null, bool $alsoAbove = true): array
+    {
         $tree = ($this->tree)();
-        $category = $tree->find($to->product->category_id);
+        $category = $tree->find($categoryId);
         if ($category === null) {
             return [];
         }
 
         $path = $tree->path($category);
-        $items = array_filter(($this->range)($place, $tree, $path[0]), fn (RangeItem $item): bool => $item->inStock && $item->productId !== $to->product->id);
-        $price = $to->onCard()?->seller()->pricePaise;
+        $items = array_filter(($this->range)($place, $tree, $path[0]), fn (RangeItem $item): bool => $item->inStock && ! in_array($item->productId, $without, true));
 
         $ids = [];
-        foreach (array_reverse($path) as $level) {
+        foreach ($alsoAbove ? array_reverse($path) : [$category] as $level) {
             $here = array_flip($tree->visibleIds($level));
             $inLevel = ShopSort::Recommended->sort(array_values(array_filter($items, fn (RangeItem $item): bool => isset($here[$item->categoryId]))));
             if ($price !== null) {

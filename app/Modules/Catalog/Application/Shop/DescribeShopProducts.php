@@ -26,21 +26,23 @@ final class DescribeShopProducts
 
     /**
      * @param  list<string>  $productIds
+     * @param  array<string, string>  $wantedSizes  product id => pack size to show on its card
      * @return list<ShopProduct> in the same order; what is not sold any more since the list was made is left out
      */
-    public function byIds(Serviceability $place, array $productIds): array
+    public function byIds(Serviceability $place, array $productIds, array $wantedSizes = []): array
     {
         $found = Product::query()->findMany(array_values(array_unique($productIds)))->keyBy('id');
         $products = array_values(array_filter(array_map(fn (string $id): ?Product => $found->get($id), $productIds)));
 
-        return array_values(array_filter($this->many($place, $products), fn (ShopProduct $product): bool => $product->sizes !== []));
+        return array_values(array_filter($this->many($place, $products, $wantedSizes), fn (ShopProduct $product): bool => $product->sizes !== []));
     }
 
     /**
      * @param  list<Product>  $products
+     * @param  array<string, string>  $wantedSizes  product id => pack size to show on its card
      * @return list<ShopProduct>
      */
-    public function many(Serviceability $place, array $products): array
+    public function many(Serviceability $place, array $products, array $wantedSizes = []): array
     {
         if ($products === []) {
             return [];
@@ -59,7 +61,7 @@ final class DescribeShopProducts
         $details = $this->packSizes->details(array_keys($offers));
         $foodTypes = $this->foodTypes(array_map(fn (Product $product): string => $product->id, $products));
 
-        return array_map(function (Product $product) use ($offers, $details, $foodTypes): ShopProduct {
+        return array_map(function (Product $product) use ($offers, $details, $foodTypes, $wantedSizes): ShopProduct {
             $main = $product->images->first()?->image;
 
             return new ShopProduct(
@@ -67,6 +69,7 @@ final class DescribeShopProducts
                 image: $main === null ? null : $this->images->one($main),
                 foodType: $foodTypes[$product->id] ?? null,
                 sizes: $this->sizes($product, $offers, $details),
+                wantedSizeId: $wantedSizes[$product->id] ?? null,
             );
         }, $products);
     }

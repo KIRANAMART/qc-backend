@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Products;
 
+use App\Modules\Catalog\Application\Search\IndexProducts;
 use App\Modules\Catalog\Contracts\Events\ProductCreated;
 use App\Modules\Catalog\Contracts\Events\ProductSnapshot;
 use App\Modules\Catalog\Contracts\Events\ProductUpdated;
@@ -11,20 +12,25 @@ use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\ProductVariant;
 use App\Support\Outbox\RecordOutboxEvent;
 
-/** product_created and product_updated for the other modules. Call it inside the transaction of the change. */
+/** product_created and product_updated for the other modules, and our own search index. Call it inside the transaction of the change. */
 final class RecordProductChange
 {
-    public function __construct(private readonly RecordOutboxEvent $outbox) {}
+    public function __construct(
+        private readonly RecordOutboxEvent $outbox,
+        private readonly IndexProducts $index,
+    ) {}
 
     public function created(Product $product): void
     {
         $this->outbox->handle(new ProductCreated($this->snapshot($product)));
+        ($this->index)([$product->id]);
     }
 
     /** @param  list<string>  $changed  names of the changed fields */
     public function updated(Product $product, array $changed): void
     {
         $this->outbox->handle(new ProductUpdated($this->snapshot($product), $changed));
+        ($this->index)([$product->id]);
     }
 
     private function snapshot(Product $product): ProductSnapshot

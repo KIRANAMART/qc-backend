@@ -13,4 +13,6 @@ enum ShopFilter
     case Brand;
     case Price;
     case Country;
+    /** Only in search results. */
+    case Category;
 }

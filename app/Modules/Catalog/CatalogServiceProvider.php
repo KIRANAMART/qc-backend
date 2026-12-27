@@ -16,6 +16,10 @@ use App\Modules\Catalog\Application\Listings\RemoveListingsOfLocation;
 use App\Modules\Catalog\Application\Media\EditsPictures;
 use App\Modules\Catalog\Application\Products\CountProducts;
 use App\Modules\Catalog\Application\Products\CountsProducts;
+use App\Modules\Catalog\Application\Search\BlockedWords;
+use App\Modules\Catalog\Application\Search\CountSearch;
+use App\Modules\Catalog\Application\Search\ListPopularWords;
+use App\Modules\Catalog\Application\Search\LoadSynonyms;
 use App\Modules\Catalog\Application\Shop\LoadRange;
 use App\Modules\Catalog\Application\StoreGoods\NoStorePricesYet;
 use App\Modules\Catalog\Application\StoreGoods\NoStoreStockYet;
@@ -39,6 +43,7 @@ use App\Modules\Catalog\Domain\Models\VendorListing;
 use App\Modules\Catalog\Domain\Models\VendorProductRequest;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpFilesCommand;
 use App\Modules\Catalog\Infrastructure\Console\CleanUpMediaCommand;
+use App\Modules\Catalog\Infrastructure\Console\RefreshSearchCommand;
 use App\Modules\Catalog\Infrastructure\Imports\ProductFormReader;
 use App\Modules\Catalog\Infrastructure\Media\GdPictures;
 use App\Modules\Partners\Contracts\CleansUpRemovedLocation;
@@ -65,6 +70,11 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->tag([RemoveListingsOfLocation::class], CleansUpRemovedLocation::class);
         $this->app->when(CustomerCategoryCache::class)->needs('$seconds')->giveConfig('catalog.category_cache_seconds');
         $this->app->when(LoadRange::class)->needs('$seconds')->giveConfig('catalog.shop.range_seconds');
+        // Word lists of the search (KAN-373).
+        $this->app->when(LoadSynonyms::class)->needs('$list')->giveConfig('catalog-search.synonyms');
+        $this->app->when(BlockedWords::class)->needs('$words')->giveConfig('catalog-search.blocked_words');
+        $this->app->when(ListPopularWords::class)->needs('$starterWords')->giveConfig('catalog-search.starter_words');
+        $this->app->when(CountSearch::class)->needs('$secret')->giveConfig('app.key');
     }
 
     public function boot(): void
@@ -102,7 +112,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             Route::bind($kind->value, fn (string $value): FileJob => FileJob::byKey($kind, $value));
         }
 
-        $this->commands([CleanUpMediaCommand::class, CleanUpFilesCommand::class]);
+        $this->commands([CleanUpMediaCommand::class, CleanUpFilesCommand::class, RefreshSearchCommand::class]);
     }
 
     protected function moduleName(): string

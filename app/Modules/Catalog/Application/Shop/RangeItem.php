@@ -37,6 +37,13 @@ final readonly class RangeItem
         );
     }
 
+    /** The same product with another size on its card. */
+    public function withOffer(Offer $offer, int $offPercent): self
+    {
+        return new self($this->productId, $this->number, $this->categoryId, $this->brandId, $this->foodType, $this->country,
+            $offer->pricePaise, $offPercent, $offer->inStock(), $offer->canSellNow(), $offer->fromOurStore(), $offer->deliveryMinutes ?? 0);
+    }
+
     /** @return list<string|int|bool|null> for the cache */
     public function toArray(): array
     {
