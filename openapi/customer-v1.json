@@ -1456,6 +1456,419 @@
                 "security": []
             }
         },
+        "/catalog/search": {
+            "get": {
+                "operationId": "customer.v1.catalog.search.index",
+                "description": "Only products sold at the customer's place, 24 per page, with the same cards and filters as a category page plus\nthe category. All words must fit the name, brand or category. Wrong spelling and Hindi words in English letters\nare understood; meta.details.outcome says what was done. No result is a 200 with an empty list. No login needed.",
+                "summary": "Search products",
+                "tags": [
+                    "Catalog",
+                    "SearchProducts"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "description": "The words, at least 2 letters or digits. A size in them (\"atta 10 kg\") picks the size on the card.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Default: best_match. Sold out products are last in every order.\n| |\n|---|\n| `best_match` <br/> Fit with the words, then can be ordered now, faster delivery, newest. Sold most here comes in with KAN-592. |\n| `price_low` <br/>  |\n| `price_high` <br/>  |\n| `discount` <br/>  |\n| `newest` <br/>  |",
+                        "schema": {
+                            "$ref": "#/components/schemas/SearchSort"
+                        }
+                    },
+                    {
+                        "name": "offer",
+                        "in": "query",
+                        "description": "1 = only products with 5% off or more.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "our_store",
+                        "in": "query",
+                        "description": "1 = only products delivered from our store.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "category[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 80
+                            },
+                            "maxItems": 50
+                        }
+                    },
+                    {
+                        "name": "food_type[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 40
+                            },
+                            "maxItems": 10
+                        }
+                    },
+                    {
+                        "name": "brand[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 50
+                        }
+                    },
+                    {
+                        "name": "price[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^(\\d{1,9})-(\\d{1,9})?$"
+                            },
+                            "maxItems": 10
+                        }
+                    },
+                    {
+                        "name": "country[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 40
+                            },
+                            "maxItems": 70
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 24.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 48
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ShopProductResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShopProductResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "details": {
+                                                    "$ref": "#/components/schemas/SearchPageResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "details"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/catalog/search/popular": {
+            "get": {
+                "operationId": "customer.v1.catalog.search.popular",
+                "description": "Up to 8 words searched most at the customer's store in 7 days, filled up with a list of ours. Each has something\nin stock there. Kept for an hour. Can be empty. No login needed.",
+                "summary": "List popular searches",
+                "tags": [
+                    "Catalog",
+                    "ListPopularWords"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "words": {
+                                                    "type": "array",
+                                                    "description": "Best first.",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "words"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/catalog/search/suggestions": {
+            "get": {
+                "operationId": "customer.v1.catalog.search.suggestions",
+                "description": "Up to 5 words, 1 category and 3 products with something in stock at the customer's place; a sold out product comes\nlast. Has its own limit of 60 calls a minute. No login needed.",
+                "summary": "Suggest searches while typing",
+                "tags": [
+                    "Catalog",
+                    "SuggestSearches"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "description": "What is typed so far, at least 2 letters or digits.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SuggestionsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SuggestionsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "customer.v1.health",
@@ -3012,6 +3425,288 @@
                 ],
                 "title": "SaveAddressRequest"
             },
+            "SearchOutcome": {
+                "type": "string",
+                "description": "What the search did with the words. Customers are told.\n| |\n|---|\n| `found` <br/>  |\n| `corrected` <br/> Nothing fits the words as typed; the results are for searched_for. |\n| `did_you_mean` <br/> Nothing fits; did_you_mean has near words with results here. |\n| `not_sold_here` <br/> We have it, but nobody sells it at this place. |\n| `nothing` <br/>  |",
+                "enum": [
+                    "found",
+                    "corrected",
+                    "did_you_mean",
+                    "not_sold_here",
+                    "nothing"
+                ],
+                "title": "SearchOutcome"
+            },
+            "SearchPageResource": {
+                "type": "object",
+                "properties": {
+                    "place": {
+                        "$ref": "#/components/schemas/ShopPlaceResource"
+                    },
+                    "outcome": {
+                        "description": "found; corrected: nothing fits the typed words, these are for searched_for; did_you_mean: not sure, see did_you_mean; not_sold_here: we have it, but nobody sells it at this place; nothing.\n| |\n|---|\n| `found` <br/>  |\n| `corrected` <br/> Nothing fits the words as typed; the results are for searched_for. |\n| `did_you_mean` <br/> Nothing fits; did_you_mean has near words with results here. |\n| `not_sold_here` <br/> We have it, but nobody sells it at this place. |\n| `nothing` <br/>  |",
+                        "$ref": "#/components/schemas/SearchOutcome"
+                    },
+                    "searched_for": {
+                        "type": "string",
+                        "description": "In small letters without signs: \"atta 10 kg\"."
+                    },
+                    "did_you_mean": {
+                        "type": "array",
+                        "description": "Near words with results here, at most 3.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "meanings": {
+                        "type": "array",
+                        "description": "\"Showing products for aloo and potato\".",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "word": {
+                                    "type": "string"
+                                },
+                                "means": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "word",
+                                "means"
+                            ]
+                        }
+                    },
+                    "size": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The size in the words. Not found: other sizes are shown.",
+                        "properties": {
+                            "label": {
+                                "type": "string"
+                            },
+                            "found": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "label",
+                            "found"
+                        ]
+                    },
+                    "products": {
+                        "type": "integer",
+                        "description": "Products without filters, sold out ones too."
+                    },
+                    "filters": {
+                        "type": "object",
+                        "properties": {
+                            "category": {
+                                "type": "array",
+                                "description": "value: slug. Most products first. Empty with one category.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "value",
+                                        "label",
+                                        "count"
+                                    ]
+                                }
+                            },
+                            "offer": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "Products with 5% off or more. Null = no such filter here."
+                            },
+                            "our_store": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "Products delivered from our store. Null when all or none are."
+                            },
+                            "food_type": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "value",
+                                        "label",
+                                        "count"
+                                    ]
+                                }
+                            },
+                            "brand": {
+                                "type": "array",
+                                "description": "value: brand id. Most products first.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "value",
+                                        "label",
+                                        "count"
+                                    ]
+                                }
+                            },
+                            "price": {
+                                "type": "array",
+                                "description": "value: from-to in paise, both included: \"0-4999\", \"10000-\".",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "value",
+                                        "count"
+                                    ]
+                                }
+                            },
+                            "country": {
+                                "type": "array",
+                                "description": "India first, then A to Z. Also with one country.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "value",
+                                        "label",
+                                        "count"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "category",
+                            "offer",
+                            "our_store",
+                            "food_type",
+                            "brand",
+                            "price",
+                            "country"
+                        ]
+                    },
+                    "more": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "For a row below the results, 4 to 12 in stock. same_category: fewer than 5 results; in_stock: all results are sold out; similar: not sold here. Only on page 1 without filters.",
+                        "properties": {
+                            "reason": {
+                                "type": "string",
+                                "enum": [
+                                    "same_category",
+                                    "in_stock",
+                                    "similar"
+                                ]
+                            },
+                            "category": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "slug": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "slug"
+                                ]
+                            },
+                            "products": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ShopProductResource"
+                                }
+                            }
+                        },
+                        "required": [
+                            "reason",
+                            "category",
+                            "products"
+                        ]
+                    }
+                },
+                "required": [
+                    "place",
+                    "outcome",
+                    "searched_for",
+                    "did_you_mean",
+                    "meanings",
+                    "size",
+                    "products",
+                    "filters",
+                    "more"
+                ],
+                "title": "SearchPageResource"
+            },
+            "SearchSort": {
+                "type": "string",
+                "description": "Orders of search results. Sold out products are last in all of them. Customers are told these rules (\"How we sort  * results\"), so change that text together with this. Nobody can pay for a better place.\n| |\n|---|\n| `best_match` <br/> Fit with the words, then can be ordered now, faster delivery, newest. Sold most here comes in with KAN-592. |\n| `price_low` <br/>  |\n| `price_high` <br/>  |\n| `discount` <br/>  |\n| `newest` <br/>  |",
+                "enum": [
+                    "best_match",
+                    "price_low",
+                    "price_high",
+                    "discount",
+                    "newest"
+                ],
+                "title": "SearchSort"
+            },
             "SellerResource": {
                 "type": "object",
                 "properties": {
@@ -3458,7 +4153,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "The size on the card: the smallest in stock, else the smallest."
+                        "description": "The size on the card: the smallest in stock, else the smallest. In search results the size in the words, also when it is sold out."
                     },
                     "sizes": {
                         "type": "array",
@@ -3588,6 +4283,175 @@
                     "newest"
                 ],
                 "title": "ShopSort"
+            },
+            "SuggestedProductResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "description": "For its address: /product/toned-milk-pr-000482. Only the number at the end counts."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "sold_as": {
+                        "type": "string",
+                        "enum": [
+                            "packed",
+                            "loose"
+                        ]
+                    },
+                    "food_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "veg or non_veg; null when it is not food."
+                    },
+                    "image": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShopImageResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "in_stock": {
+                        "type": "boolean",
+                        "description": "At least one size."
+                    },
+                    "size_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"500 ml\""
+                    },
+                    "price_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "slug",
+                    "name",
+                    "brand",
+                    "sold_as",
+                    "food_type",
+                    "image",
+                    "in_stock",
+                    "size_label",
+                    "price_paise"
+                ],
+                "title": "SuggestedProductResource"
+            },
+            "SuggestionsResource": {
+                "type": "object",
+                "properties": {
+                    "place": {
+                        "$ref": "#/components/schemas/ShopPlaceResource"
+                    },
+                    "did_you_mean": {
+                        "type": "boolean",
+                        "description": "Nothing starts with the typed letters; these are for the nearest words."
+                    },
+                    "words": {
+                        "type": "array",
+                        "description": "Search for text. meaning_of: \"aloo\" for potato, else null.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                },
+                                "meaning_of": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "text",
+                                "meaning_of"
+                            ]
+                        }
+                    },
+                    "category": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "parent: name of the category above.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "slug": {
+                                "type": "string"
+                            },
+                            "parent": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "slug",
+                            "parent"
+                        ]
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SuggestedProductResource"
+                        }
+                    }
+                },
+                "required": [
+                    "place",
+                    "did_you_mean",
+                    "words",
+                    "category",
+                    "products"
+                ],
+                "title": "SuggestionsResource"
             },
             "TokenRequest": {
                 "type": "object",

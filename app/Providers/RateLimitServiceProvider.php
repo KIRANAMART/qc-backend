@@ -69,6 +69,9 @@ final class RateLimitServiceProvider extends ServiceProvider
 
         RateLimiter::for('catalog.request-photos', fn (Request $request): Limit => Limit::perHour($this->limit('vendor_request_photos_per_hour'))
             ->by('catalog.request-photos|'.self::userOrIp($request)));
+
+        RateLimiter::for('catalog.suggestions', fn (Request $request): Limit => Limit::perMinute($this->limit('suggestions_per_minute'))
+            ->by('catalog.suggestions|'.self::userOrIp($request)));
     }
 
     private function limit(string $key): int

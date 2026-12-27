@@ -30,7 +30,7 @@ final class ShopProductResource extends JsonResource
     {
         return [
             ...self::fields($this->resource),
-            /** @var string|null The size on the card: the smallest in stock, else the smallest. */
+            /** @var string|null The size on the card: the smallest in stock, else the smallest. In search results the size in the words, also when it is sold out. */
             'shown_size_id' => $this->resource->onCard()?->packSize->id,
             /** @var list<ShopSizeResource> Sold here, small to large. */
             'sizes' => array_map(fn (ShopSize $size): ShopSizeResource => new ShopSizeResource($size), $this->resource->sizes),

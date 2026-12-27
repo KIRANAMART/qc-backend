@@ -109,6 +109,7 @@ Counters live in Redis (`CACHE_LIMITER_STORE=redis`), so all API pods share them
 | `service-requests` | 5 / hour per IP (`RATE_LIMIT_SERVICE_REQUESTS_PER_IP`) | IP |
 | `partners.uploads` | 60 / hour (`RATE_LIMIT_VENDOR_UPLOADS_PER_HOUR`) | applicant session |
 | `catalog.request-photos` | 200 / hour (`RATE_LIMIT_VENDOR_REQUEST_PHOTOS_PER_HOUR`) | vendor user |
+| `catalog.suggestions` | 60 / minute (`RATE_LIMIT_SUGGESTIONS_PER_MINUTE`), instead of `customer.v1` | user id, or IP |
 
 Blocked requests do not count. Identifiers are hashed, so no phone numbers or emails end up in Redis keys. Later, Kong (KAN-39) adds limits at the edge; these stay as the inner guard.
 

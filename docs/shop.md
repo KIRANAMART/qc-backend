@@ -45,9 +45,10 @@ The main store is `STORES_MAIN_STORE` (a store code). Empty or unknown = the old
 
 `ShopSpeedTest` checks a category page under 200 ms with 2,000 products of 2 sizes and 5 vendor shops.
 
+Search uses the same cards, filters and place: [search.md](search.md).
+
 ## For later tickets
 
-- **KAN-373 (search):** reuse `FindsShopPlace`, `LoadRange`, `ShopFilters`, `BuildFilterMenu`, `DescribeShopProducts` and `ShopProductResource`.
 - **KAN-592:** "sold most here" goes into `ShopSort::Recommended` and the home rows.
 
 Tests: `tests/Feature/Catalog/Shop*Test.php`, `tests/Feature/Stores/ShopPlaceTest.php`, `tests/Unit/Catalog/ShopRulesTest.php`. Helpers in `tests/Support/shop.php`: `ourStore()`, `onShelf()`, `stockUp()`, `shopNear()`, `visitor()`.
