@@ -1,0 +1,802 @@
+﻿name,brand,category,sold_as,status,food_type,storage,size,unit,mrp
+Onion,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,25
+Onion,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,48
+Onion,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,2,kg,92
+"Onion, small",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,250,g,28
+"Onion, small",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,54
+White onion,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,34
+White onion,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,66
+Potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,20
+Potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,38
+Potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,2,kg,74
+Baby potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,32
+Baby potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,62
+Red potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,28
+Red potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,54
+Sweet potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,250,g,22
+Sweet potato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,42
+"Tomato, hybrid",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,24
+"Tomato, hybrid",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,46
+"Tomato, local",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,500,g,28
+"Tomato, local",No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,1,kg,54
+Cherry tomato,No brand,"Fruits and vegetables > Fresh vegetables > Onion, potato and tomato",loose,draft,veg,room_temperature,200,g,58
+Spinach (palak),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,20
+Spinach (palak),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,500,g,38
+Fenugreek leaves (methi),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,24
+"Amaranth leaves, green",No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,22
+"Amaranth leaves, red",No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,24
+Dill leaves (suva),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,100,g,18
+Mustard greens (sarson),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,26
+Mustard greens (sarson),No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,500,g,50
+Cabbage,No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,1,piece,34
+Red cabbage,No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,1,piece,58
+Iceberg lettuce,No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,1,piece,65
+Spring onion,No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,100,g,18
+Spring onion,No brand,Fruits and vegetables > Fresh vegetables > Leafy vegetables,loose,draft,veg,chilled,250,g,40
+Bottle gourd (lauki),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,piece,36
+Ridge gourd (turai),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,38
+Bitter gourd (karela),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,24
+Bitter gourd (karela),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,46
+Snake gourd,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,36
+Ivy gourd (tindora),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,22
+Ivy gourd (tindora),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,42
+Lady finger (bhindi),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,24
+Lady finger (bhindi),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,46
+"Brinjal, long",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,34
+"Brinjal, small",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,20
+"Brinjal, small",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,38
+"Brinjal, large for bharta",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,piece,30
+Cauliflower,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,piece,42
+Broccoli,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,68
+Broccoli,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,130
+French beans,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,32
+French beans,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,62
+Cluster beans (gavar),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,28
+Broad beans (sem),No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,30
+Green peas in pod,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,58
+Green peas in pod,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,kg,112
+"Carrot, orange",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,34
+"Carrot, orange",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,kg,66
+"Carrot, red",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,38
+"Carrot, red",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,kg,74
+Beetroot,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,32
+"Radish, white",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,26
+Cucumber,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,28
+Cucumber,No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,1,kg,54
+"Capsicum, green",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,250,g,30
+"Capsicum, green",No brand,"Fruits and vegetables > Fresh vegetables > Gourds, beans and more",loose,draft,veg,chilled,500,g,58
+"Banana, robusta",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,6,piece,38
+"Banana, robusta",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,12,piece,74
+"Banana, elaichi",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,500,g,48
+"Banana, elaichi",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,kg,94
+"Banana, nendran",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,500,g,52
+"Banana, nendran",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,kg,102
+"Apple, red",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,4,piece,128
+"Apple, red",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,kg,210
+"Apple, green",No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,4,piece,168
+Papaya,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,piece,62
+Pomegranate,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,2,piece,88
+Pomegranate,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,4,piece,170
+Guava,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,500,g,58
+Orange,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,4,piece,72
+Orange,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,kg,118
+Mosambi (sweet lime),No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,kg,92
+Pineapple,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,piece,78
+Watermelon,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,piece,96
+Muskmelon,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,1,piece,64
+Pear,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,4,piece,142
+Kiwi,No brand,Fruits and vegetables > Fresh fruits > Everyday fruits,loose,draft,veg,room_temperature,3,piece,98
+"Mango, alphonso",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,6,piece,620
+"Mango, banganapalli",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,1,kg,160
+"Mango, raw",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,52
+"Grapes, green seedless",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,78
+"Grapes, green seedless",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,1,kg,150
+"Grapes, black seedless",No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,92
+Strawberry,No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,200,g,95
+Litchi,No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,135
+Jamun,No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,250,g,85
+Custard apple,No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,98
+Plum,No brand,Fruits and vegetables > Fresh fruits > Seasonal fruits,loose,draft,veg,room_temperature,500,g,140
+Coriander leaves,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,14
+Coriander leaves,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,250,g,32
+Mint leaves,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,14
+Curry leaves,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,50,g,8
+Curry leaves,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,15
+Ginger,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,18
+Ginger,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,250,g,42
+Garlic,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,34
+Garlic,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,250,g,82
+Peeled garlic,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,48
+Green chilli,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,14
+Green chilli,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,250,g,32
+"Green chilli, big for bajji",No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,250,g,36
+Lemon,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,4,piece,24
+Lemon,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,10,piece,56
+Lemongrass,No brand,"Fruits and vegetables > Herbs, ginger and chillies",loose,draft,veg,chilled,100,g,22
+Toned milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,500,ml,28
+Toned milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,1,l,55
+Double toned milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,500,ml,26
+Double toned milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,1,l,50
+"Toned milk, long life pack",No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,room_temperature,200,ml,18
+"Toned milk, long life pack",No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,room_temperature,1,l,74
+Skimmed milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,500,ml,25
+Skimmed milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,1,l,49
+"Skimmed milk, long life pack",No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,room_temperature,1,l,72
+Lactose free milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,250,ml,32
+Lactose free milk,No brand,Milk and dairy > Milk > Toned milk,packed,draft,veg,chilled,1,l,98
+Full cream milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,500,ml,35
+Full cream milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,1,l,69
+"Full cream milk, long life pack",No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,room_temperature,200,ml,21
+"Full cream milk, long life pack",No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,room_temperature,1,l,82
+Standardised milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,500,ml,31
+Standardised milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,1,l,61
+Buffalo milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,500,ml,39
+Buffalo milk,No brand,Milk and dairy > Milk > Full cream milk,packed,draft,veg,chilled,1,l,77
+Cow milk,No brand,Milk and dairy > Milk > Cow milk,packed,draft,veg,chilled,500,ml,30
+Cow milk,No brand,Milk and dairy > Milk > Cow milk,packed,draft,veg,chilled,1,l,59
+"Cow milk, long life pack",No brand,Milk and dairy > Milk > Cow milk,packed,draft,veg,room_temperature,1,l,80
+Organic cow milk,No brand,Milk and dairy > Milk > Cow milk,packed,draft,veg,chilled,500,ml,52
+Organic cow milk,No brand,Milk and dairy > Milk > Cow milk,packed,draft,veg,chilled,1,l,99
+"Curd, plain",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,200,g,24
+"Curd, plain",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,400,g,42
+"Curd, plain",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,1,kg,88
+Toned milk curd,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,500,g,38
+Toned milk curd,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,1,kg,74
+Cow milk curd,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,400,g,48
+Buffalo milk curd,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,400,g,55
+"Greek yogurt, plain",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,100,g,45
+"Greek yogurt, plain",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,400,g,160
+Mango yogurt,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,100,g,32
+Strawberry yogurt,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,100,g,32
+Blueberry yogurt,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,100,g,48
+Mishti doi,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,85,g,28
+Mishti doi,No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,400,g,110
+"Shrikhand, kesar",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,100,g,42
+"Shrikhand, kesar",No brand,Milk and dairy > Curd and yogurt,packed,draft,veg,chilled,500,g,175
+Paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,92
+Paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,500,g,220
+Paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,1,kg,425
+Low fat paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,98
+Malai paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,105
+Malai paneer,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,1,kg,460
+Paneer cubes,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,98
+Paneer cubes,No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,500,g,235
+"Tofu, firm",No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,72
+"Tofu, silken",No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,300,g,110
+Khoya (mawa),No brand,Milk and dairy > Paneer,packed,draft,veg,chilled,200,g,115
+Cheese slices,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,100,g,82
+Cheese slices,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,155
+Cheese slices,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,400,g,295
+Cheese cubes,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,100,g,78
+Cheese cubes,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,148
+Cheese block,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,142
+Cheese block,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,400,g,275
+"Cheese spread, plain",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,180,g,105
+"Cheese spread, garlic",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,180,g,110
+"Cheese spread, pepper",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,180,g,110
+Mozzarella block,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,145
+"Mozzarella, grated",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,152
+"Mozzarella, grated",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,1,kg,640
+"Pizza cheese mix, grated",No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,148
+Cheddar block,No brand,Milk and dairy > Cheese,packed,draft,veg,chilled,200,g,210
+"Butter, salted",No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,100,g,58
+"Butter, salted",No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,500,g,280
+"Butter, unsalted",No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,100,g,60
+"Butter, unsalted",No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,500,g,288
+White butter,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,200,g,145
+Garlic butter,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,100,g,75
+Table spread,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,200,g,62
+Table spread,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,chilled,500,g,145
+Cow ghee,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,200,ml,165
+Cow ghee,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,500,ml,360
+Cow ghee,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,1,l,690
+Buffalo ghee,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,500,ml,340
+Buffalo ghee,No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,1,l,655
+"Desi ghee, bilona",No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,500,ml,850
+Vegetable fat (vanaspati),No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,500,ml,82
+Vegetable fat (vanaspati),No brand,Milk and dairy > Butter and ghee,packed,draft,veg,room_temperature,1,l,155
+"Buttermilk, plain",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,200,ml,12
+"Buttermilk, plain",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,500,ml,28
+"Buttermilk, masala",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,200,ml,15
+"Buttermilk, masala",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,500,ml,32
+"Buttermilk, jeera",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,200,ml,15
+"Lassi, sweet",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,22
+"Lassi, sweet",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,1,l,98
+"Lassi, mango",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,28
+"Lassi, rose",No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,28
+Badam milk,No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,35
+Kesar milk,No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,32
+Chocolate milk,No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,35
+Cold coffee,No brand,Milk and dairy > Lassi and buttermilk,packed,draft,veg,chilled,180,ml,45
+White bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,200,g,25
+White bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,45
+Brown bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,52
+Whole wheat bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,55
+Multigrain bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,65
+Milk bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,50
+"Sandwich bread, jumbo",No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,700,g,75
+Garlic bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,200,g,60
+Fruit bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,200,g,42
+Sourdough loaf,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,160
+Ragi bread,No brand,Bread and eggs > Bread,packed,draft,veg,room_temperature,400,g,68
+Pav,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,6,piece,36
+Pav,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,8,piece,46
+Burger buns,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,2,piece,28
+Burger buns,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,4,piece,50
+Burger buns with sesame,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,4,piece,56
+Fruit bun,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,1,piece,18
+Fruit bun,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,2,piece,34
+Hot dog rolls,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,4,piece,55
+Dinner rolls,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,6,piece,58
+Cream bun,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,1,piece,22
+Kulcha,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,5,piece,48
+Rusk,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,200,g,42
+Rusk,No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,400,g,80
+"Rusk, elaichi",No brand,Bread and eggs > Buns and pav,packed,draft,veg,room_temperature,200,g,46
+White eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,6,piece,52
+White eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,12,piece,100
+White eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,30,piece,235
+Brown eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,6,piece,78
+Brown eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,12,piece,150
+Free range eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,6,piece,105
+Country eggs (desi),No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,6,piece,98
+Protein rich eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,6,piece,88
+Quail eggs,No brand,Bread and eggs > Eggs,packed,draft,non_veg,room_temperature,12,piece,92
+Whole wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,58
+Whole wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,275
+Whole wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,10,kg,535
+"Whole wheat atta, chakki fresh",No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,62
+"Whole wheat atta, chakki fresh",No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,295
+"Whole wheat atta, chakki fresh",No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,10,kg,570
+Sharbati atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,78
+Sharbati atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,375
+Multigrain atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,82
+Multigrain atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,390
+Atta with added fibre,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,360
+Khapli wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,145
+Organic wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,88
+Organic wheat atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,5,kg,420
+Low gluten atta,No brand,"Atta, rice and dal > Atta and flours > Wheat atta",packed,draft,veg,room_temperature,1,kg,190
+Besan,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,62
+Besan,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,120
+"Besan, coarse for laddoo",No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,66
+"Sooji, fine",No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,32
+"Sooji, fine",No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,60
+"Sooji, coarse",No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,32
+"Sooji, coarse",No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,60
+Roasted sooji,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,40
+Bansi rava,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,42
+Bansi rava,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,80
+Maida,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,30
+Maida,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,56
+Rice flour,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,36
+Rice flour,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,68
+Corn flour,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,100,g,24
+Corn flour,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,78
+Idli rava,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,500,g,40
+Idli rava,No brand,"Atta, rice and dal > Atta and flours > Besan, sooji and maida",packed,draft,veg,room_temperature,1,kg,76
+Ragi flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,42
+Ragi flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,1,kg,80
+Jowar flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,46
+Jowar flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,1,kg,88
+Bajra flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,40
+Bajra flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,1,kg,76
+Maize flour (makki atta),No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,38
+Maize flour (makki atta),No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,1,kg,72
+Kuttu flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,125
+Rajgira flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,200,g,62
+Rajgira flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,145
+Foxtail millet flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,78
+Barley flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,52
+Soya flour,No brand,"Atta, rice and dal > Atta and flours > Millet flours",packed,draft,veg,room_temperature,500,g,74
+"Basmati rice, everyday",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,98
+"Basmati rice, everyday",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,470
+"Basmati rice, long grain",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,145
+"Basmati rice, long grain",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,699
+"Basmati rice, aged",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,185
+"Basmati rice, aged",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,895
+"Basmati rice, extra long for biryani",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,210
+"Basmati rice, extra long for biryani",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,1020
+"Basmati rice, broken (tibar)",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,88
+"Basmati rice, broken (tibar)",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,425
+"Basmati rice, mogra",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,72
+"Basmati rice, mogra",No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,345
+Brown basmati rice,No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,165
+Brown basmati rice,No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,799
+Golden sella basmati rice,No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,128
+Golden sella basmati rice,No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,5,kg,615
+Organic basmati rice,No brand,"Atta, rice and dal > Rice > Basmati rice",packed,draft,veg,room_temperature,1,kg,220
+"Sona masoori rice, raw",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,68
+"Sona masoori rice, raw",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,325
+"Sona masoori rice, raw",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,10,kg,635
+"Sona masoori rice, steam",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,70
+"Sona masoori rice, steam",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,335
+"Sona masoori rice, steam",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,10,kg,655
+Kolam rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,72
+Kolam rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,345
+Ponni boiled rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,66
+Ponni boiled rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,315
+Idli rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,54
+Idli rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,260
+Dosa rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,52
+Dosa rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,250
+Matta rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,78
+Matta rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,5,kg,375
+Gobindobhog rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,130
+Ambemohar rice,No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,118
+"Jeera rice, short grain",No brand,"Atta, rice and dal > Rice > Everyday rice",packed,draft,veg,room_temperature,1,kg,155
+Toor dal,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,95
+Toor dal,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,185
+"Toor dal, unpolished",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,105
+"Toor dal, unpolished",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,205
+"Moong dal, yellow",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,72
+"Moong dal, yellow",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,140
+"Moong dal, with skin",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,70
+"Moong dal, with skin",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,136
+Whole green moong,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,74
+Whole green moong,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,144
+"Urad dal, white split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,82
+"Urad dal, white split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,160
+"Urad dal, white whole",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,86
+"Urad dal, white whole",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,168
+"Urad dal, black split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,78
+"Urad dal, black split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,152
+Whole black urad,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,80
+Whole black urad,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,156
+Chana dal,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,52
+Chana dal,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,100
+Kala chana,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,54
+Kala chana,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,104
+Green chana,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,76
+Kabuli chana,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,82
+Kabuli chana,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,160
+"Kabuli chana, jumbo",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,98
+"Kabuli chana, jumbo",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,192
+"Masoor dal, red split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,54
+"Masoor dal, red split",No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,104
+Whole masoor,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,500,g,52
+Whole masoor,No brand,"Atta, rice and dal > Dal and pulses",packed,draft,veg,room_temperature,1,kg,100
+"Poha, thick",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,36
+"Poha, thick",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,1,kg,68
+"Poha, thin",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,38
+"Poha, thin",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,1,kg,72
+Red rice poha,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,62
+Daliya (broken wheat),No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,34
+Daliya (broken wheat),No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,1,kg,64
+Murmura (puffed rice),No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,200,g,24
+Murmura (puffed rice),No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,54
+Sabudana,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,58
+Sabudana,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,1,kg,112
+Corn poha,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,500,g,56
+Makhana,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,100,g,145
+Makhana,No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,250,g,345
+"Vermicelli, plain",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,400,g,42
+"Vermicelli, roasted",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,400,g,48
+"Vermicelli, roasted",No brand,"Atta, rice and dal > Poha, daliya and murmura",packed,draft,veg,room_temperature,900,g,98
+"Mustard oil, kachi ghani",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,500,ml,98
+"Mustard oil, kachi ghani",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,1,l,185
+"Mustard oil, kachi ghani",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,5,l,905
+"Mustard oil, filtered",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,1,l,172
+"Mustard oil, filtered",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,5,l,845
+"Mustard oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,1,l,168
+Yellow mustard oil,No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,1,l,235
+"Mustard oil, wood pressed",No brand,"Oil, masala and sugar > Cooking oil > Mustard oil",packed,draft,veg,room_temperature,1,l,340
+"Sunflower oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Sunflower oil",packed,draft,veg,room_temperature,1,l,158
+"Sunflower oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Sunflower oil",packed,draft,veg,room_temperature,5,l,775
+Sunflower oil with added vitamins,No brand,"Oil, masala and sugar > Cooking oil > Sunflower oil",packed,draft,veg,room_temperature,1,l,165
+Sunflower oil with added vitamins,No brand,"Oil, masala and sugar > Cooking oil > Sunflower oil",packed,draft,veg,room_temperature,5,l,805
+"Groundnut oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Groundnut oil",packed,draft,veg,room_temperature,1,l,195
+"Groundnut oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Groundnut oil",packed,draft,veg,room_temperature,5,l,960
+"Groundnut oil, filtered",No brand,"Oil, masala and sugar > Cooking oil > Groundnut oil",packed,draft,veg,room_temperature,1,l,215
+"Groundnut oil, filtered",No brand,"Oil, masala and sugar > Cooking oil > Groundnut oil",packed,draft,veg,room_temperature,5,l,1055
+"Groundnut oil, wood pressed",No brand,"Oil, masala and sugar > Cooking oil > Groundnut oil",packed,draft,veg,room_temperature,1,l,380
+Rice bran oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,162
+Rice bran oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,5,l,790
+"Soyabean oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,145
+"Soyabean oil, refined",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,5,l,710
+"Blended oil, rice bran and sunflower",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,168
+"Blended oil, rice bran and sunflower",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,5,l,820
+Safflower oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,215
+Corn oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,190
+"Olive oil, extra virgin",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,250,ml,345
+"Olive oil, extra virgin",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,500,ml,640
+"Olive oil, extra virgin",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,1190
+"Olive oil, pomace",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,620
+Palmolein oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,128
+Sesame oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,500,ml,175
+Sesame oil,No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,1,l,340
+"Sesame oil, wood pressed",No brand,"Oil, masala and sugar > Cooking oil > Other cooking oils",packed,draft,veg,room_temperature,500,ml,260
+Turmeric powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,34
+Turmeric powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,200,g,64
+Turmeric powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,500,g,150
+Red chilli powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,48
+Red chilli powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,200,g,92
+Red chilli powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,500,g,220
+Kashmiri chilli powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,88
+Kashmiri chilli powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,200,g,170
+Coriander powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,32
+Coriander powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,200,g,60
+Coriander powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,500,g,140
+Cumin powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,68
+Black pepper powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,50,g,72
+Black pepper powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,138
+Dry ginger powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,78
+Dry mango powder (amchur),No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,62
+Garlic powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,95
+Onion powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,100,g,90
+Cinnamon powder,No brand,"Oil, masala and sugar > Masala and spices > Ground spices",packed,draft,veg,room_temperature,50,g,58
+Cumin seeds (jeera),No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,52
+Cumin seeds (jeera),No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,200,g,98
+"Mustard seeds, black",No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,20
+"Mustard seeds, black",No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,200,g,36
+Coriander seeds,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,28
+Coriander seeds,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,200,g,52
+Fennel seeds (saunf),No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,42
+Fenugreek seeds,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,22
+Carom seeds (ajwain),No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,48
+"Black pepper, whole",No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,68
+"Black pepper, whole",No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,100,g,130
+Cloves,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,92
+Green cardamom,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,25,g,125
+Green cardamom,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,240
+Black cardamom,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,145
+Cinnamon sticks,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,48
+Bay leaves,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,25,g,18
+Star anise,No brand,"Oil, masala and sugar > Masala and spices > Whole spices",packed,draft,veg,room_temperature,50,g,74
+Garam masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,45
+Garam masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,86
+Chaat masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,32
+Chaat masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,60
+Chole masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,38
+Chole masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,72
+Pav bhaji masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,38
+Pav bhaji masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,72
+Sambar masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,58
+Sambar masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,200,g,110
+Rasam powder,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,56
+Biryani masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,48
+Chicken masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,42
+Chicken masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,80
+Meat masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,50,g,44
+Meat masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,84
+Fish curry masala,No brand,"Oil, masala and sugar > Masala and spices > Mixed masala",packed,draft,veg,room_temperature,100,g,78
+Iodised salt,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,28
+Low sodium salt,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,48
+Rock salt (sendha namak),No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,500,g,52
+Rock salt (sendha namak),No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,98
+Black salt,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,200,g,32
+Sugar,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,52
+Sugar,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,5,kg,250
+"Sugar, fine grain",No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,56
+Brown sugar,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,500,g,72
+Powdered sugar,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,500,g,48
+Mishri (rock sugar),No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,200,g,42
+Jaggery block,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,500,g,48
+Jaggery block,No brand,"Oil, masala and sugar > Salt, sugar and jaggery",packed,draft,veg,room_temperature,1,kg,92
+Almonds,No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,210
+Almonds,No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,500,g,515
+"Cashews, whole",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,235
+"Cashews, whole",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,500,g,575
+"Cashews, broken",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,195
+"Raisins, green",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,95
+"Raisins, green",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,500,g,225
+"Raisins, black",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,125
+Walnut kernels,No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,320
+"Pistachios, roasted and salted",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,335
+"Dates, seedless",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,500,g,165
+"Dates, medjool",No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,400,g,520
+Dried figs,No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,285
+Dried apricots,No brand,"Oil, masala and sugar > Dry fruits and nuts",packed,draft,veg,room_temperature,200,g,195
+"Tea, leaf",No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,250,g,145
+"Tea, leaf",No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,500,g,280
+"Tea, leaf",No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,1,kg,545
+"Tea, dust",No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,250,g,125
+"Tea, dust",No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,500,g,240
+Assam tea,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,250,g,165
+Darjeeling tea,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,100,g,220
+Elaichi tea,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,250,g,170
+Ginger tea,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,250,g,168
+Green tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,25,piece,145
+Green tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,100,piece,480
+Lemon green tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,25,piece,155
+Tulsi tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,25,piece,150
+Black tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,25,piece,95
+Black tea bags,No brand,"Tea, coffee and breakfast > Tea",packed,draft,veg,room_temperature,100,piece,310
+Instant coffee,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,50,g,165
+Instant coffee,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,100,g,315
+Instant coffee with chicory,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,50,g,110
+Instant coffee with chicory,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,200,g,395
+"Filter coffee powder, 80:20",No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,200,g,145
+"Filter coffee powder, 80:20",No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,500,g,350
+"Filter coffee powder, pure",No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,200,g,185
+Roasted coffee beans,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,250,g,340
+Instant coffee sachets,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,10,piece,30
+Decaf instant coffee,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,50,g,245
+Hot chocolate powder,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,200,g,195
+Malt drink powder,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,500,g,245
+Malt drink powder,No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,1,kg,470
+"Malt drink powder, chocolate",No brand,"Tea, coffee and breakfast > Coffee",packed,draft,veg,room_temperature,500,g,255
+Rolled oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,500,g,98
+Rolled oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,1,kg,185
+Instant oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,400,g,88
+Instant oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,1,kg,195
+Steel cut oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,500,g,145
+Masala oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,40,g,18
+Masala oats,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,500,g,185
+Corn flakes,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,250,g,98
+Corn flakes,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,500,g,185
+Corn flakes with honey,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,300,g,135
+Wheat flakes,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,400,g,165
+Ragi flakes,No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,300,g,120
+"Muesli, fruit and nut",No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,400,g,285
+"Muesli, no added sugar",No brand,"Tea, coffee and breakfast > Oats and cereals",packed,draft,veg,room_temperature,400,g,310
+Honey,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,250,g,125
+Honey,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,500,g,235
+Honey,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,1,kg,440
+Organic honey,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,500,g,340
+Mixed fruit jam,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,200,g,78
+Mixed fruit jam,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,500,g,165
+Strawberry jam,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,200,g,88
+Orange marmalade,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,250,g,125
+"Peanut butter, creamy",No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,350,g,165
+"Peanut butter, creamy",No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,1,kg,420
+"Peanut butter, crunchy",No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,350,g,168
+"Peanut butter, crunchy",No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,1,kg,430
+Chocolate hazelnut spread,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,350,g,345
+Maple syrup,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,250,ml,520
+Date syrup,No brand,"Tea, coffee and breakfast > Honey, jam and spreads",packed,draft,veg,room_temperature,300,g,195
+Glucose biscuits,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,100,g,12
+Glucose biscuits,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,800,g,90
+Marie biscuits,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,120,g,20
+Marie biscuits,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,250,g,38
+Butter cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,75,g,20
+Butter cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,200,g,48
+Cashew cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,75,g,22
+Cashew cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,200,g,52
+Coconut cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,150,g,30
+Oat cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,150,g,45
+Chocolate chip cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,75,g,30
+Chocolate chip cookies,No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,300,g,110
+"Cream biscuits, chocolate",No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,120,g,30
+"Cream biscuits, orange",No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,120,g,28
+"Cream biscuits, elaichi",No brand,Snacks and biscuits > Biscuits and cookies,packed,draft,veg,room_temperature,120,g,28
+"Potato chips, salted",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,50,g,20
+"Potato chips, salted",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,58
+"Potato chips, masala",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,50,g,20
+"Potato chips, masala",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,58
+"Potato chips, cream and onion",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,50,g,20
+"Potato chips, cream and onion",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,58
+"Potato chips, tomato",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,50,g,20
+"Banana chips, salted",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,75
+"Banana chips, pepper",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,78
+Tapioca chips,No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,70
+"Nachos, plain",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,60
+"Nachos, cheese",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,150,g,65
+"Corn puffs, masala",No brand,Snacks and biscuits > Chips,packed,draft,veg,room_temperature,80,g,20
+Aloo bhujia,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,55
+Aloo bhujia,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,400,g,105
+Bikaneri bhujia,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,60
+Bikaneri bhujia,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,400,g,115
+Sev,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,48
+Ratlami sev,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,56
+"Moong dal, fried and salted",No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,58
+"Chana dal, fried and salted",No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,52
+Masala peanuts,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,58
+Khatta meetha mixture,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,52
+Khatta meetha mixture,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,400,g,98
+South Indian mixture,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,62
+Navratan mixture,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,58
+Bombay mixture,No brand,Snacks and biscuits > Namkeen,packed,draft,veg,room_temperature,200,g,54
+"Instant noodles, masala",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,70,g,15
+"Instant noodles, masala",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,280,g,58
+Instant atta noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,75,g,25
+Instant atta noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,300,g,95
+Instant oats noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,75,g,28
+Hakka noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,150,g,42
+Hakka noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,600,g,140
+Rice noodles,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,200,g,78
+"Pasta, penne",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,500,g,88
+"Pasta, macaroni",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,500,g,72
+"Pasta, fusilli",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,500,g,88
+Spaghetti,No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,500,g,95
+"Whole wheat pasta, penne",No brand,Snacks and biscuits > Noodles and pasta,packed,draft,veg,room_temperature,500,g,110
+Tomato ketchup,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,200,g,48
+Tomato ketchup,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,500,g,95
+Tomato ketchup,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,1,kg,155
+"Tomato ketchup, no onion no garlic",No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,500,g,105
+"Chilli sauce, red",No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,200,g,55
+"Chilli sauce, green",No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,200,g,55
+Soy sauce,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,200,g,58
+Schezwan sauce,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,250,g,85
+"Pasta sauce, tomato",No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,400,g,145
+Pizza sauce,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,325,g,98
+Eggless mayonnaise,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,250,g,85
+Eggless mayonnaise,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,800,g,215
+Mustard sauce,No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,250,g,78
+"Vinegar, white",No brand,Snacks and biscuits > Sauces and pickles,packed,draft,veg,room_temperature,500,ml,45
+Milk chocolate bar,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,40,g,45
+Milk chocolate bar,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,100,g,105
+"Dark chocolate bar, 55% cocoa",No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,80,g,140
+"Dark chocolate bar, 70% cocoa",No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,80,g,175
+Fruit and nut chocolate bar,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,80,g,110
+Hazelnut chocolate bar,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,80,g,145
+Chocolate coated wafer bar,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,40,g,25
+Mixed fruit candy,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,200,g,60
+Mint candy,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,100,g,45
+Eclairs,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,200,g,95
+Peanut chikki,No brand,Snacks and biscuits > Chocolates and sweets,packed,draft,veg,room_temperature,200,g,65
+Cola,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,20
+Cola,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,750,ml,42
+Cola,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,2,l,98
+Diet cola,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,300,ml,40
+Orange soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,20
+Orange soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,750,ml,42
+Lemon soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,20
+Lemon soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,750,ml,42
+Lemon soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,2,l,98
+Clear lime soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,20
+Clear lime soft drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,750,ml,42
+Jeera soda,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,20
+Ginger ale,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,300,ml,60
+Tonic water,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,300,ml,60
+Energy drink,No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,250,ml,110
+"Sports drink, orange",No brand,Cold drinks and juices > Soft drinks,packed,draft,veg,room_temperature,500,ml,50
+Mango drink,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,15
+Mango drink,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,600,ml,40
+Mango drink,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1.2,l,75
+Orange juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,25
+Orange juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,125
+Mixed fruit juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,25
+Mixed fruit juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,125
+Apple juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,25
+Apple juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,130
+Guava juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,25
+Guava juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,120
+Pomegranate juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,32
+Pomegranate juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,155
+Pineapple juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,125
+Cranberry juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,150
+Litchi juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,25
+Litchi juice,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,120
+Tender coconut water,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,200,ml,45
+Tender coconut water,No brand,Cold drinks and juices > Juices,packed,draft,veg,room_temperature,1,l,180
+Packaged drinking water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,500,ml,10
+Packaged drinking water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,1,l,20
+Packaged drinking water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,5,l,75
+"Packaged drinking water, 20 litre jar",No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,20,l,95
+Natural mineral water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,500,ml,35
+Natural mineral water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,1,l,62
+Alkaline water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,1,l,85
+Sparkling water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,300,ml,60
+Sparkling water,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,750,ml,120
+Club soda,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,300,ml,15
+Club soda,No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,750,ml,24
+"Flavoured water, lemon",No brand,Cold drinks and juices > Water and soda,packed,draft,veg,room_temperature,500,ml,35
+Frozen green peas,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,200,g,48
+Frozen green peas,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,105
+Frozen green peas,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,1,kg,198
+Frozen sweet corn,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,200,g,55
+Frozen sweet corn,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,118
+Frozen mixed vegetables,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,110
+Frozen broccoli,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,175
+Frozen cut okra,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,95
+Frozen spinach,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,90
+Frozen drumstick pieces,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,400,g,98
+Frozen grated coconut,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,200,g,85
+Frozen strawberries,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,285
+Frozen mango pulp,No brand,Frozen food > Frozen vegetables,packed,draft,veg,frozen,500,g,195
+French fries,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,200,g,60
+French fries,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,420,g,115
+French fries,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,1,kg,245
+Potato wedges,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,400,g,130
+Aloo tikki,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,400,g,115
+Veg burger patty,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,360,g,130
+Veg nuggets,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,325,g,140
+Cheese corn nuggets,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,325,g,175
+Vegetable samosa,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,400,g,145
+Punjabi samosa,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,300,g,110
+Vegetable spring rolls,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,350,g,165
+Veg momos,No brand,Frozen food > Frozen snacks,packed,draft,veg,frozen,300,g,135
+Frozen plain paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,5,piece,95
+Frozen plain paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,10,piece,180
+Frozen Malabar paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,5,piece,105
+Frozen Malabar paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,10,piece,200
+Frozen aloo paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,4,piece,120
+Frozen paneer paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,4,piece,155
+Frozen gobi paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,4,piece,125
+Frozen whole wheat paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,5,piece,100
+Frozen lachha paratha,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,5,piece,115
+Frozen chapati,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,10,piece,110
+Frozen butter naan,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,4,piece,120
+Frozen garlic naan,No brand,Frozen food > Frozen paratha and roti,packed,draft,veg,frozen,4,piece,135
+Vanilla ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,100,ml,25
+Vanilla ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,165
+Chocolate ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,100,ml,35
+Chocolate ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,210
+Strawberry ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,100,ml,25
+Strawberry ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,170
+Butterscotch ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,100,ml,35
+Butterscotch ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,205
+Mango ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,100,ml,30
+Mango ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,190
+Kesar pista ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,240
+Black currant ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,700,ml,230
+Tender coconut ice cream,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,500,ml,260
+Chocolate cone,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,1,piece,40
+Butterscotch cone,No brand,Frozen food > Ice cream,packed,draft,veg,frozen,1,piece,40
+"Detergent powder, for hand wash",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,1,kg,95
+"Detergent powder, for hand wash",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,4,kg,365
+"Detergent powder, front load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,1,kg,215
+"Detergent powder, front load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,2,kg,420
+"Detergent powder, top load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,1,kg,195
+"Detergent powder, top load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,2,kg,380
+"Liquid detergent, front load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,1,l,235
+"Liquid detergent, front load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,2,l,450
+"Liquid detergent, top load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,1,l,215
+"Liquid detergent, top load machine",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,2,l,415
+Detergent bar,No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,200,g,15
+Detergent bar,No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,800,g,58
+Fabric conditioner,No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,860,ml,225
+Stain remover liquid,No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,500,ml,130
+Fabric whitener liquid,No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,250,ml,85
+"Bleach, liquid",No brand,Home and cleaning > Laundry,packed,draft,,room_temperature,500,ml,55
+Dishwash bar,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,200,g,20
+Dishwash bar,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,500,g,48
+"Dishwash liquid, lemon",No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,250,ml,52
+"Dishwash liquid, lemon",No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,750,ml,155
+"Dishwash liquid, refill pack",No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,900,ml,165
+Dishwasher tablets,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,30,piece,620
+Dishwasher salt,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,1,kg,145
+Dishwasher rinse aid,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,500,ml,340
+Steel scrubber,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,1,piece,18
+Steel scrubber,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,3,piece,48
+"Scrub pad, green",No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,1,piece,15
+"Scrub pad, green",No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,3,piece,40
+Scrub sponge,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,1,piece,25
+Scrub sponge,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,3,piece,65
+Bottle cleaning brush,No brand,Home and cleaning > Dishwashing,packed,draft,,room_temperature,1,piece,60
+"Floor cleaner, citrus",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,105
+"Floor cleaner, citrus",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,199
+"Floor cleaner, citrus",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,5,l,780
+"Floor cleaner, floral",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,105
+"Floor cleaner, floral",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,199
+"Floor cleaner, neem",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,185
+"Phenyl, white",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,75
+"Phenyl, white",No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,5,l,330
+Toilet cleaner,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,98
+Toilet cleaner,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,190
+Bathroom cleaner,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,110
+Bathroom cleaner,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,205
+Glass cleaner spray,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,105
+Kitchen cleaner spray,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,165
+Drain cleaner powder,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,50,g,30
+Disinfectant liquid,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,500,ml,210
+Disinfectant liquid,No brand,Home and cleaning > Floor and bathroom cleaners,packed,draft,,room_temperature,1,l,390
+Face tissues,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,100,piece,62
+Face tissues,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,200,piece,110
+Pocket tissues,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,10,piece,15
+Paper napkins,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,50,piece,42
+Paper napkins,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,100,piece,78
+Kitchen towel roll,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,1,piece,85
+Kitchen towel roll,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,2,piece,160
+Toilet paper roll,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,1,piece,45
+Toilet paper roll,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,4,piece,170
+Wet wipes,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,25,piece,75
+Wet wipes,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,80,piece,190
+"Garbage bags, small",No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,30,piece,65
+"Garbage bags, medium",No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,30,piece,85
+"Garbage bags, large",No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,15,piece,95
+Compostable garbage bags,No brand,Home and cleaning > Tissues and garbage bags,packed,draft,,room_temperature,15,piece,125
+Cotton roll,No brand,Basic medicines > First aid,packed,draft,,room_temperature,50,g,35
+Cotton roll,No brand,Basic medicines > First aid,packed,draft,,room_temperature,100,g,62
+Gauze bandage roll,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,25
+Crepe bandage,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,165
+Adhesive bandage strips,No brand,Basic medicines > First aid,packed,draft,,room_temperature,10,piece,25
+Adhesive bandage strips,No brand,Basic medicines > First aid,packed,draft,,room_temperature,100,piece,195
+Micropore surgical tape,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,55
+Sterile gauze pads,No brand,Basic medicines > First aid,packed,draft,,room_temperature,10,piece,70
+Digital thermometer,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,199
+Hot water bag,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,285
+Cold gel pack,No brand,Basic medicines > First aid,packed,draft,,room_temperature,1,piece,180
+Disposable face masks,No brand,Basic medicines > First aid,packed,draft,,room_temperature,10,piece,50
+Disposable face masks,No brand,Basic medicines > First aid,packed,draft,,room_temperature,50,piece,210

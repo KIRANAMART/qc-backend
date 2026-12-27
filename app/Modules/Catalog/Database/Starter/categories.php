@@ -39,7 +39,7 @@ return [
         'Poha, daliya and murmura',
     ]],
     'Oil, masala and sugar' => ['group' => ProductGroup::Grocery, 'below' => [
-        'Cooking oil' => ['Mustard oil', 'Sunflower oil', 'Groundnut oil'],
+        'Cooking oil' => ['Mustard oil', 'Sunflower oil', 'Groundnut oil', 'Other cooking oils'],
         'Masala and spices' => ['Ground spices', 'Whole spices', 'Mixed masala'],
         'Salt, sugar and jaggery',
         'Dry fruits and nuts',

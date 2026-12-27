@@ -35,7 +35,7 @@ What products are sorted and described by. Products: [products.md](products.md),
 
 ### Starter tree
 
-`php artisan catalog:seed-categories` adds the first 75 categories (KAN-380): 11 main ones, at least one per product group. The list is `app/Modules/Catalog/Database/Starter/categories.php`. It is run by hand, once per environment.
+`php artisan catalog:seed-categories` adds the first 76 categories (KAN-380): 11 main ones, at least one per product group. The list is `app/Modules/Catalog/Database/Starter/categories.php`. It is run by hand, once per environment.
 
 - It only adds what is missing, so it can run again. A category is known by its web address: one that staff renamed, moved or hid stays as it is, and one they deleted does not come back.
 - One added by hand under the same parent with the same name is used, not doubled.

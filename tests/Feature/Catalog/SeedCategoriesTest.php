@@ -30,14 +30,14 @@ it('adds a tree with every product group that customers see at once', function (
     // An empty tree in the cache: the command has to clear it.
     $this->getJson('/customer/v1/catalog/categories')->assertOk()->assertExactJson(['data' => []]);
 
-    $this->artisan('catalog:seed-categories')->expectsOutputToContain('Added 75 categories, 0 were already there.')->assertSuccessful();
+    $this->artisan('catalog:seed-categories')->expectsOutputToContain('Added 76 categories, 0 were already there.')->assertSuccessful();
 
     $mains = Category::query()->whereNull('parent_id')->orderBy('position')->get();
     expect($mains->pluck('position')->all())->toBe(range(1, 11))
         ->and($mains->pluck('product_group')->unique()->count())->toBe(count(ProductGroup::cases()))
         ->and($mains->reject(fn (Category $main): bool => $main->food === true)->pluck('slug')->values()->all())->toBe(['home-and-cleaning', 'basic-medicines'])
         // One web address each. Two equal ones would silently become one category.
-        ->and(Category::query()->count())->toBe(75);
+        ->and(Category::query()->count())->toBe(76);
 
     $shop = $this->getJson('/customer/v1/catalog/categories')->assertOk();
     expect($shop->json('data.*.name'))->toBe($mains->pluck('name')->all())
@@ -62,7 +62,7 @@ it('writes an audit entry per category, done by the system', function (): void {
     seedCategories();
 
     $entries = AuditEntry::query()->where('action', 'category.created')->get();
-    expect($entries)->toHaveCount(75)->and($entries->whereNotNull('actor_id'))->toBeEmpty();
+    expect($entries)->toHaveCount(76)->and($entries->whereNotNull('actor_id'))->toBeEmpty();
 });
 
 it('changes nothing when it runs again', function (): void {
@@ -70,7 +70,7 @@ it('changes nothing when it runs again', function (): void {
     $before = Category::query()->orderBy('id')->get()->toArray();
     $entries = AuditEntry::query()->count();
 
-    $this->artisan('catalog:seed-categories')->expectsOutputToContain('Added 0 categories, 75 were already there.')->assertSuccessful();
+    $this->artisan('catalog:seed-categories')->expectsOutputToContain('Added 0 categories, 76 were already there.')->assertSuccessful();
 
     expect(Category::query()->orderBy('id')->get()->toArray())->toBe($before)->and(AuditEntry::query()->count())->toBe($entries);
 });
@@ -87,7 +87,7 @@ it('leaves what staff renamed, moved, hid or deleted', function (): void {
 
     $this->artisan('catalog:seed-categories')
         ->expectsOutputToContain('Left out Rice and everything below it: Staff deleted it.')
-        ->expectsOutputToContain('Added 1 categories, 71 were already there.')
+        ->expectsOutputToContain('Added 1 categories, 72 were already there.')
         ->assertSuccessful();
 
     expect(starterCategory('milk')->name)->toBe('Fresh milk')
@@ -114,7 +114,7 @@ it('says what it could not add and goes on', function (): void {
 
     $this->artisan('catalog:seed-categories')
         ->expectsOutputToContain('Left out Toned milk and everything below it: Milk holds products itself.')
-        ->expectsOutputToContain('Added 70 categories, 2 were already there.')
+        ->expectsOutputToContain('Added 71 categories, 2 were already there.')
         ->assertSuccessful();
 
     expect(starterCategory('curd-and-yogurt')->parent_id)->toBe($dairy->id);

@@ -57,6 +57,19 @@ An export can be imported again. Unchanged lines do nothing.
 | `EXPORT_TOO_LARGE` (409) | more than 50,000 lines (`rows`) |
 | `FILE_NOT_AVAILABLE` (404) | deleted, or never made |
 
+## Starter products
+
+`app/Modules/Catalog/Database/Starter/products.csv` has 527 everyday products with 801 pack sizes for the starter categories (KAN-382). Run `php artisan catalog:seed-categories` first, then choose the file on Catalog > Import and export with "Add new products only". Expected: 527 new, 0 left out.
+
+- All products are drafts, so customers see none of them.
+- **The MRPs are samples, not real prices.** All products are "No brand".
+- What only the pack or a CA can tell is empty: tax class, shelf life, country of origin, maker, FSSAI licence, ingredients, barcode and photos.
+- Medicines are left out on purpose; "First aid" has only things like cotton and bandages.
+- To complete them: export the drafts, fill the columns, set `status` to `active` and import the file with "Add and change products".
+- Importing the file again adds nothing twice.
+
+`StarterProductsTest` checks that every line can be imported into the starter categories.
+
 ## Settings
 
 `config/catalog.php`, block `files`. `CATALOG_FILES_URL` is the page of the admin web in the email. Files are on `CATALOG_MEDIA_DISK`, so API and worker must share it.
