@@ -14,10 +14,8 @@ use App\Modules\Identity\Domain\Models\AuditEntry;
 use App\Modules\Identity\Domain\Models\Role;
 use App\Modules\Identity\Domain\Models\StaffUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -26,17 +24,17 @@ use Tests\TestCase;
  */
 
 require_once __DIR__.'/../../Support/catalog.php';
+require_once __DIR__.'/../../Support/local-files.php';
 require_once __DIR__.'/../../Support/products.php';
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     // A new folder. Storage::fake() would replace the signed links.
-    config(['filesystems.disks.local.root' => storage_path('framework/testing/media-'.Str::random(8))]);
-    Storage::forgetDisk('local');
+    useOwnLocalDisk();
 });
 
-afterEach(fn () => File::deleteDirectory(config('filesystems.disks.local.root')));
+afterEach(fn () => deleteOwnLocalDisk());
 
 /** Staff for all cities with exactly these permissions. */
 function mediaStaff(string ...$permissions): TestCase

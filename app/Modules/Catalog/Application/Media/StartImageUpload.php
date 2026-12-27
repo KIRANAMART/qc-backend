@@ -28,6 +28,6 @@ final class StartImageUpload
         $upload->storage_key = ImageFiles::incomingKey($upload->id);
         $upload->save();
 
-        return new UploadLink($upload, $this->files->uploadUrl($upload->storage_key, $upload->expires_at), $contentType);
+        return new UploadLink($upload->id, $this->files->uploadUrl($upload->storage_key, $upload->expires_at), $contentType, $upload->expires_at);
     }
 }

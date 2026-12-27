@@ -54,7 +54,8 @@ The Stores module asks `Stores\Contracts\Serviceability\FindsVendorLocations`; `
 ## For later tickets
 
 - **Orders (KAN-86):** `CountsOpenVendorOrders` got `byLocation()`; it blocks removing a location.
-- **Inventory (KAN-84):** delete or move the stock when a location is removed; the row is really deleted.
+- **Removing a location** also removes what other modules keep for it, in the same transaction: tag a class with `Contracts\CleansUpRemovedLocation`. Catalog removes the listings there (KAN-371).
+- **Inventory (KAN-84):** delete or move the stock that way; the row is really deleted.
 - **Catalog and cart (KAN-82, KAN-85):** use `Serviceability::$vendorLocations`. `serviceable` speaks only about our own stores. Check again at checkout.
 
 Tests: `tests/Feature/Partners/OwnProfileTest.php`, `OwnLocationsTest.php`, `VendorServiceabilityTest.php`.

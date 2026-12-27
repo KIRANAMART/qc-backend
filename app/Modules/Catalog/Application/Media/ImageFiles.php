@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  *
  *   catalog/incoming/{upload}                    sent by the browser, not checked yet
  *   catalog/originals/{image}/{random}           private
- *   catalog/requests/{request}/{photo}           photos vendors sent with a product request, private
+ *   catalog/requests/{vendor}/{random}            photos vendors sent with a product request, private
  *   catalog/images/{image}/{revision}/card.webp  the only folder customers get, never changed after it is written
  */
 final class ImageFiles
@@ -33,9 +33,9 @@ final class ImageFiles
         return "catalog/originals/{$imageId}/".strtolower((string) Str::ulid());
     }
 
-    public static function requestPhotoKey(string $requestId, string $photoId): string
+    public static function requestPhotoKey(string $vendorId, string $photoId): string
     {
-        return "catalog/requests/{$requestId}/{$photoId}";
+        return "catalog/requests/{$vendorId}/{$photoId}";
     }
 
     public static function sizeKey(string $imageId, int $revision, ImageSize $size): string

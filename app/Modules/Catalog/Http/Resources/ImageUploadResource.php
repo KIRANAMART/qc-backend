@@ -15,14 +15,14 @@ final class ImageUploadResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->resource->upload->id,
+            'id' => $this->resource->uploadId,
             /** @var 'PUT' */
             'method' => 'PUT',
             /** @var string Send the file itself as the body, without our access token. */
             'url' => $this->resource->url,
             'headers' => ['Content-Type' => $this->resource->contentType],
             /** @var string 5 minutes from now. */
-            'expires_at' => $this->resource->upload->expires_at->toIso8601String(),
+            'expires_at' => $this->resource->expiresAt->toIso8601String(),
         ];
     }
 }

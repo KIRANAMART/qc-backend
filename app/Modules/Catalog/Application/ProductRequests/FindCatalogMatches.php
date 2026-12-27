@@ -53,7 +53,7 @@ final class FindCatalogMatches
         return $matches;
     }
 
-    /** Also saves the answer on the request, for the badge and the filter of the list. Vendors sending one call it too (KAN-371). */
+    /** Also saves the answer on the request, for the badge and the filter of the list. Also when a vendor sends one. */
     public function refresh(VendorProductRequest $request): void
     {
         $this->remember($request, $this($request));

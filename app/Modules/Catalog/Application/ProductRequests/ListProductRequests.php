@@ -8,7 +8,6 @@ use App\Modules\Catalog\Application\Brands\FindBrandsByName;
 use App\Modules\Catalog\Application\Categories\CategoryTree;
 use App\Modules\Catalog\Application\Categories\LoadCategoryTree;
 use App\Modules\Catalog\Application\Media\ImageFiles;
-use App\Modules\Catalog\Domain\Enums\ProductRequestStatus;
 use App\Modules\Catalog\Domain\Models\Category;
 use App\Modules\Catalog\Domain\Models\VendorProductRequest;
 use App\Modules\Catalog\Domain\Models\VendorProductRequestSize;
@@ -23,6 +22,7 @@ final class ListProductRequests
         private readonly FindBrandsByName $brands,
         private readonly FindsVendorShops $shops,
         private readonly ImageFiles $files,
+        private readonly CountRequestStatuses $counts,
     ) {}
 
     public function __invoke(ProductRequestFilters $filters): ProductRequestPage
@@ -34,7 +34,7 @@ final class ListProductRequests
             ->with(['photos', 'product'])
             ->when($filters->status !== null, fn (Builder $query) => $query->where('status', $filters->status))
             ->when($filters->match !== null, fn (Builder $query) => $query->where('match', $filters->match))
-            ->when($filters->categoryId !== null, fn (Builder $query) => $query->whereIn('category_id', $this->branch($tree, (string) $filters->categoryId)))
+            ->when($filters->categoryId !== null, fn (Builder $query) => $query->whereIn('category_id', $tree->idsBelow((string) $filters->categoryId)))
             ->when($filters->search !== null, fn (Builder $query) => $query->where(fn (Builder $any) => $this->search($any, (string) $filters->search)))
             ->orderBy('sent_at', $direction)
             ->orderBy('id', $direction)
@@ -54,7 +54,7 @@ final class ListProductRequests
                 path: self::path($tree, $request->category_id),
                 photoUrl: ($photo = $request->photos->first()) === null ? null : $this->files->privateUrl($photo->storage_key),
             ))),
-            $this->statusCounts(),
+            ($this->counts)(),
         );
     }
 
@@ -64,14 +64,6 @@ final class ListProductRequests
         $category = $tree->find($categoryId);
 
         return $category === null ? [] : array_map(fn (Category $step): string => $step->name, $tree->path($category));
-    }
-
-    /** @return list<string> */
-    private function branch(CategoryTree $tree, string $categoryId): array
-    {
-        $category = $tree->find($categoryId);
-
-        return $category === null ? [] : array_map(fn (Category $step): string => $step->id, $tree->branch($category));
     }
 
     /**
@@ -90,24 +82,5 @@ final class ListProductRequests
         if (preg_match('/\Anp-0*(\d{1,9})\z/i', $search, $number) === 1) {
             $query->orWhere('number', (int) $number[1]);
         }
-    }
-
-    /**
-     * For the tabs: every request, whatever the search and filters are.
-     *
-     * @return array{waiting: int, approved: int, rejected: int, withdrawn: int, all: int}
-     */
-    private function statusCounts(): array
-    {
-        $counts = VendorProductRequest::query()->toBase()->selectRaw('status, count(*) as requests')->groupBy('status')->pluck('requests', 'status');
-        $of = fn (ProductRequestStatus $status): int => (int) $counts->get($status->value, 0);
-
-        return [
-            'waiting' => $of(ProductRequestStatus::Waiting),
-            'approved' => $of(ProductRequestStatus::Approved),
-            'rejected' => $of(ProductRequestStatus::Rejected),
-            'withdrawn' => $of(ProductRequestStatus::Withdrawn),
-            'all' => (int) $counts->sum(),
-        ];
     }
 }

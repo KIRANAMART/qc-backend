@@ -10913,7 +10913,7 @@
             },
             "HiddenReason": {
                 "type": "string",
-                "description": "Why customers can't see a product. \"Sold by nobody\" comes with the listings (KAN-371).\n| |\n|---|\n| `draft` <br/>  |\n| `hidden` <br/>  |\n| `category` <br/> The category or one above it is hidden. |\n| `brand` <br/>  |",
+                "description": "Why customers can't see a product. \"Sold by nobody\" is not one of them: ask FindsOffers for a place.\n| |\n|---|\n| `draft` <br/>  |\n| `hidden` <br/>  |\n| `category` <br/> The category or one above it is hidden. |\n| `brand` <br/>  |",
                 "enum": [
                     "draft",
                     "hidden",
@@ -13198,6 +13198,19 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "withdrawn_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The vendor took it back."
+                    },
+                    "withdrawn_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -13228,7 +13241,9 @@
                     "reject_reason",
                     "message",
                     "decided_by",
-                    "decided_at"
+                    "decided_at",
+                    "withdrawn_at",
+                    "withdrawn_by"
                 ],
                 "title": "ProductRequestResource"
             },

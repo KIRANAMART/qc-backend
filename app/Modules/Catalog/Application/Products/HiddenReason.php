@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Products;
 
-/** Why customers can't see a product. "Sold by nobody" comes with the listings (KAN-371). */
+/** Why customers can't see a product. "Sold by nobody" is not one of them: ask FindsOffers for a place. */
 enum HiddenReason: string
 {
     case Draft = 'draft';

@@ -2,7 +2,7 @@
 
 A vendor who can't find a product in the catalog sends a request. Staff make it a new product, add the vendor to a product that exists, or reject it. Nothing enters the catalog before that. Code: `app/Modules/Catalog/Application/ProductRequests`. Defaults come from the wireframe KAN-365.
 
-**Sending a request, taking it back and selling (price, stock) are KAN-371.** The tables are here already.
+How a vendor sends a request, takes it back and sells the product is in [vendor-listings.md](vendor-listings.md).
 
 ## Endpoints
 
@@ -44,11 +44,10 @@ Deciding also needs the scope "All cities". Only super admin and admin have thes
 | `VENDOR_GROUP_NOT_ALLOWED` | the vendor is not registered for this product group |
 | `PRODUCT_NOT_ACTIVE` | merge into a draft or hidden product |
 
-## For KAN-371
+## Good to know
 
-- Save photos under `ImageFiles::requestPhotoKey()`, then the request, its sizes and photos.
-- Call `FindCatalogMatches::refresh()` when a request arrives, so the queue shows products that look the same.
-- Taking back: lock the row as `DecideRequest::open()` does. Sending again: `previous_request_id`.
-- A listing has no price, stock or status yet. Whether the drug licence is still valid is not checked at approval.
+- Photos are under `ImageFiles::requestPhotoKey()`. A request that was sent again may use the same files as the one before it.
+- Whether the drug licence is still valid is not checked at approval: the listing is there, but it is `stopped` until the licence is valid.
+- An approval is never refused because the vendor has too many listings.
 
 Tests: `tests/Feature/Catalog/ProductRequestsTest.php`; helpers in `tests/Support/product-requests.php`.

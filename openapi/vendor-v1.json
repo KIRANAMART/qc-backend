@@ -1269,6 +1269,635 @@
                 }
             }
         },
+        "/catalog/product-check": {
+            "get": {
+                "operationId": "vendor.v1.catalog.product-check.show",
+                "description": "By barcode or name, before you ask for a new one. Requests of other vendors are never shown. Needs permission\nlistings.view.",
+                "summary": "Check if we have a product already",
+                "tags": [
+                    "My product requests",
+                    "CheckForProduct"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": true,
+                        "description": "A barcode or a product name.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 120
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CheckedProductResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CheckedProductResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/request-options": {
+            "get": {
+                "operationId": "vendor.v1.catalog.request-options.show",
+                "description": "Food types, storages, countries, units and limits. Needs permission listings.view.",
+                "summary": "Show what the request form offers",
+                "tags": [
+                    "My product requests",
+                    "ShowRequestOptions"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RequestOptionsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RequestOptionsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests": {
+            "get": {
+                "operationId": "vendor.v1.catalog.product-requests.index",
+                "description": "Newest first, 20 per page (max 100). meta.status_counts has the numbers for the tabs, whatever the filters are.\nNeeds permission listings.view.",
+                "summary": "List my product requests",
+                "tags": [
+                    "My product requests",
+                    "ListOwnProductRequests"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Default: all. withdrawn = taken back.\n| |\n|---|\n| `waiting` <br/>  |\n| `approved` <br/>  |\n| `rejected` <br/>  |\n| `withdrawn` <br/> The vendor took it back. |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/ProductRequestStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Part of the product or brand name, a request number (NP-000214), or the start of a barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `OwnProductRequestListItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OwnProductRequestListItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "waiting": {
+                                                            "type": "integer"
+                                                        },
+                                                        "approved": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rejected": {
+                                                            "type": "integer"
+                                                        },
+                                                        "withdrawn": {
+                                                            "type": "integer"
+                                                        },
+                                                        "all": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "waiting",
+                                                        "approved",
+                                                        "rejected",
+                                                        "withdrawn",
+                                                        "all"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vendor.v1.catalog.product-requests.store",
+                "description": "Our staff check it and you get an SMS with the answer. Upload the photos first. The same form again (double click)\nanswers 200 with the request that is there. 400 with duplicates when a barcode is in the catalog already. 403\nVENDOR_GROUP_NOT_ALLOWED or DRUG_LICENCE_NOT_VALID, 409 PRODUCT_REQUEST_LIMIT_REACHED. Needs permission\nlistings.manage.",
+                "summary": "Ask for a new product",
+                "tags": [
+                    "My product requests",
+                    "SendProductRequest"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProductRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests/uploads": {
+            "post": {
+                "operationId": "vendor.v1.catalog.product-requests.uploads.store",
+                "description": "JPG, PNG or WebP, up to 10 MB. Then PUT the file to the url and call uploads/{upload}/complete. The link works for 5\nminutes. Up to 200 photos an hour. Needs permission listings.manage.",
+                "summary": "Get a link to upload a photo",
+                "tags": [
+                    "My product requests",
+                    "StartRequestPhoto"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartRequestPhotoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ImageUploadResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ImageUploadResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests/uploads/{upload}/complete": {
+            "post": {
+                "operationId": "vendor.v1.catalog.product-requests.uploads.complete",
+                "description": "Checks what is really inside the file. Send the request within 7 days, then the photo is deleted. Safe to repeat. 400\nIMAGE_TOO_LARGE, IMAGE_TYPE_NOT_ALLOWED, IMAGE_TOO_SMALL (under 800 x 800 px) or IMAGE_TOO_MANY_PIXELS: ask for a new\nlink. 409 IMAGE_NOT_UPLOADED when nothing arrived. Needs permission listings.manage; 404 for an upload of another\nvendor.",
+                "summary": "Finish a photo upload",
+                "tags": [
+                    "My product requests",
+                    "FinishRequestPhoto"
+                ],
+                "parameters": [
+                    {
+                        "name": "upload",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RequestPhotoUploadResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RequestPhotoUploadResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests/{productRequest}": {
+            "get": {
+                "operationId": "vendor.v1.catalog.product-requests.show",
+                "description": "By id or number (NP-000214): what was sent, our answer, and what you sell of it. Needs permission listings.view; 404\nfor a request of another vendor.",
+                "summary": "Show one of my requests",
+                "tags": [
+                    "My product requests",
+                    "ShowOwnProductRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "productRequest",
+                        "in": "path",
+                        "required": true,
+                        "description": "The product request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnProductRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProductRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests/{productRequest}/send-again": {
+            "post": {
+                "operationId": "vendor.v1.catalog.product-requests.send-again",
+                "description": "After you took it back, or when we rejected it for a reason you can fix. Makes a new request with a new number that\npoints to the old one. 409 PRODUCT_REQUEST_CANT_SEND_AGAIN, or PRODUCT_REQUEST_ALREADY_SENT_AGAIN (with next); the rest\nis as for a new request. Needs permission listings.manage; 404 for a request of another vendor.",
+                "summary": "Send a request again",
+                "tags": [
+                    "My product requests",
+                    "SendProductRequestAgain"
+                ],
+                "parameters": [
+                    {
+                        "name": "productRequest",
+                        "in": "path",
+                        "required": true,
+                        "description": "The product request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendProductRequestAgainRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProductRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/catalog/product-requests/{productRequest}/take-back": {
+            "post": {
+                "operationId": "vendor.v1.catalog.product-requests.take-back",
+                "description": "Only while it waits. You can change it and send it again. Safe to repeat. 409 PRODUCT_REQUEST_ALREADY_DECIDED when we\nwere faster. Needs permission listings.manage; 404 for a request of another vendor.",
+                "summary": "Take a request back",
+                "tags": [
+                    "My product requests",
+                    "TakeBackProductRequest"
+                ],
+                "parameters": [
+                    {
+                        "name": "productRequest",
+                        "in": "path",
+                        "required": true,
+                        "description": "The product request ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnProductRequestResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/OwnProductRequestResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/catalog/listings": {
             "get": {
                 "operationId": "vendor.v1.catalog.listings.index",
@@ -3408,6 +4037,77 @@
                 ],
                 "title": "ChangedListingsResource"
             },
+            "CheckedProductResource": {
+                "type": "object",
+                "properties": {
+                    "product": {
+                        "anyOf": [
+                            {
+                                "description": "We have exactly this barcode: add it, no request needed.",
+                                "$ref": "#/components/schemas/CatalogProductResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "outside_group": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "We have the barcode, but in this main category, which you are not registered for."
+                    },
+                    "similar": {
+                        "type": "array",
+                        "description": "Up to 5 with a name like it, best first. Empty for a barcode.",
+                        "items": {
+                            "$ref": "#/components/schemas/CatalogProductResource"
+                        }
+                    },
+                    "waiting_request": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "You asked for it already.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "sizes": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "sent_at": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "sizes",
+                            "sent_at"
+                        ]
+                    }
+                },
+                "required": [
+                    "product",
+                    "outside_group",
+                    "similar",
+                    "waiting_request"
+                ],
+                "title": "CheckedProductResource"
+            },
             "CityOptionResource": {
                 "type": "object",
                 "properties": {
@@ -3873,6 +4573,45 @@
                     "sizes"
                 ],
                 "title": "ImageSummaryResource"
+            },
+            "ImageUploadResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "const": "PUT"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Send the file itself as the body, without our access token."
+                    },
+                    "headers": {
+                        "type": "object",
+                        "properties": {
+                            "Content-Type": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "Content-Type"
+                        ]
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "id",
+                    "method",
+                    "url",
+                    "headers",
+                    "expires_at"
+                ],
+                "title": "ImageUploadResource"
             },
             "IndianState": {
                 "type": "string",
@@ -4829,6 +5568,515 @@
                 ],
                 "title": "OwnLocationResource"
             },
+            "OwnProductRequestListItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "NP-000214. Works in the address too."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProductRequestStatus"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "description": "\"500 g\"",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "photo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Main photo. The link ends after a few minutes."
+                    },
+                    "sent_at": {
+                        "type": "string"
+                    },
+                    "sent_by": {
+                        "type": "string"
+                    },
+                    "reject_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ProductRequestRejectReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "product_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The name you sell it under, once approved."
+                    },
+                    "withdrawn_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "withdrawn_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_send_again": {
+                        "type": "boolean",
+                        "description": "Taken back, or rejected for a reason you can fix, and not sent again yet."
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "name",
+                    "brand_name",
+                    "sizes",
+                    "photo_url",
+                    "sent_at",
+                    "sent_by",
+                    "reject_reason",
+                    "product_name",
+                    "withdrawn_at",
+                    "withdrawn_by",
+                    "can_send_again"
+                ],
+                "title": "OwnProductRequestListItemResource"
+            },
+            "OwnProductRequestResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "NP-000214. Works in the address too."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProductRequestStatus"
+                    },
+                    "sent_at": {
+                        "type": "string"
+                    },
+                    "sent_by": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unbranded": {
+                        "type": "boolean"
+                    },
+                    "category": {
+                        "type": "object",
+                        "description": "path: names from the main category down.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "path": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "food": {
+                                "type": "boolean"
+                            },
+                            "medicine": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "path",
+                            "food",
+                            "medicine"
+                        ]
+                    },
+                    "sold_as": {
+                        "$ref": "#/components/schemas/SoldAs"
+                    },
+                    "food_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The next four as the form sends them; \"attributes\" has them as people read them."
+                    },
+                    "storage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "shelf_life": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "country_of_origin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "attributes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "display": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "display"
+                            ]
+                        }
+                    },
+                    "label": {
+                        "type": "object",
+                        "properties": {
+                            "maker": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "care": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ingredients": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "maker",
+                            "care",
+                            "fssai",
+                            "ingredients"
+                        ]
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "description": "became: the pack size in our catalog; new = it was added for you. Null = not decided, or not added.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "size": {
+                                    "type": "number"
+                                },
+                                "unit": {
+                                    "type": "string",
+                                    "enum": [
+                                        "g",
+                                        "kg",
+                                        "ml",
+                                        "l",
+                                        "piece",
+                                        "pack"
+                                    ]
+                                },
+                                "mrp_paise": {
+                                    "type": "integer"
+                                },
+                                "barcode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "became": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "properties": {
+                                        "pack_size_id": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "new": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "pack_size_id",
+                                        "label",
+                                        "new"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "label",
+                                "size",
+                                "unit",
+                                "mrp_paise",
+                                "barcode",
+                                "became"
+                            ]
+                        }
+                    },
+                    "photos": {
+                        "type": "array",
+                        "description": "The first one is the main photo. id: send it as photo_id to use it again. url: ends after a few minutes.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "front",
+                                        "back",
+                                        "other"
+                                    ]
+                                },
+                                "file_name": {
+                                    "type": "string"
+                                },
+                                "width": {
+                                    "type": "integer"
+                                },
+                                "height": {
+                                    "type": "integer"
+                                },
+                                "url": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "kind",
+                                "file_name",
+                                "width",
+                                "height",
+                                "url"
+                            ]
+                        }
+                    },
+                    "location_ids": {
+                        "type": "array",
+                        "description": "Where you wanted to sell it.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "vendor_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decision": {
+                        "anyOf": [
+                            {
+                                "description": "new_product, or added_to_existing: we had it already.",
+                                "$ref": "#/components/schemas/ProductRequestDecision"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "product": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What it is called in our catalog.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name"
+                        ]
+                    },
+                    "listings": {
+                        "type": "array",
+                        "description": "In your products now.",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingResource"
+                        }
+                    },
+                    "reject_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ProductRequestRejectReason"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "What we wrote to you."
+                    },
+                    "withdrawn_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "withdrawn_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_send_again": {
+                        "type": "boolean",
+                        "description": "Taken back, or rejected for a reason you can fix, and not sent again yet."
+                    },
+                    "previous": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The request this one repeats.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "next": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Sent again as.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "sent_at",
+                    "sent_by",
+                    "name",
+                    "brand_name",
+                    "unbranded",
+                    "category",
+                    "sold_as",
+                    "food_type",
+                    "storage",
+                    "shelf_life",
+                    "country_of_origin",
+                    "attributes",
+                    "label",
+                    "sizes",
+                    "photos",
+                    "location_ids",
+                    "vendor_note",
+                    "decided_at",
+                    "decision",
+                    "product",
+                    "listings",
+                    "reject_reason",
+                    "message",
+                    "withdrawn_at",
+                    "withdrawn_by",
+                    "can_send_again",
+                    "previous",
+                    "next"
+                ],
+                "title": "OwnProductRequestResource"
+            },
             "OwnProfileResource": {
                 "type": "object",
                 "properties": {
@@ -5109,6 +6357,19 @@
                 ],
                 "title": "OwnProfileResource"
             },
+            "PackUnit": {
+                "type": "string",
+                "description": "Units of a pack size. The same codes as the values of the built in attribute \"pack_size\".\n",
+                "enum": [
+                    "g",
+                    "kg",
+                    "ml",
+                    "l",
+                    "piece",
+                    "pack"
+                ],
+                "title": "PackUnit"
+            },
             "ProductGroup": {
                 "type": "string",
                 "description": "What a vendor sells. It decides which licences are needed.\n",
@@ -5120,6 +6381,221 @@
                     "basic_medicines"
                 ],
                 "title": "ProductGroup"
+            },
+            "ProductRequestDecision": {
+                "type": "string",
+                "description": "What staff decided about a product request.\n",
+                "enum": [
+                    "new_product",
+                    "added_to_existing",
+                    "rejected"
+                ],
+                "title": "ProductRequestDecision"
+            },
+            "ProductRequestRejectReason": {
+                "type": "string",
+                "description": "Why a product request was rejected (CAT-W3). The vendor sees it.\n",
+                "enum": [
+                    "photos_not_usable",
+                    "details_wrong",
+                    "not_allowed_to_sell",
+                    "outside_categories",
+                    "needs_prescription",
+                    "other"
+                ],
+                "title": "ProductRequestRejectReason"
+            },
+            "ProductRequestRequest": {
+                "type": "object",
+                "description": "The form of a new request. Here: does each field look right? What needs the database is in RequestRules.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Without brand and size: \"Filter coffee\".",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "brand_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As on the pack; it may be new to us. Leave it out with \"No brand\".",
+                        "maxLength": 60
+                    },
+                    "unbranded": {
+                        "type": "boolean",
+                        "description": "\"No brand\" was picked. Default: false."
+                    },
+                    "category_id": {
+                        "type": "string",
+                        "description": "One with holds_products from GET /vendor/v1/catalog/categories."
+                    },
+                    "sold_as": {
+                        "$ref": "#/components/schemas/SoldAs"
+                    },
+                    "no_prescription_needed": {
+                        "type": "boolean",
+                        "description": "Required for medicines: the vendor confirms it. Our staff check it again."
+                    },
+                    "food_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Codes from GET /vendor/v1/catalog/request-options. Required for food, else left out.",
+                        "maxLength": 20
+                    },
+                    "storage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Required.",
+                        "maxLength": 20
+                    },
+                    "shelf_life": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Days. Required for food, else left out.",
+                        "minimum": 1
+                    },
+                    "country_of_origin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Required.",
+                        "maxLength": 2
+                    },
+                    "label": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "maker": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "care": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 200
+                            },
+                            "fssai": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "14 digits, of the maker.",
+                                "pattern": "^\\d{14}$"
+                            },
+                            "ingredients": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 2000
+                            }
+                        }
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size": {
+                                    "type": "number",
+                                    "maximum": 999999.999
+                                },
+                                "unit": {
+                                    "$ref": "#/components/schemas/PackUnit"
+                                },
+                                "mrp_paise": {
+                                    "type": "integer",
+                                    "description": "As printed, with GST. For loose items the usual price.",
+                                    "minimum": 1,
+                                    "maximum": 9999999
+                                },
+                                "barcode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "The 8, 12, 13 or 14 digits under the barcode."
+                                }
+                            },
+                            "required": [
+                                "size",
+                                "unit",
+                                "mrp_paise"
+                            ]
+                        }
+                    },
+                    "photos": {
+                        "type": "array",
+                        "description": "The first one is the main photo. One front; packed products also need one back, with the label.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "$ref": "#/components/schemas/RequestPhotoKind"
+                                },
+                                "upload_id": {
+                                    "type": "string",
+                                    "description": "From POST /vendor/v1/catalog/product-requests/uploads, after complete."
+                                }
+                            },
+                            "required": [
+                                "kind",
+                                "upload_id"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "location_ids": {
+                        "type": "array",
+                        "description": "Where you want to sell it. Leave it out when your stock is in our dark stores.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "vendor_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For our staff.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "name",
+                    "category_id",
+                    "sold_as",
+                    "sizes",
+                    "photos"
+                ],
+                "title": "ProductRequestRequest"
+            },
+            "ProductRequestStatus": {
+                "type": "string",
+                "description": "Where a product request of a vendor stands. Only a waiting one can change, and only once.\n| |\n|---|\n| `waiting` <br/>  |\n| `approved` <br/>  |\n| `rejected` <br/>  |\n| `withdrawn` <br/> The vendor took it back. |",
+                "enum": [
+                    "waiting",
+                    "approved",
+                    "rejected",
+                    "withdrawn"
+                ],
+                "title": "ProductRequestStatus"
             },
             "RefreshTokenRequest": {
                 "type": "object",
@@ -5182,6 +6658,136 @@
                     "other"
                 ],
                 "title": "RejectReason"
+            },
+            "RequestOptionsResource": {
+                "type": "object",
+                "properties": {
+                    "food_types": {
+                        "type": "array",
+                        "description": "Send the code.",
+                        "items": {}
+                    },
+                    "storages": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "countries": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "shelf_life_days": {
+                        "type": "object",
+                        "properties": {
+                            "min": {
+                                "type": "integer"
+                            },
+                            "max": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "min",
+                            "max"
+                        ]
+                    },
+                    "units": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "g",
+                                "kg",
+                                "ml",
+                                "l",
+                                "piece",
+                                "pack"
+                            ]
+                        }
+                    },
+                    "limits": {
+                        "type": "object",
+                        "properties": {
+                            "sizes": {
+                                "type": "integer"
+                            },
+                            "photos": {
+                                "type": "integer"
+                            },
+                            "photo_min_pixels": {
+                                "type": "integer"
+                            },
+                            "photo_max_bytes": {
+                                "type": "integer"
+                            },
+                            "photo_types": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "waiting_requests": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "sizes",
+                            "photos",
+                            "photo_min_pixels",
+                            "photo_max_bytes",
+                            "photo_types",
+                            "waiting_requests"
+                        ]
+                    }
+                },
+                "required": [
+                    "food_types",
+                    "storages",
+                    "countries",
+                    "shelf_life_days",
+                    "units",
+                    "limits"
+                ],
+                "title": "RequestOptionsResource"
+            },
+            "RequestPhotoKind": {
+                "type": "string",
+                "description": "| |\n|---|\n| `front` <br/>  |\n| `back` <br/> With the label. |\n| `other` <br/>  |",
+                "enum": [
+                    "front",
+                    "back",
+                    "other"
+                ],
+                "title": "RequestPhotoKind"
+            },
+            "RequestPhotoUploadResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Send it as upload_id with the request."
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "width": {
+                        "type": "integer"
+                    },
+                    "height": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Ends after a few minutes."
+                    }
+                },
+                "required": [
+                    "id",
+                    "file_name",
+                    "width",
+                    "height",
+                    "url"
+                ],
+                "title": "RequestPhotoUploadResource"
             },
             "RequestRegistrationCodeRequest": {
                 "type": "object",
@@ -5454,6 +7060,196 @@
                 ],
                 "title": "SaveOwnerRequest"
             },
+            "SendProductRequestAgainRequest": {
+                "type": "object",
+                "description": "The same form, filled with the old answers. Photos of the old request can be used again.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Without brand and size: \"Filter coffee\".",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "brand_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As on the pack; it may be new to us. Leave it out with \"No brand\".",
+                        "maxLength": 60
+                    },
+                    "unbranded": {
+                        "type": "boolean",
+                        "description": "\"No brand\" was picked. Default: false."
+                    },
+                    "category_id": {
+                        "type": "string",
+                        "description": "One with holds_products from GET /vendor/v1/catalog/categories."
+                    },
+                    "sold_as": {
+                        "$ref": "#/components/schemas/SoldAs"
+                    },
+                    "no_prescription_needed": {
+                        "type": "boolean",
+                        "description": "Required for medicines: the vendor confirms it. Our staff check it again."
+                    },
+                    "food_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Codes from GET /vendor/v1/catalog/request-options. Required for food, else left out.",
+                        "maxLength": 20
+                    },
+                    "storage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Required.",
+                        "maxLength": 20
+                    },
+                    "shelf_life": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Days. Required for food, else left out.",
+                        "minimum": 1
+                    },
+                    "country_of_origin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Required.",
+                        "maxLength": 2
+                    },
+                    "label": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "maker": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "care": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 200
+                            },
+                            "fssai": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "14 digits, of the maker.",
+                                "pattern": "^\\d{14}$"
+                            },
+                            "ingredients": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 2000
+                            }
+                        }
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size": {
+                                    "type": "number",
+                                    "maximum": 999999.999
+                                },
+                                "unit": {
+                                    "$ref": "#/components/schemas/PackUnit"
+                                },
+                                "mrp_paise": {
+                                    "type": "integer",
+                                    "description": "As printed, with GST. For loose items the usual price.",
+                                    "minimum": 1,
+                                    "maximum": 9999999
+                                },
+                                "barcode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "The 8, 12, 13 or 14 digits under the barcode."
+                                }
+                            },
+                            "required": [
+                                "size",
+                                "unit",
+                                "mrp_paise"
+                            ]
+                        }
+                    },
+                    "photos": {
+                        "type": "array",
+                        "description": "The first one is the main photo. One front; packed products also need one back, with the label.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "$ref": "#/components/schemas/RequestPhotoKind"
+                                },
+                                "upload_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "A new upload, or photo_id."
+                                },
+                                "photo_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "A photo of the old request."
+                                }
+                            },
+                            "required": [
+                                "kind"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "location_ids": {
+                        "type": "array",
+                        "description": "Where you want to sell it. Leave it out when your stock is in our dark stores.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "vendor_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For our staff.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "name",
+                    "category_id",
+                    "sold_as",
+                    "sizes",
+                    "photos"
+                ],
+                "title": "SendProductRequestAgainRequest"
+            },
             "ShopBrandResource": {
                 "type": "object",
                 "properties": {
@@ -5514,6 +7310,15 @@
                 ],
                 "title": "ShopCategoryResource"
             },
+            "SoldAs": {
+                "type": "string",
+                "description": "Packed = closed pack with a label and an MRP. Loose = weighed or counted by the store.\n",
+                "enum": [
+                    "packed",
+                    "loose"
+                ],
+                "title": "SoldAs"
+            },
             "StartDocumentUploadRequest": {
                 "type": "object",
                 "properties": {
@@ -5548,6 +7353,36 @@
                     "size_bytes"
                 ],
                 "title": "StartDocumentUploadRequest"
+            },
+            "StartRequestPhotoRequest": {
+                "type": "object",
+                "properties": {
+                    "file_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "description": "The server looks inside the file again after the upload.",
+                        "enum": [
+                            "image/jpeg",
+                            "image/png",
+                            "image/webp"
+                        ]
+                    },
+                    "size_bytes": {
+                        "type": "integer",
+                        "description": "Up to 10 MB (10485760 bytes).",
+                        "minimum": 1,
+                        "maximum": 10485760
+                    }
+                },
+                "required": [
+                    "file_name",
+                    "content_type",
+                    "size_bytes"
+                ],
+                "title": "StartRequestPhotoRequest"
             },
             "SubmitApplicationRequest": {
                 "type": "object",

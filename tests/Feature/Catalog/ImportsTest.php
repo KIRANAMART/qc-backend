@@ -18,8 +18,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /*
  * KAN-407 (CAT-B3.2): product import under /admin/v1/catalog/imports. In tests the queue runs at once, so a check or an
@@ -27,14 +25,14 @@ use Illuminate\Support\Str;
  */
 
 require_once __DIR__.'/../../Support/catalog.php';
+require_once __DIR__.'/../../Support/local-files.php';
 require_once __DIR__.'/../../Support/products.php';
 require_once __DIR__.'/../../Support/product-files.php';
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config(['filesystems.disks.local.root' => storage_path('framework/testing/media-'.Str::random(8))]);
-    Storage::forgetDisk('local');
+    useOwnLocalDisk();
     Notification::fake();
     shelf();
     Brand::factory()->create(['name' => 'Amul']);
@@ -42,7 +40,7 @@ beforeEach(function (): void {
     Image::factory()->create(['file_name' => 'milk.jpg']);
 });
 
-afterEach(fn () => File::deleteDirectory(config('filesystems.disks.local.root')));
+afterEach(fn () => deleteOwnLocalDisk());
 
 it('needs the permissions of the product form, and all cities for changes', function (): void {
     $id = checkFile(catalogStaff(), csvOf([milkLine()]))->assertOk()->json('data.id');

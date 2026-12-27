@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 const REQUESTS = '/admin/v1/catalog/product-requests';
 
 /**
- * What KAN-371 will save when a vendor sends a product: 500 ml and 1 l of a packed milk with one photo, for one location.
+ * What is saved when a vendor sends a product (KAN-409): 500 ml and 1 l of a packed milk with one photo, for one location.
  *
  * @param  array<string, mixed>  $fields  columns
  * @param  list<array<string, mixed>>|null  $sizes
@@ -48,7 +48,7 @@ function vendorRequest(array $fields = [], ?array $sizes = null, ?array $photos 
     foreach ($photos ?? [pictureFile()] as $position => $contents) {
         [$width, $height] = (array) getimagesizefromstring($contents);
         $id = strtolower((string) Str::ulid());
-        $key = ImageFiles::requestPhotoKey($request->id, $id);
+        $key = ImageFiles::requestPhotoKey($vendor->id, $id);
         Storage::disk('local')->put($key, $contents);
         $request->photos()->create([
             'id' => $id, 'position' => $position + 1, 'kind' => $position === 0 ? 'front' : 'back', 'file_name' => 'photo-'.($position + 1).'.jpg', 'storage_key' => $key,

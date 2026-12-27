@@ -107,7 +107,7 @@ Route::prefix('catalog/products')->name('catalog.products.')->middleware('auth:s
     Route::delete('{product}', DeleteProductController::class)->middleware('staff.permission:catalog.products.delete')->name('destroy');
 });
 
-// Products vendors ask for (KAN-406). Vendors send them with KAN-371.
+// Products vendors ask for (KAN-406). Vendors send them under /vendor/v1 (KAN-409).
 Route::prefix('catalog/product-requests')->name('catalog.product-requests.')->middleware('auth:staff')->group(function (): void {
     Route::get('/', ListProductRequestsController::class)->middleware('staff.permission:catalog.approvals.view')->name('index');
     Route::get('{product_request}', ShowProductRequestController::class)->middleware('staff.permission:catalog.approvals.view')->name('show');

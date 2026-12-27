@@ -12,6 +12,15 @@ use App\Modules\Catalog\Http\Controllers\Vendor\Listings\RemoveListingsControlle
 use App\Modules\Catalog\Http\Controllers\Vendor\Listings\ResumeListingController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Listings\ResumeListingsController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Listings\ShowListingController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\CheckForProductController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\FinishRequestPhotoController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\ListOwnProductRequestsController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\SendProductRequestAgainController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\SendProductRequestController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\ShowOwnProductRequestController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\ShowRequestOptionsController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\StartRequestPhotoController;
+use App\Modules\Catalog\Http\Controllers\Vendor\ProductRequests\TakeBackProductRequestController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Products\BrowseCatalogController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Products\ListShopBrandsController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Products\ListShopCategoriesController;
@@ -42,4 +51,21 @@ Route::prefix('catalog/listings')->name('catalog.listings.')->middleware('auth:v
     Route::delete('{vendor_listing}', RemoveListingController::class)->middleware($change)->name('destroy');
     Route::post('{vendor_listing}/pause', PauseListingController::class)->middleware($change)->name('pause');
     Route::post('{vendor_listing}/resume', ResumeListingController::class)->middleware($change)->name('resume');
+});
+
+// Products the vendor asks for (KAN-409). Our staff decide under /admin/v1/catalog/product-requests.
+Route::prefix('catalog')->name('catalog.')->middleware('auth:vendor')->group(function (): void {
+    $look = 'vendor.permission:listings.view';
+    $change = 'vendor.permission:listings.manage';
+
+    Route::get('product-check', CheckForProductController::class)->middleware($look)->name('product-check.show');
+    Route::get('request-options', ShowRequestOptionsController::class)->middleware($look)->name('request-options.show');
+
+    Route::get('product-requests', ListOwnProductRequestsController::class)->middleware($look)->name('product-requests.index');
+    Route::post('product-requests', SendProductRequestController::class)->middleware($change)->name('product-requests.store');
+    Route::post('product-requests/uploads', StartRequestPhotoController::class)->middleware([$change, 'throttle:catalog.request-photos'])->name('product-requests.uploads.store');
+    Route::post('product-requests/uploads/{upload}/complete', FinishRequestPhotoController::class)->middleware($change)->name('product-requests.uploads.complete');
+    Route::get('product-requests/{product_request}', ShowOwnProductRequestController::class)->middleware($look)->name('product-requests.show');
+    Route::post('product-requests/{product_request}/send-again', SendProductRequestAgainController::class)->middleware($change)->name('product-requests.send-again');
+    Route::post('product-requests/{product_request}/take-back', TakeBackProductRequestController::class)->middleware($change)->name('product-requests.take-back');
 });

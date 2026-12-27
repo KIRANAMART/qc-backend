@@ -20,8 +20,6 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Fakes\FakeSmsSender;
 
@@ -31,18 +29,18 @@ use Tests\Fakes\FakeSmsSender;
  */
 
 require_once __DIR__.'/../../Support/catalog.php';
+require_once __DIR__.'/../../Support/local-files.php';
 require_once __DIR__.'/../../Support/products.php';
 require_once __DIR__.'/../../Support/product-requests.php';
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config(['filesystems.disks.local.root' => storage_path('framework/testing/media-'.Str::random(8))]);
-    Storage::forgetDisk('local');
+    useOwnLocalDisk();
     $this->app->instance(SmsSender::class, $this->sms = new FakeSmsSender);
 });
 
-afterEach(fn () => File::deleteDirectory(config('filesystems.disks.local.root')));
+afterEach(fn () => deleteOwnLocalDisk());
 
 it('needs a signed-in staff member with the permission, and all cities for decisions', function (): void {
     $request = vendorRequest();
@@ -190,7 +188,7 @@ it('approves a request once: product, listings, photos, SMS', function (): void 
         ->and($this->sms->sent)->toHaveCount(1)
         ->and($this->sms->sent[0]['message'])->toContain('Farm milk is approved as Farm fresh milk.')
         // The vendor's own files stay with the request.
-        ->and(pictureFiles("catalog/requests/{$request->id}"))->toHaveCount(2)
+        ->and(pictureFiles("catalog/requests/{$request->vendor_id}"))->toHaveCount(2)
         ->and(pictureFiles('catalog/originals'))->toHaveCount(2);
 });
 

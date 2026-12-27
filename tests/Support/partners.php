@@ -61,10 +61,12 @@ function vendorHasOpenOrders(int $count, array $byLocation = []): void
     });
 }
 
-/** Signs in a new user of this vendor in the vendor portal. The last one signed in acts for all calls. */
+/** Signs in a new user of this vendor (or its one owner) in the vendor portal. The last one signed in acts for all calls. */
 function vendorPortal(Vendor $vendor, string $role = 'owner', string $name = 'Kavya Shetty'): TestCase
 {
-    $user = VendorUser::factory()->forVendor($vendor->id)->create(['role' => $role, 'name' => $name]);
+    $owner = $role === 'owner' ? VendorUser::query()->where('vendor_id', $vendor->id)->where('role', 'owner')->first() : null;
+    $owner?->update(['name' => $name]);
+    $user = $owner ?? VendorUser::factory()->forVendor($vendor->id)->create(['role' => $role, 'name' => $name]);
     app('auth')->forgetGuards();
     $token = test()->postJson('/vendor/v1/auth/login', ['identifier' => $user->phone, 'password' => VendorUserFactory::PASSWORD])
         ->assertOk()->json('data.access_token');

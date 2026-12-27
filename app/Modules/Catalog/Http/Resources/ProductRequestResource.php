@@ -109,6 +109,9 @@ final class ProductRequestResource extends JsonResource
             'message' => $sent->message,
             'decided_by' => $sent->decided_by_name,
             'decided_at' => $sent->decided_at?->toIso8601String(),
+            // The vendor took it back.
+            'withdrawn_at' => $sent->withdrawn_at?->toIso8601String(),
+            'withdrawn_by' => $sent->withdrawn_by_name,
         ];
     }
 
