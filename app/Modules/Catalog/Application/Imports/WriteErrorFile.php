@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Imports;
 
-use App\Modules\Catalog\Application\FileJobs\Csv;
 use App\Modules\Catalog\Application\FileJobs\JobFiles;
 use App\Modules\Catalog\Application\FileJobs\ProductColumns;
 use App\Modules\Catalog\Domain\Enums\ImportProductStatus;
 use App\Modules\Catalog\Domain\Models\FileJob;
 use App\Modules\Catalog\Domain\Models\ImportProblem;
+use App\Support\Files\Csv;
 
 /**
  * Every line that was not imported, as it was sent, with its number and what to correct. Staff correct it there and

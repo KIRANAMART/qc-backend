@@ -12,6 +12,7 @@ use App\Modules\Catalog\Domain\Models\VendorListing;
 use App\Modules\Partners\Domain\Models\Vendor;
 use App\Modules\Partners\Domain\Models\VendorLocation;
 use App\Support\Outbox\OutboxMessage;
+use Tests\TestCase;
 
 const LISTINGS = '/vendor/v1/catalog/listings';
 
@@ -92,4 +93,13 @@ function listingNumbers(): object
 function listingEvents(): array
 {
     return OutboxMessage::query()->where('type', 'catalog.vendor_listings_changed.v1')->orderBy('id')->get()->map(fn (OutboxMessage $event): array => $event->payload)->all();
+}
+
+/** Uploads and checks a photo of a pack as a vendor. Returns the id of the upload. */
+function vendorPhoto(TestCase $vendor, ?string $contents = null): string
+{
+    $link = $vendor->postJson('/vendor/v1/catalog/product-requests/uploads', ['file_name' => 'front.jpg', 'content_type' => 'image/jpeg', 'size_bytes' => 1000])->assertCreated()->json('data');
+    test()->call('PUT', $link['url'], content: $contents ?? pictureFile())->assertSuccessful();
+
+    return $vendor->postJson("/vendor/v1/catalog/product-requests/uploads/{$link['id']}/complete")->assertOk()->json('data.id');
 }

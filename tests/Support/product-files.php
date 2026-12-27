@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Modules\Catalog\Application\FileJobs\Csv;
+use App\Support\Files\Csv;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 

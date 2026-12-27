@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Contracts\Listings;
 
+use App\Modules\Catalog\Contracts\PackSizes\PackSize;
+
 /** What Pricing and Inventory need to know about a vendor listing. */
 final readonly class ListingSummary
 {
@@ -23,5 +25,6 @@ final readonly class ListingSummary
         public ?int $mrpPaise,
         public string $priceRule,
         public ?int $maxDiscountPercent,
+        public PackSize $packSize,
     ) {}
 }

@@ -41,15 +41,6 @@ beforeEach(function (): void {
 
 afterEach(fn () => deleteOwnLocalDisk());
 
-/** Uploads and checks a photo. Returns the id of the upload. */
-function vendorPhoto(TestCase $vendor, ?string $contents = null): string
-{
-    $link = $vendor->postJson(ASKED.'/uploads', ['file_name' => 'front.jpg', 'content_type' => 'image/jpeg', 'size_bytes' => 1000])->assertCreated()->json('data');
-    test()->call('PUT', $link['url'], content: $contents ?? pictureFile())->assertSuccessful();
-
-    return $vendor->postJson(ASKED."/uploads/{$link['id']}/complete")->assertOk()->json('data.id');
-}
-
 /** The filled in form: a packed milk of 500 ml, with a front and a back photo. */
 function wanted(TestCase $vendor, array $changes = []): array
 {

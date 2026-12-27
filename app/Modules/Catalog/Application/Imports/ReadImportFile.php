@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application\Imports;
 
 use App\Modules\Catalog\Application\Brands\FindBrandsByName;
-use App\Modules\Catalog\Application\FileJobs\Csv;
 use App\Modules\Catalog\Application\FileJobs\FileJobException;
 use App\Modules\Catalog\Application\FileJobs\ProductColumns;
 use App\Modules\Catalog\Application\Products\LoadProductContext;
@@ -15,6 +14,7 @@ use App\Modules\Catalog\Domain\Models\ImportProblem;
 use App\Modules\Catalog\Domain\Models\ImportProduct;
 use App\Modules\Catalog\Domain\Models\Product;
 use App\Modules\Catalog\Domain\Models\ProductVariant;
+use App\Support\Files\Csv;
 
 /**
  * Reads the CSV, puts the lines of each product together and saves them, all or nothing. Problems that need the whole

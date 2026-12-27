@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Contracts\Listings;
 
 /**
- * Selling prices of vendor listings. The Pricing module binds the real one (KAN-83); until then nobody has a price
+ * Selling prices of vendor listings. The Pricing module binds the real one (docs/pricing.md), else nobody has a price
  * (NoListingPricesYet). Whoever saves the first price of a listing also calls MarksListingsReady::priceSet().
  */
 interface FindsListingPrices

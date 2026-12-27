@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Exports;
 
-use App\Modules\Catalog\Application\FileJobs\Csv;
 use App\Modules\Catalog\Application\FileJobs\JobFiles;
 use App\Modules\Catalog\Application\FileJobs\MoveFileJob;
 use App\Modules\Catalog\Application\FileJobs\ProductCells;
@@ -15,6 +14,7 @@ use App\Modules\Catalog\Application\Products\ProductContext;
 use App\Modules\Catalog\Domain\Enums\FileJobStatus;
 use App\Modules\Catalog\Domain\Models\FileJob;
 use App\Modules\Catalog\Domain\Models\Product;
+use App\Support\Files\Csv;
 
 /** Writes the file in one go: 50,000 lines fit in the time of one job. */
 final class RunExport

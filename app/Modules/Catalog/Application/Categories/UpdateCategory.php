@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application\Categories;
 
 use App\Modules\Catalog\Application\Media\CheckPickedImage;
+use App\Modules\Catalog\Application\PackSizes\TellPackSizeFollowers;
 use App\Modules\Catalog\Application\Search\IndexProductsOf;
 use App\Modules\Catalog\Application\Shared\CatalogException;
 use App\Modules\Catalog\Application\Shared\CatalogTransaction;
@@ -29,6 +30,7 @@ final class UpdateCategory
         private readonly IndexProductsOf $index,
         private readonly CustomerCategoryCache $cache,
         private readonly NumberCategories $number,
+        private readonly TellPackSizeFollowers $followers,
     ) {}
 
     /** @param  int  $version  the version the editor loaded */
@@ -67,6 +69,10 @@ final class UpdateCategory
 
             if ($category->wasChanged('name')) {
                 $this->index->category($category->id);
+            }
+            if ($category->parent_id !== $oldParentId) {
+                // Other price rules may fit now.
+                $this->followers->changedCategories($tree->idsBelow($category->id));
             }
             $this->audit->record('category.updated', $category->id, $before, $after);
             $this->cache->clearAfterCommit();

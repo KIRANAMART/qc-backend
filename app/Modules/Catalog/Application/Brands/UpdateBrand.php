@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application\Brands;
 
 use App\Modules\Catalog\Application\Media\CheckPickedImage;
+use App\Modules\Catalog\Application\PackSizes\TellPackSizeFollowers;
 use App\Modules\Catalog\Application\Search\IndexProductsOf;
 use App\Modules\Catalog\Application\Shared\CatalogException;
 use App\Modules\Catalog\Application\Shared\CatalogTransaction;
@@ -23,6 +24,7 @@ final class UpdateBrand
         private readonly SaveRecord $record,
         private readonly BrandAudit $audit,
         private readonly IndexProductsOf $index,
+        private readonly TellPackSizeFollowers $followers,
     ) {}
 
     /** @param  int  $version  the version the editor loaded */
@@ -48,6 +50,9 @@ final class UpdateBrand
                 $this->audit->record('brand.updated', $brand, $before, $after);
                 if ($brand->wasChanged('name')) {
                     $this->index->brand($brand->id);
+                }
+                if ($brand->wasChanged(['price_rule', 'max_discount_percent'])) {
+                    $this->followers->changedBrand($brand->id);
                 }
             }
 

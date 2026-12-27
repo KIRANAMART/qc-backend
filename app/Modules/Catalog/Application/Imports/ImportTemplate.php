@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Imports;
 
-use App\Modules\Catalog\Application\FileJobs\Csv;
 use App\Modules\Catalog\Application\FileJobs\ProductColumns;
 use App\Modules\Catalog\Application\Products\LoadProductContext;
+use App\Support\Files\Csv;
 
 /** GET /admin/v1/catalog/imports/template: every column of today, with example lines that an import skips. */
 final class ImportTemplate

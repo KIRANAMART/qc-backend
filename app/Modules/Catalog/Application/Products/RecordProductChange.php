@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application\Products;
 
+use App\Modules\Catalog\Application\PackSizes\TellPackSizeFollowers;
 use App\Modules\Catalog\Application\Search\IndexProducts;
 use App\Modules\Catalog\Contracts\Events\ProductCreated;
 use App\Modules\Catalog\Contracts\Events\ProductSnapshot;
@@ -18,12 +19,14 @@ final class RecordProductChange
     public function __construct(
         private readonly RecordOutboxEvent $outbox,
         private readonly IndexProducts $index,
+        private readonly TellPackSizeFollowers $followers,
     ) {}
 
     public function created(Product $product): void
     {
         $this->outbox->handle(new ProductCreated($this->snapshot($product)));
         ($this->index)([$product->id]);
+        $this->followers->changed($this->packSizeIds($product));
     }
 
     /** @param  list<string>  $changed  names of the changed fields */
@@ -31,6 +34,15 @@ final class RecordProductChange
     {
         $this->outbox->handle(new ProductUpdated($this->snapshot($product), $changed));
         ($this->index)([$product->id]);
+        if ($changed !== ['images']) {
+            $this->followers->changed($this->packSizeIds($product));
+        }
+    }
+
+    /** @return list<string> */
+    private function packSizeIds(Product $product): array
+    {
+        return array_values($product->variants->map(fn (ProductVariant $variant): string => $variant->id)->all());
     }
 
     private function snapshot(Product $product): ProductSnapshot

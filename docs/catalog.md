@@ -45,7 +45,7 @@ What products are sorted and described by. Products: [products.md](products.md),
 ## Brands
 
 - The name is unique ignoring case, spaces and dots.
-- `price_rule`: `up_to_mrp`, `mrp_only`, or `max_discount` with `max_discount_percent` 1 to 90. It is only saved here; pricing (KAN-83) must apply it.
+- `price_rule`: `up_to_mrp`, `mrp_only`, or `max_discount` with `max_discount_percent` 1 to 90. It is only saved here; Pricing applies it ([pricing.md](pricing.md)).
 
 ## Attributes
 
@@ -85,6 +85,5 @@ Every change runs in `CatalogTransaction`, which takes one lock for all masters.
 ## For later tickets
 
 - The customer tree has all active categories, also those with nothing to buy. Menus of a place: [shop.md](shop.md).
-- **KAN-83 (pricing):** apply `price_rule`.
 
 Tests: `tests/Feature/Catalog`, helpers in `tests/Support/catalog.php` (`catalogProducts()` fakes the counts of `CountsProducts`).

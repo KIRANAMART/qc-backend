@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Catalog\Application\FileJobs;
+namespace App\Support\Files;
 
 /** Reads and writes CSV the way Excel, LibreOffice and Google Sheets understand it. */
 final class Csv

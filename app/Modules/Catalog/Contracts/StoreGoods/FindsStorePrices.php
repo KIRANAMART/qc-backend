@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Contracts\StoreGoods;
 
-/** Our own selling prices in a dark store. The Pricing module binds the real one (KAN-83); until then there are none (NoStorePricesYet). */
+/** Our own selling prices in a dark store. The Pricing module binds the real one (docs/pricing.md). */
 interface FindsStorePrices
 {
     /**

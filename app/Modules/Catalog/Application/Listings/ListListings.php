@@ -31,7 +31,7 @@ final class ListListings
         $page = $inPlace()
             ->when($filters->status !== null, fn (Builder $query) => $query->where('status', $filters->status?->value))
             ->when($filters->categoryId !== null, fn (Builder $query) => $query->whereIn('category_id', $tree->idsBelow((string) $filters->categoryId)))
-            ->when($filters->search !== null, fn (Builder $query) => $this->search($query, (string) $filters->search))
+            ->when($filters->search !== null, fn (Builder $query) => self::search($query, (string) $filters->search))
             ->orderBy('sort_name')->orderBy('product_id')->orderBy('position')->orderBy('id')
             ->paginate($filters->perPage)
             ->withQueryString();
@@ -46,7 +46,7 @@ final class ListListings
     }
 
     /** Every word in the brand, name or size ("amul 500 ml"), or the start of a barcode. */
-    private function search(Builder $query, string $search): void
+    public static function search(Builder $query, string $search): void
     {
         $code = str_replace(' ', '', $search);
 
