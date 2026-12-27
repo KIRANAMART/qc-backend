@@ -1401,6 +1401,61 @@
                 "security": []
             }
         },
+        "/catalog/products/{product}": {
+            "get": {
+                "operationId": "customer.v1.catalog.products.show",
+                "description": "By id or number (PR-000482), with its sizes, everybody who sells them at the customer's place, the label and similar\nproducts. A product that is not sold there is still a 200 (availability not_sold_here); an unknown, draft or hidden\none is a 404. No login needed.",
+                "summary": "Show a product",
+                "tags": [
+                    "Catalog",
+                    "ShowProduct"
+                ],
+                "parameters": [
+                    {
+                        "name": "product",
+                        "in": "path",
+                        "required": true,
+                        "description": "The product ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProductPageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProductPageResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "customer.v1.health",
@@ -1428,6 +1483,52 @@
                         }
                     }
                 }
+            }
+        },
+        "/partners/sellers/{vendor}": {
+            "get": {
+                "operationId": "customer.v1.partners.sellers.show",
+                "description": "Business name, address, contact and licences of a vendor, for \"About this seller\" on the product page. By the\nvendor_id of an offer. 404 for a suspended vendor. No login needed.",
+                "summary": "Show who a seller is",
+                "tags": [
+                    "Sellers",
+                    "ShowSeller"
+                ],
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vendor ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SellerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SellerResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": []
             }
         },
         "/stores/serviceability/check": {
@@ -2488,6 +2589,266 @@
                 ],
                 "title": "OtpSentResource"
             },
+            "ProductPageResource": {
+                "type": "object",
+                "properties": {
+                    "place": {
+                        "$ref": "#/components/schemas/ShopPlaceResource"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "description": "For its address: /product/toned-milk-pr-000482. Only the number at the end counts."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "sold_as": {
+                        "type": "string",
+                        "enum": [
+                            "packed",
+                            "loose"
+                        ]
+                    },
+                    "food_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "veg or non_veg; null when it is not food."
+                    },
+                    "image": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShopImageResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "in_stock": {
+                        "type": "boolean",
+                        "description": "At least one size."
+                    },
+                    "availability": {
+                        "type": "string",
+                        "description": "not_sold_here: no sizes and no price, because prices differ per store.",
+                        "enum": [
+                            "in_stock",
+                            "sold_out",
+                            "not_sold_here"
+                        ]
+                    },
+                    "shown_size_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The size to open with when the link names none."
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "description": "Sold here, small to large.",
+                        "items": {
+                            "$ref": "#/components/schemas/ShopSizeWithSellersResource"
+                        }
+                    },
+                    "category_path": {
+                        "type": "array",
+                        "description": "From the main category down.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "slug": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "slug"
+                            ]
+                        }
+                    },
+                    "medicine": {
+                        "type": "boolean",
+                        "description": "A medicine without prescription: show the warning, promise no cure. It never has similar products."
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "images": {
+                        "type": "array",
+                        "description": "size_id: only for this size; null = for all.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "image": {
+                                    "$ref": "#/components/schemas/ShopImageResource"
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "image"
+                            ]
+                        }
+                    },
+                    "details": {
+                        "type": "array",
+                        "description": "\"Storage\", \"Chilled\".",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "display": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "code",
+                                "name",
+                                "display"
+                            ]
+                        }
+                    },
+                    "label": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "As printed on the pack. Null for loose items.",
+                        "properties": {
+                            "role": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "manufacturer",
+                                    "packer",
+                                    "importer",
+                                    null
+                                ]
+                            },
+                            "maker": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "care": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "importer": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fssai": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ingredients": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "nutrition": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "role",
+                            "maker",
+                            "care",
+                            "importer",
+                            "fssai",
+                            "ingredients",
+                            "nutrition"
+                        ]
+                    },
+                    "similar": {
+                        "type": "array",
+                        "description": "In stock here, closest price first. Empty or 4 to 12.",
+                        "items": {
+                            "$ref": "#/components/schemas/ShopProductResource"
+                        }
+                    }
+                },
+                "required": [
+                    "place",
+                    "id",
+                    "number",
+                    "slug",
+                    "name",
+                    "brand",
+                    "sold_as",
+                    "food_type",
+                    "image",
+                    "in_stock",
+                    "availability",
+                    "shown_size_id",
+                    "sizes",
+                    "category_path",
+                    "medicine",
+                    "description",
+                    "images",
+                    "details",
+                    "label",
+                    "similar"
+                ],
+                "title": "ProductPageResource"
+            },
             "RefreshTokenRequest": {
                 "type": "object",
                 "properties": {
@@ -2650,6 +3011,82 @@
                     "receiver_phone"
                 ],
                 "title": "SaveAddressRequest"
+            },
+            "SellerResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "shop_name": {
+                        "type": "string"
+                    },
+                    "legal_name": {
+                        "type": "string",
+                        "description": "Registered name of the business."
+                    },
+                    "address": {
+                        "type": "object",
+                        "properties": {
+                            "building_street": {
+                                "type": "string"
+                            },
+                            "area": {
+                                "type": "string"
+                            },
+                            "pincode": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "building_street",
+                            "area",
+                            "pincode"
+                        ]
+                    },
+                    "contact": {
+                        "type": "object",
+                        "description": "The shop contact the vendor keeps in its profile.",
+                        "properties": {
+                            "phone": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "phone",
+                            "email"
+                        ]
+                    },
+                    "fssai_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "drug_licence_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only for vendors that sell medicines."
+                    }
+                },
+                "required": [
+                    "id",
+                    "shop_name",
+                    "legal_name",
+                    "address",
+                    "contact",
+                    "fssai_number",
+                    "drug_licence_number"
+                ],
+                "title": "SellerResource"
             },
             "ServiceRequestResource": {
                 "type": "object",
@@ -3089,6 +3526,57 @@
                 ],
                 "title": "ShopSizeResource"
             },
+            "ShopSizeWithSellersResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "\"500 ml\""
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "What else tells it apart: \"Kesar\"."
+                    },
+                    "mrp_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null for loose items."
+                    },
+                    "in_stock": {
+                        "type": "boolean",
+                        "description": "Somebody has it. It can still be a shop that is closed now, see seller.open_now."
+                    },
+                    "seller": {
+                        "description": "The seller you get without choosing: can sell now, fastest, then cheapest.",
+                        "$ref": "#/components/schemas/OfferResource"
+                    },
+                    "sellers": {
+                        "type": "array",
+                        "description": "Who has it in stock and delivers here, the default seller first. Empty = sold out.",
+                        "items": {
+                            "$ref": "#/components/schemas/OfferResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "detail",
+                    "mrp_paise",
+                    "in_stock",
+                    "seller",
+                    "sellers"
+                ],
+                "title": "ShopSizeWithSellersResource"
+            },
             "ShopSort": {
                 "type": "string",
                 "description": "Orders a customer can pick. Sold out products are last in all of them, and equal ones follow Recommended. Customers are told these rules (\"How we sort products\"), so change that text together with this.\n| |\n|---|\n| `recommended` <br/> Can be ordered now, then faster delivery, then the newest product. Sold most here comes in between with KAN-592. |\n| `price_low` <br/>  |\n| `price_high` <br/>  |\n| `discount` <br/>  |\n| `newest` <br/>  |",
@@ -3197,8 +3685,8 @@
                     }
                 }
             },
-            "AuthenticationException": {
-                "description": "Unauthenticated",
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {
@@ -3216,8 +3704,8 @@
                     }
                 }
             },
-            "ModelNotFoundException": {
-                "description": "Not found",
+            "AuthenticationException": {
+                "description": "Unauthenticated",
                 "content": {
                     "application/json": {
                         "schema": {
