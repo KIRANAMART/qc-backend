@@ -19,6 +19,7 @@ return [
         // Vegetables
         'aloo' => 'potato|not sweet potato',
         'aaloo' => 'potato|not sweet potato',
+        'alloo' => 'potato|not sweet potato',
         'alu' => 'potato|not sweet potato',
         'batata' => 'potato|not sweet potato',
         'shakarkand' => 'sweet potato',
@@ -84,7 +85,7 @@ return [
         'curd' => ['dahi', 'yogurt', 'yoghurt'],
         'yogurt' => ['curd', 'yoghurt'],
         'makhan' => 'butter',
-        'malai' => 'cream',
+        'malai' => 'cream|not ice cream',
         'chaas' => 'buttermilk',
         'chhaas' => 'buttermilk',
         'anda' => 'egg',

@@ -110,6 +110,28 @@ it('sorts by fit, with sold out products last', function (): void {
         ->and(($this->names)('curd', ['sort' => 'price_high']))->toBe(['Curd Light', 'Greek Curd', 'Raita', 'Lassi', 'Curd']);
 });
 
+it('shows the thing itself before products made with it', function (string $typed, array $names): void {
+    foreach ([
+        // The newest comes first among equals, so the right ones are the oldest here.
+        'Cow milk' => 'Cow milk', 'Banana, robusta' => 'Everyday fruits', 'Cumin seeds (jeera)' => 'Whole spices', 'Iodised salt' => 'Salt and sugar',
+        'White eggs' => 'Eggs', 'Milk chocolate bar' => 'Chocolates', 'Banana chips, pepper' => 'Chips', 'Jeera soda' => 'Soft drinks',
+        'Salt and vinegar chips' => 'Chips', 'Soap and brush' => 'Cleaning',
+    ] as $name => $category) {
+        onShelf($this->store, $name, shelf($category));
+        $this->travel(1)->minutes();
+    }
+    searchable();
+
+    expect(($this->names)($typed))->toBe($names);
+})->with([
+    'in name and category' => ['doodh', ['Cow milk', 'Milk chocolate bar']],
+    'before the comma' => ['kela', ['Banana, robusta', 'Banana chips, pepper']],
+    'in brackets' => ['jeera', ['Cumin seeds (jeera)', 'Jeera soda']],
+    'one of two things in the category' => ['namak', ['Iodised salt', 'Salt and vinegar chips']],
+    // Without its English ending "ande" is "and".
+    'not every product with "and"' => ['ande', ['White eggs']],
+]);
+
 it('puts the typed size on the card', function (): void {
     $atta = onShelf($this->store, 'Chakki Atta', shelf('Atta'), 6000);
     $big = ProductFactory::addPackSize($atta, ['size' => 10, 'unit' => 'kg', 'mrp_paise' => 50000]);

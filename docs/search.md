@@ -33,7 +33,13 @@ Suggestions start with step 2, and the last word may have any length.
 - `more`: 4 to 12 other products, on page 1 without filters: fewer than 5 results, all sold out, or not sold here. Never next to medicines.
 - Filters and counts are those of the category page plus `category` (slugs). The screen shows at most 8 of them as chips and hides filters under 5 results.
 
-**Order "best match":** in stock, then fit (whole name, start of the name, in the name, brand, category), then can be ordered now, faster delivery, newest. "Sold most here" comes with KAN-592. Customers are told how we sort, so change that text too.
+**Order "best match":** in stock, then fit, then can be ordered now, faster delivery, newest. Fit, best first (KAN-385):
+
+1. The words are the product: "Onion", "Banana, robusta", "Lady finger (bhindi)". What comes after a comma only says which one, and brackets hold another name. Name products like this.
+2. The words are in the name and in the category: "doodh" shows cow milk before a milk chocolate bar.
+3. Only in the name, 4. with the brand, 5. only with the category. In 2 and 3 names that start with the words come first.
+
+"Sold most here" comes with KAN-592. Customers are told how we sort, so change that text too.
 
 ## The index
 

@@ -52,6 +52,15 @@ it('suggests words, a category and products from two letters', function (): void
         ->and(array_column(($this->suggest)('toned')['products'], 'in_stock'))->toBe([false]);
 });
 
+it('takes words from one part of a name, not across a comma', function (): void {
+    onShelf($this->store, 'Cow milk, long life pack', shelf());
+    onShelf($this->store, 'Milk powder', shelf('Powders'));
+    searchable();
+
+    expect(array_column(($this->suggest)('milk')['words'], 'text'))->toBe(['milk', 'milk powder'])
+        ->and(array_column(($this->suggest)('doodh')['products'], 'name'))->toBe(['Cow milk, long life pack', 'Milk powder']);
+});
+
 it('suggests the nearest words for a typing error', function (): void {
     onShelf($this->store, 'Tomato', shelf('Vegetables'));
     onShelf($this->store, 'Tomato Puree', shelf('Sauces'));

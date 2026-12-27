@@ -50,6 +50,6 @@ final readonly class SearchAnswer
     /** From the start of a word; the ending can differ, "egg" and "eggs". */
     private static function has(ProductMatch $match, SearchMeaning $meaning): bool
     {
-        return str_contains(" {$match->name} {$match->brand}", ' '.$meaning->means);
+        return str_contains(' '.implode(' ', $match->names)." {$match->brand}", ' '.$meaning->means);
     }
 }

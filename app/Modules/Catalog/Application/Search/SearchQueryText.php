@@ -36,7 +36,7 @@ final class SearchQueryText
     }
 
     /**
-     * @param  'A'|'AB'|''  $where  A = name, B = brand, '' = anywhere
+     * @param  'A'|'AB'|'C'|''  $where  A = name, B = brand, C = category, '' = anywhere
      * @param  bool  $meanings  other meanings fit too
      */
     public function query(string $where = '', bool $meanings = true): string
@@ -44,13 +44,23 @@ final class SearchQueryText
         $last = $this->terms->unfinished ? count($this->terms->parts) - 1 : null;
 
         return implode(' & ', array_map(function (SearchPart $part, int $index) use ($where, $meanings, $last): string {
-            $ways = [implode(' & ', array_map(fn (string $word): string => $this->typed($word, $where, $index === $last), explode(' ', $part->typed)))];
+            $listed = $part->meanings !== [];
+            $ways = [implode(' & ', array_map(fn (string $word): string => $this->typed($word, $where, $index === $last, $listed), explode(' ', $part->typed)))];
             foreach ($meanings ? $part->meanings : [] as $meaning) {
                 $ways[] = $this->phrase($meaning->means, $where).($meaning->except === null ? '' : ' & !('.$this->phrase($meaning->except, '').')');
             }
 
             return '('.implode(' | ', array_map(fn (string $way): string => "({$way})", $ways)).')';
         }, $this->terms->parts, array_keys($this->terms->parts)));
+    }
+
+    /** One of the words is enough: "cow milk" in the category Milk. Whole words only: "mi" says nothing about a category yet. */
+    public function anyInCategory(): string
+    {
+        return implode(' | ', array_map(
+            fn (SearchPart $part): string => (new self(new SearchTerms([$part]), false, $this->stems))->query('C'),
+            $this->terms->parts,
+        ));
     }
 
     /** @return list<string> the words without endings, as typed and with every first other meaning */
@@ -71,9 +81,10 @@ final class SearchQueryText
         return $phrases;
     }
 
-    private function typed(string $word, string $where, bool $unfinished): string
+    /** @param  bool  $listed  from the word list, so mostly not English: "ande" (eggs) without its ending would be "and" */
+    private function typed(string $word, string $where, bool $unfinished, bool $listed): string
     {
-        $whole = "'{$this->stems[$word]}'".($where === '' ? '' : ":{$where}");
+        $whole = "'".($listed ? $word : $this->stems[$word])."'".($where === '' ? '' : ":{$where}");
 
         return $this->starts && ($unfinished || mb_strlen($word) >= self::MIN_START) ? "({$whole} | '{$word}':*{$where})" : $whole;
     }

@@ -75,16 +75,18 @@ final class SuggestWords
      */
     private function from(ProductMatch $match, array $wanted): array
     {
-        $name = explode(' ', $match->name);
-        for ($start = 0; $start + count($wanted) <= count($name); $start++) {
-            if ($this->startsWith(array_slice($name, $start, count($wanted)), $wanted)) {
-                $texts = [implode(' ', array_slice($name, $start, count($wanted)))];
-                $next = $name[$start + count($wanted)] ?? null;
-                if ($next !== null && ! ctype_digit($next) && ! in_array($next, self::JOINING, true)) {
-                    $texts[] = "{$texts[0]} {$next}";
-                }
+        foreach ($match->names as $part) {
+            $name = explode(' ', $part);
+            for ($start = 0; $start + count($wanted) <= count($name); $start++) {
+                if ($this->startsWith(array_slice($name, $start, count($wanted)), $wanted)) {
+                    $texts = [implode(' ', array_slice($name, $start, count($wanted)))];
+                    $next = $name[$start + count($wanted)] ?? null;
+                    if ($next !== null && ! ctype_digit($next) && ! in_array($next, self::JOINING, true)) {
+                        $texts[] = "{$texts[0]} {$next}";
+                    }
 
-                return $texts;
+                    return $texts;
+                }
             }
         }
 
