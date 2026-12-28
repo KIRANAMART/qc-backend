@@ -17,4 +17,7 @@ interface CurrentStaffMember
 
     /** False when nobody is signed in. */
     public function can(string $permission): bool;
+
+    /** They may also decide about their own work, where others need a second person (KAN-500). */
+    public function isSuperAdmin(): bool;
 }

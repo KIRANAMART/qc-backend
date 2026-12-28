@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Application\Access;
 
 use App\Modules\Identity\Contracts\CurrentStaffMember;
+use App\Modules\Identity\Domain\Models\Role;
 use App\Modules\Identity\Domain\Models\StaffUser;
 use Illuminate\Contracts\Auth\Factory;
 
@@ -31,6 +32,13 @@ final class SignedInStaffMember implements CurrentStaffMember
         $user = $this->user();
 
         return $user !== null && $this->access->for($user)->can($permission);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        $user = $this->user();
+
+        return $user !== null && $this->access->for($user)->hasRole(Role::SUPER_ADMIN);
     }
 
     private function user(): ?StaffUser

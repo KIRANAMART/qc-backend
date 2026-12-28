@@ -27,7 +27,7 @@ The main store is `STORES_MAIN_STORE` (a store code). Empty or unknown = the old
 
 - First seller = default: can sell now, then in stock, then fastest, then cheapest, then we ourselves.
 - `listing_id` and `vendor_id` are null when we sell it. A vendor with two shops counts once, with its best offer.
-- Own prices and stock: Pricing binds `Contracts\StoreGoods\FindsStorePrices` (KAN-441, [pricing.md](pricing.md)), Inventory binds `FindsStoreStock` (KAN-84). **Until then our own stores show nothing.** The same goes for vendors with `Contracts\Listings\FindsListingPrices` and `FindsListingStock`.
+- Own prices and stock: Pricing binds `Contracts\StoreGoods\FindsStorePrices` (KAN-441, [pricing.md](pricing.md)), Inventory binds `FindsStoreStock` (KAN-500, [stock.md](stock.md)). A store shows what it keeps and has a price for. The same goes for vendors with `Contracts\Listings\FindsListingPrices` and `FindsListingStock`.
 
 ## Rules
 
@@ -41,7 +41,7 @@ The main store is `STORES_MAIN_STORE` (a store code). Empty or unknown = the old
 
 ## Cache and speed
 
-`LoadRange` keeps the list of what is sold in a main category for 60 seconds (`CATALOG_RANGE_SECONDS`), per store, delivering vendor shops and open state. Orders, filters and counts use it, so stock in them can be a minute old. Prices and stock on the cards are always read fresh. A changed price clears the lists of its store, vendor shop or city at once (`Contracts\StoreGoods\ClearsShopLists`, KAN-449); Inventory can do the same for stock (KAN-84).
+`LoadRange` keeps the list of what is sold in a main category for 60 seconds (`CATALOG_RANGE_SECONDS`), per store, delivering vendor shops and open state. Orders, filters and counts use it, so stock in them can be a minute old. Prices and stock on the cards are always read fresh. A changed price clears the lists of its store, vendor shop or city at once (`Contracts\StoreGoods\ClearsShopLists`, KAN-449); Inventory does the same when something is sold out or back (KAN-500).
 
 `ShopSpeedTest` checks a category page under 200 ms with 2,000 products of 2 sizes and 5 vendor shops.
 

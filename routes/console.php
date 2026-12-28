@@ -35,3 +35,6 @@ Schedule::command('identity:archive-audit')->dailyAt('02:30')->timezone('Asia/Ko
 
 // Old price files, and price updates that a dead worker left behind (KAN-441)
 Schedule::command('pricing:clean-up')->hourlyAt(35)->onOneServer()->withoutOverlapping();
+
+// The stock on hand must be the sum of all movements (KAN-500). It only reports.
+Schedule::command('inventory:check-ledger')->dailyAt('04:15')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

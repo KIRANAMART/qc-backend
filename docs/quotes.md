@@ -25,7 +25,7 @@ The arithmetic is only in `Domain\Quotes\BillCalculator`. An empty bill has no f
 | `closed` | yes | the shop takes no orders now |
 | `sold_out`, `not_sold_here` | no | nobody can get it |
 
-`can_order` = the address is known and every line is `ok`. Until Inventory (KAN-84) binds the stock, every line is `not_sold_here`.
+`can_order` = the address is known and every line is `ok`. Our own stock comes from Inventory ([stock.md](stock.md)); lines of vendors are `not_sold_here` until KAN-502 binds theirs.
 
 **MRP:** loose items have none. After a higher MRP the old one is shown as long as old packs may be on the shelf, so a saving is never too high. The product cards of the catalog show the new one until they use the prices of this module (KAN-448).
 

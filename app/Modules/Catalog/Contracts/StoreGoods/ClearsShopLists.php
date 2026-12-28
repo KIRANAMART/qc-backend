@@ -6,8 +6,8 @@ namespace App\Modules\Catalog\Contracts\StoreGoods;
 
 /**
  * The shop keeps for a minute what is sold at a place, with its prices, to sort, filter and count. Pricing says here that
- * prices changed (KAN-449), inside the transaction that saves them, so customers see them at once. Inventory can do the
- * same when something is sold out or back (KAN-84).
+ * prices changed (KAN-449), inside the transaction that saves them, so customers see them at once. Inventory does the
+ * same when something is sold out or back (KAN-500).
  */
 interface ClearsShopLists
 {

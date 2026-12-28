@@ -5987,6 +5987,287 @@
                 }
             }
         },
+        "/inventory/low-stock": {
+            "get": {
+                "operationId": "admin.v1.inventory.low-stock.index",
+                "description": "Active products of our stores at or below their reorder level, or with nothing left to sell. Sold out first, then the\nlargest gap, 20 per page (max 100). meta.without_level: products without a reorder level, which show up only when they\nare sold out. Only your cities and stores. Needs permission inventory.alerts.view.",
+                "summary": "List products that are low or sold out",
+                "tags": [
+                    "Low stock",
+                    "ListLowStock"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "Default: all stores you look after.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "enough_ordered: what is on order brings it above the level.\n| |\n|---|\n| `out` <br/>  |\n| `low` <br/>  |\n| `enough_ordered` <br/> Low or out, but what is on order brings it above the reorder level. |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/LowStockStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a SKU or barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `LowStockResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/LowStockResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "out": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "low": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "enough_ordered": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "out",
+                                                        "low",
+                                                        "enough_ordered"
+                                                    ]
+                                                },
+                                                "without_level": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts",
+                                                "without_level"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/pricing/mrp-requests": {
             "get": {
                 "operationId": "admin.v1.pricing.mrp-requests.index",
@@ -11102,6 +11383,2302 @@
                 }
             }
         },
+        "/inventory/stock": {
+            "get": {
+                "operationId": "admin.v1.inventory.stock.index",
+                "description": "Our own goods that the store keeps, also products that are hidden in the catalog, 20 per page (max 100).\nmeta.status_counts has the numbers for the tabs, for the same search and filters; a product can be in two of them. A\nstore outside your cities is 404. Needs permission inventory.overview.view.",
+                "summary": "List the stock of a store",
+                "tags": [
+                    "Stock",
+                    "ListStock"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "required": true,
+                        "description": "One store at a time. Names: GET /admin/v1/stores.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "low: at or below the reorder level. out: nothing left to sell. no_level: without a reorder level.\n| |\n|---|\n| `low` <br/>  |\n| `out` <br/>  |\n| `no_level` <br/> Without a reorder level. |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/StockFilter"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a SKU or barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "brand_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "name: A to Z. available: the least first. changed: the last changed first.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "available",
+                                "changed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockItemResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "low": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "out": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "no_level": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "low",
+                                                        "out",
+                                                        "no_level"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/reorder-levels": {
+            "put": {
+                "operationId": "admin.v1.inventory.stock.reorder-levels",
+                "description": "Up to 100 of one store, all or nothing. 409 STOCK_LEVEL_VERSION_CONFLICT with stock_item_ids when somebody else changed\nsome of them meanwhile. Needs permission inventory.overview.edit.",
+                "summary": "Set the reorder levels of many products",
+                "tags": [
+                    "Stock",
+                    "SetReorderLevels"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetReorderLevelsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "changed_products": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "changed_products"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{stock_item}": {
+            "get": {
+                "operationId": "admin.v1.inventory.stock.show",
+                "description": "With the value of a piece, to say before saving if an adjustment needs an approval. Needs permission\ninventory.overview.view.",
+                "summary": "Show a stock item",
+                "tags": [
+                    "Stock",
+                    "ShowStockItem"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock item ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockItemDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockItemDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{stock_item}/reserved": {
+            "get": {
+                "operationId": "admin.v1.inventory.stock.reserved",
+                "description": "The oldest first. For now only adjustments that wait for an approval; orders come later. Needs permission\ninventory.overview.view.",
+                "summary": "Show who holds the reserved pieces",
+                "tags": [
+                    "Stock",
+                    "ListReservedPieces"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock item ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ReservedPiecesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ReservedPiecesResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{stock_item}/reorder-level": {
+            "put": {
+                "operationId": "admin.v1.inventory.stock.reorder-level",
+                "description": "In this store, or with all_city_stores in all stores of the city that keep it and that you look after.\nmeta.changed_stores says in how many it is different now. 409 STOCK_LEVEL_VERSION_CONFLICT when somebody else changed it\nmeanwhile. Needs permission inventory.overview.edit.",
+                "summary": "Set the reorder level of a product",
+                "tags": [
+                    "Stock",
+                    "SetReorderLevel"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock item ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetReorderLevelRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockItemResource"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "changed_stores": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "changed_stores"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{stock_item}/stop-keeping": {
+            "post": {
+                "operationId": "admin.v1.inventory.stock.stop-keeping",
+                "description": "It leaves the lists of this store and the shop. The ledger stays, and it comes back when goods come in. 409\nSTOCK_STILL_THERE while pieces are on hand. Needs permission inventory.overview.edit.",
+                "summary": "Stop keeping a product in a store",
+                "tags": [
+                    "Stock",
+                    "StopKeeping"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock item ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockItemResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockItemResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/adjustments": {
+            "get": {
+                "operationId": "admin.v1.inventory.adjustments.index",
+                "description": "Newest first, 20 per page (max 100); with status=waiting the oldest first. meta.status_counts: all of these days, and\nall that wait. Only your cities and stores. Needs permission inventory.adjustments.view.",
+                "summary": "List stock adjustments",
+                "tags": [
+                    "Stock adjustments",
+                    "ListAdjustments"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "Default: all stores you look after.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "waiting: the oldest first, and always all of them, whatever the dates say.\n| |\n|---|\n| `saved` <br/> The stock is changed. |\n| `waiting` <br/> Somebody else has to approve it. Pieces to take out are reserved until then. |\n| `rejected` <br/>  |\n| `reversed` <br/> Was saved, and a second movement took it back. |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/AdjustmentStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "reason",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/AdjustmentReason"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "A product (name, SKU, barcode), or a number like AD-000214.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "First and last day, Indian time. Default: the last 30 days. Up to 90 days.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockAdjustmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockAdjustmentResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "waiting": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "waiting"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.inventory.adjustments.store",
+                "description": "Worth up to the limit it is saved at once. Above it (see approval_above_paise of the stock item) it has the status\nwaiting until somebody else decides, and what it takes out can't be sold meanwhile. 409: STOCK_CHANGED when on_hand is\nnot seen_on_hand any more, STOCK_NOT_AVAILABLE when it takes out more than is available (both with the new numbers),\nIDEMPOTENCY_KEY_REUSED. Needs permission inventory.adjustments.create.",
+                "summary": "Adjust the stock",
+                "tags": [
+                    "Stock adjustments",
+                    "CreateAdjustment"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAdjustmentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockAdjustmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAdjustmentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/adjustments/{stock_adjustment}": {
+            "get": {
+                "operationId": "admin.v1.inventory.adjustments.show",
+                "description": "By id or number (AD-000214), with what helps to decide about it. Needs permission inventory.adjustments.view.",
+                "summary": "Show a stock adjustment",
+                "tags": [
+                    "Stock adjustments",
+                    "ShowAdjustment"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_adjustment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock adjustment ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockAdjustmentDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAdjustmentDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/adjustments/{stock_adjustment}/approve": {
+            "post": {
+                "operationId": "admin.v1.inventory.adjustments.approve",
+                "description": "The stock changes now. 403 ADJUSTMENT_IS_YOURS for your own one, except as super admin. 409 ADJUSTMENT_ALREADY_DECIDED\nwith decided_by. Needs permission inventory.adjustments.approve.",
+                "summary": "Approve a stock adjustment",
+                "tags": [
+                    "Stock adjustments",
+                    "ApproveAdjustment"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_adjustment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock adjustment ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockAdjustmentDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAdjustmentDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/adjustments/{stock_adjustment}/reject": {
+            "post": {
+                "operationId": "admin.v1.inventory.adjustments.reject",
+                "description": "The stock stays as it is, and the pieces can be sold again. 403 ADJUSTMENT_IS_YOURS for your own one, except as super\nadmin. 409 ADJUSTMENT_ALREADY_DECIDED with decided_by. Needs permission inventory.adjustments.approve.",
+                "summary": "Reject a stock adjustment",
+                "tags": [
+                    "Stock adjustments",
+                    "RejectAdjustment"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_adjustment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock adjustment ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RejectStockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockAdjustmentDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAdjustmentDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/adjustments/{stock_adjustment}/reverse": {
+            "post": {
+                "operationId": "admin.v1.inventory.adjustments.reverse",
+                "description": "A second movement takes it back, once. 409: ADJUSTMENT_NOT_REVERSIBLE, STOCK_NOT_AVAILABLE when found pieces are sold or\nreserved already. Needs permission inventory.adjustments.create, and for a large one also inventory.adjustments.approve\n(403 ADJUSTMENT_NEEDS_APPROVER).",
+                "summary": "Reverse a stock adjustment",
+                "tags": [
+                    "Stock adjustments",
+                    "ReverseAdjustment"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_adjustment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock adjustment ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockAdjustmentDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAdjustmentDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts": {
+            "get": {
+                "operationId": "admin.v1.inventory.counts.index",
+                "description": "The open ones first, then the newest, 20 per page (max 100). Only your cities and stores. Needs permission\ninventory.audits.view.",
+                "summary": "List stock counts",
+                "tags": [
+                    "Stock counts",
+                    "ListCounts"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "Default: all stores you look after.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/CountStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockCountResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.inventory.counts.store",
+                "description": "With everything of the scope that the store keeps; a store without any stock item gets all active products. The store\ngoes on selling. 409: COUNT_OVERLAPS with the other count, COUNT_LIMIT_REACHED, COUNT_IS_EMPTY. Needs permission\ninventory.audits.create.",
+                "summary": "Start a stock count",
+                "tags": [
+                    "Stock counts",
+                    "StartCount"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountChoiceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/size": {
+            "get": {
+                "operationId": "admin.v1.inventory.counts.size",
+                "description": "Nothing is saved. overlap has the open count that would be in the way. Needs permission inventory.audits.create.",
+                "summary": "Show how large a count would be",
+                "tags": [
+                    "Stock counts",
+                    "ShowCountSize"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": true,
+                        "description": "store: everything the store keeps.\n| |\n|---|\n| `store` <br/> Everything the store keeps. |\n| `categories` <br/>  |\n| `products` <br/>  |",
+                        "schema": {
+                            "$ref": "#/components/schemas/CountScope"
+                        }
+                    },
+                    {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "pack_size_ids[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockCountSizeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountSizeResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}": {
+            "get": {
+                "operationId": "admin.v1.inventory.counts.show",
+                "description": "By id or number (SC-000015). Needs permission inventory.audits.view.",
+                "summary": "Show a stock count",
+                "tags": [
+                    "Stock counts",
+                    "ShowCount"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/lines": {
+            "get": {
+                "operationId": "admin.v1.inventory.counts.lines.index",
+                "description": "In the order of the list, 50 per page (max 200). While it is counted, nothing says how many are expected. Afterwards the\nmost expensive differences come first. Needs permission inventory.audits.view.",
+                "summary": "List the products of a stock count",
+                "tags": [
+                    "Stock counts",
+                    "ListCountLines"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "show",
+                        "in": "query",
+                        "description": "left: not counted yet. differences and as_expected: only after counting.\n| |\n|---|\n| `left` <br/> Not counted yet. |\n| `counted` <br/>  |\n| `differences` <br/> Only after counting, like the next one. |\n| `as_expected` <br/>  |",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/CountLineFilter"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a SKU or barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockCountLineResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockCountLineResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.v1.inventory.counts.lines.store",
+                "description": "For something on the shelf that is not in the list. A product that is in it already gives its line. 404 for an unknown\nproduct or barcode. 409: COUNT_NOT_COUNTING, COUNT_OVERLAPS. Needs permission inventory.audits.edit.",
+                "summary": "Add a product to a stock count",
+                "tags": [
+                    "Stock counts",
+                    "AddProduct"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddCountProductRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockCountLineResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountLineResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/lines/{count_line}": {
+            "put": {
+                "operationId": "admin.v1.inventory.counts.lines.update",
+                "description": "Several people can count in one list; the later count of a product wins, and the answer has what is saved. 409\nCOUNT_NOT_COUNTING when somebody finished or cancelled it. Needs permission inventory.audits.edit.",
+                "summary": "Save how many pieces are there",
+                "tags": [
+                    "Stock counts",
+                    "CountPieces"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "count_line",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountPiecesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockCountLineResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountLineResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/finish": {
+            "post": {
+                "operationId": "admin.v1.inventory.counts.finish",
+                "description": "With differences it waits for the review of somebody else (to_review), without any it is finished. 409:\nCOUNT_NOT_COMPLETE with left when products are not counted and leave_uncounted is not sent, COUNT_NOTHING_COUNTED,\nCOUNT_NOT_COUNTING. Needs permission inventory.audits.edit.",
+                "summary": "Finish the counting",
+                "tags": [
+                    "Stock counts",
+                    "FinishCounting"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinishCountingRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/cancel": {
+            "post": {
+                "operationId": "admin.v1.inventory.counts.cancel",
+                "description": "Only while it is counted; the stock stays as it is. 409 COUNT_NOT_COUNTING. Needs permission inventory.audits.edit.",
+                "summary": "Cancel a stock count",
+                "tags": [
+                    "Stock counts",
+                    "CancelCount"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/approve": {
+            "post": {
+                "operationId": "admin.v1.inventory.counts.approve",
+                "description": "The differences are added to the stock of now, all or none; what was sold since the count stays sold. For\nrecount_line_ids a new count starts, see counted_again_in. 403 COUNT_IS_YOURS when you counted here, except as super\nadmin. 409: COUNT_LINES_BLOCKED with lines when more is reserved than would be left, COUNT_ALREADY_DECIDED with\ndecided_by. Needs permission inventory.audits.approve.",
+                "summary": "Approve a stock count",
+                "tags": [
+                    "Stock counts",
+                    "ApproveCount"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApproveCountRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/counts/{stock_count}/reject": {
+            "post": {
+                "operationId": "admin.v1.inventory.counts.reject",
+                "description": "The stock stays as it is. 403 COUNT_IS_YOURS when you counted here, except as super admin. 409 COUNT_ALREADY_DECIDED\nwith decided_by. Needs permission inventory.audits.approve.",
+                "summary": "Reject a stock count",
+                "tags": [
+                    "Stock counts",
+                    "RejectCount"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock count ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RejectStockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockCountResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockCountResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/movements": {
+            "get": {
+                "operationId": "admin.v1.inventory.movements.index",
+                "description": "Everything that happened to our own goods of one store, newest first, 50 at a time; go on with meta.next_cursor. A store\noutside your cities is 404. Needs permission inventory.ledger.view.",
+                "summary": "List stock movements",
+                "tags": [
+                    "Stock ledger",
+                    "ListMovements"
+                ],
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pack_size_id",
+                        "in": "query",
+                        "description": "The history of one product.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "types[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/MovementType"
+                            }
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "A product (name, SKU, barcode), or a number like AD-000214 or SC-000015.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "actor_id",
+                        "in": "query",
+                        "description": "Movements of one staff member.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "First and last day, Indian time. Default: the last 7 days, up to 90. With pack_size_id: the last 30 days, up to 366.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockMovementResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockMovementResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/movements/{stock_movement}": {
+            "get": {
+                "operationId": "admin.v1.inventory.movements.show",
+                "description": "Needs permission inventory.ledger.view.",
+                "summary": "Show a stock movement",
+                "tags": [
+                    "Stock ledger",
+                    "ShowMovement"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_movement",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock movement ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockMovementResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockMovementResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/stores/{store}/timings": {
             "get": {
                 "operationId": "admin.v1.stores.timings.show",
@@ -13386,6 +15963,26 @@
                 ],
                 "title": "AddClosureRequest"
             },
+            "AddCountProductRequest": {
+                "type": "object",
+                "properties": {
+                    "pack_size_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "barcode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "As the scanner reads it, instead of pack_size_id.",
+                        "maxLength": 50
+                    }
+                },
+                "title": "AddCountProductRequest"
+            },
             "AddressProofType": {
                 "type": "string",
                 "description": "Accepted proofs of the shop address. Aadhaar is left out on purpose.\n",
@@ -13394,6 +15991,29 @@
                     "rent_agreement"
                 ],
                 "title": "AddressProofType"
+            },
+            "AdjustmentReason": {
+                "type": "string",
+                "description": "| |\n|---|\n| `damaged` <br/>  |\n| `expired` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `correction` <br/> A typing mistake. The only one that goes both ways and needs a note. |",
+                "enum": [
+                    "damaged",
+                    "expired",
+                    "missing",
+                    "found",
+                    "correction"
+                ],
+                "title": "AdjustmentReason"
+            },
+            "AdjustmentStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `saved` <br/> The stock is changed. |\n| `waiting` <br/> Somebody else has to approve it. Pieces to take out are reserved until then. |\n| `rejected` <br/>  |\n| `reversed` <br/> Was saved, and a second movement took it back. |",
+                "enum": [
+                    "saved",
+                    "waiting",
+                    "rejected",
+                    "reversed"
+                ],
+                "title": "AdjustmentStatus"
             },
             "ApproveApplicationRequest": {
                 "type": "object",
@@ -13408,6 +16028,19 @@
                     "submit_count"
                 ],
                 "title": "ApproveApplicationRequest"
+            },
+            "ApproveCountRequest": {
+                "type": "object",
+                "properties": {
+                    "recount_line_ids": {
+                        "type": "array",
+                        "description": "Lines with a difference that should be counted again. Their stock stays as it is, and a new count starts for them.",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "title": "ApproveCountRequest"
             },
             "ApproveProductRequestRequest": {
                 "type": "object",
@@ -14698,6 +17331,102 @@
                 ],
                 "title": "CopyPricesRequest"
             },
+            "CountChoiceRequest": {
+                "type": "object",
+                "description": "What to count, for the size and for the start.",
+                "properties": {
+                    "store_id": {
+                        "type": "string"
+                    },
+                    "scope": {
+                        "description": "store: everything the store keeps.\n\n| |\n|---|\n| `store` <br/> Everything the store keeps. |\n| `categories` <br/>  |\n| `products` <br/>  |",
+                        "$ref": "#/components/schemas/CountScope"
+                    },
+                    "category_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Each with everything below it.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "pack_size_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "scope"
+                ],
+                "title": "CountChoiceRequest"
+            },
+            "CountLineFilter": {
+                "type": "string",
+                "description": "| |\n|---|\n| `left` <br/> Not counted yet. |\n| `counted` <br/>  |\n| `differences` <br/> Only after counting, like the next one. |\n| `as_expected` <br/>  |",
+                "enum": [
+                    "left",
+                    "counted",
+                    "differences",
+                    "as_expected"
+                ],
+                "title": "CountLineFilter"
+            },
+            "CountPiecesRequest": {
+                "type": "object",
+                "properties": {
+                    "counted": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "All pieces of this product, also those that are packed for nobody yet. 0 = none there, null = not counted after all.",
+                        "minimum": 0,
+                        "maximum": 9999
+                    },
+                    "counted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When it was counted, with the time zone, for a phone that had no network. Default: now. Older than the saved count = ignored."
+                    }
+                },
+                "required": [
+                    "counted"
+                ],
+                "title": "CountPiecesRequest"
+            },
+            "CountScope": {
+                "type": "string",
+                "description": "| |\n|---|\n| `store` <br/> Everything the store keeps. |\n| `categories` <br/>  |\n| `products` <br/>  |",
+                "enum": [
+                    "store",
+                    "categories",
+                    "products"
+                ],
+                "title": "CountScope"
+            },
+            "CountStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `counting` <br/>  |\n| `to_review` <br/>  |\n| `finished` <br/> The stock is changed, or there was no difference. |\n| `rejected` <br/>  |\n| `cancelled` <br/>  |",
+                "enum": [
+                    "counting",
+                    "to_review",
+                    "finished",
+                    "rejected",
+                    "cancelled"
+                ],
+                "title": "CountStatus"
+            },
             "CouponAction": {
                 "type": "string",
                 "enum": [
@@ -15288,6 +18017,64 @@
                     "switched_off"
                 ],
                 "title": "CouponValuesResource"
+            },
+            "CreateAdjustmentRequest": {
+                "type": "object",
+                "properties": {
+                    "stock_item_id": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "description": "damaged, expired and missing take pieces out, found adds them. correction = a typing mistake, both ways.\n\n| |\n|---|\n| `damaged` <br/>  |\n| `expired` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `correction` <br/> A typing mistake. The only one that goes both ways and needs a note. |",
+                        "$ref": "#/components/schemas/AdjustmentReason"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "description": "Pieces, always above 0.",
+                        "minimum": 1,
+                        "maximum": 9999
+                    },
+                    "direction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only for a correction.",
+                        "enum": [
+                            "add",
+                            "take_out",
+                            null
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Needed for a correction, 5 letters or more.",
+                        "minLength": 5,
+                        "maxLength": 200
+                    },
+                    "seen_on_hand": {
+                        "type": "integer",
+                        "description": "on_hand as the screen showed it.",
+                        "minimum": 0
+                    },
+                    "idempotency_key": {
+                        "type": "string",
+                        "description": "Made up by the screen when the panel opens. The same key again is the same adjustment, so a second tap changes nothing.",
+                        "minLength": 16,
+                        "maxLength": 64
+                    }
+                },
+                "required": [
+                    "stock_item_id",
+                    "reason",
+                    "quantity",
+                    "seen_on_hand",
+                    "idempotency_key"
+                ],
+                "title": "CreateAdjustmentRequest"
             },
             "CreateAttributeRequest": {
                 "type": "object",
@@ -17030,6 +19817,16 @@
                 ],
                 "title": "FileLinkResource"
             },
+            "FinishCountingRequest": {
+                "type": "object",
+                "properties": {
+                    "leave_uncounted": {
+                        "type": "boolean",
+                        "description": "true = finish although some products are not counted. Their stock stays as it is."
+                    }
+                },
+                "title": "FinishCountingRequest"
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -17929,6 +20726,46 @@
                 ],
                 "title": "LoginRequest"
             },
+            "LowStockResource": {
+                "type": "object",
+                "properties": {
+                    "stock_item": {
+                        "$ref": "#/components/schemas/StockItemResource"
+                    },
+                    "status": {
+                        "description": "out | low | enough_ordered\n| |\n|---|\n| `out` <br/>  |\n| `low` <br/>  |\n| `enough_ordered` <br/> Low or out, but what is on order brings it above the reorder level. |",
+                        "$ref": "#/components/schemas/LowStockStatus"
+                    },
+                    "on_order": {
+                        "type": "integer",
+                        "description": "Ordered from a supplier and not here yet."
+                    },
+                    "suggested_order": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Fills the shelf to twice the level. Null = no reorder level."
+                    }
+                },
+                "required": [
+                    "stock_item",
+                    "status",
+                    "on_order",
+                    "suggested_order"
+                ],
+                "title": "LowStockResource"
+            },
+            "LowStockStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `out` <br/>  |\n| `low` <br/>  |\n| `enough_ordered` <br/> Low or out, but what is on order brings it above the reorder level. |",
+                "enum": [
+                    "out",
+                    "low",
+                    "enough_ordered"
+                ],
+                "title": "LowStockStatus"
+            },
             "MarkDocumentRequest": {
                 "type": "object",
                 "properties": {
@@ -17981,6 +20818,23 @@
                     "sizes"
                 ],
                 "title": "MergeProductRequestRequest"
+            },
+            "MovementType": {
+                "type": "string",
+                "description": "Why pieces came in or went out, in the ledger.\n| |\n|---|\n| `receive` <br/> Goods from a supplier (KAN-501). |\n| `sale` <br/> Packed for an order (KAN-503). |\n| `return` <br/> Came back from a customer and can be sold again. |\n| `damage` <br/>  |\n| `expiry` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `adjust` <br/> A typing mistake put right. |\n| `count` <br/> The difference of a stock count. |\n| `reversal` <br/> Takes an adjustment back. |",
+                "enum": [
+                    "receive",
+                    "sale",
+                    "return",
+                    "damage",
+                    "expiry",
+                    "missing",
+                    "found",
+                    "adjust",
+                    "count",
+                    "reversal"
+                ],
+                "title": "MovementType"
             },
             "MrpRejectReason": {
                 "type": "string",
@@ -20988,6 +23842,22 @@
                 ],
                 "title": "RejectReason"
             },
+            "RejectStockRequest": {
+                "type": "object",
+                "description": "For an adjustment and for a count.",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "description": "For the people who made it, 5 letters or more.",
+                        "minLength": 5,
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "RejectStockRequest"
+            },
             "RemoveOwnFeesRequest": {
                 "type": "object",
                 "properties": {
@@ -21188,6 +24058,37 @@
                     "message"
                 ],
                 "title": "RequestedChangeResource"
+            },
+            "ReservedPiecesResource": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "description": "adjustment = it waits for an approval. Orders come later.",
+                        "const": "adjustment"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "AD-000214"
+                    },
+                    "pieces": {
+                        "type": "integer"
+                    },
+                    "since": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "id",
+                    "number",
+                    "pieces",
+                    "since"
+                ],
+                "title": "ReservedPiecesResource"
             },
             "ResetPasswordRequest": {
                 "type": "object",
@@ -22080,6 +24981,78 @@
                 ],
                 "title": "SetPriceRequest"
             },
+            "SetReorderLevelRequest": {
+                "type": "object",
+                "properties": {
+                    "reorder_level": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Low when so many or fewer are available. Null = no warning.",
+                        "minimum": 0,
+                        "maximum": 9999
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "level_version of the stock item as you loaded it.",
+                        "minimum": 1
+                    },
+                    "all_city_stores": {
+                        "type": "boolean",
+                        "description": "true = the same level in all stores of this city that keep the product and that you look after."
+                    }
+                },
+                "required": [
+                    "reorder_level",
+                    "version"
+                ],
+                "title": "SetReorderLevelRequest"
+            },
+            "SetReorderLevelsRequest": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string"
+                    },
+                    "levels": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stock_item_id": {
+                                    "type": "string"
+                                },
+                                "reorder_level": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "description": "Null = no warning.",
+                                    "minimum": 0,
+                                    "maximum": 9999
+                                },
+                                "version": {
+                                    "type": "integer",
+                                    "description": "level_version of the stock item as you loaded it.",
+                                    "minimum": 1
+                                }
+                            },
+                            "required": [
+                                "stock_item_id",
+                                "reorder_level",
+                                "version"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "store_id",
+                    "levels"
+                ],
+                "title": "SetReorderLevelsRequest"
+            },
             "SettingAction": {
                 "type": "string",
                 "description": "| |\n|---|\n| `added` <br/> The first setting for this place or vendor. |\n| `changed` <br/>  |\n| `removed` <br/> Back to the city or the default. |",
@@ -22452,6 +25425,880 @@
                     "size_bytes"
                 ],
                 "title": "StartPriceUploadRequest"
+            },
+            "StockAdjustmentDetailResource": {
+                "type": "object",
+                "properties": {
+                    "adjustment": {
+                        "$ref": "#/components/schemas/StockAdjustmentResource"
+                    },
+                    "on_hand_after": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "On hand after an approval now. Null when it does not wait."
+                    },
+                    "same_reason": {
+                        "type": "object",
+                        "description": "Others saved in this store for the same reason in the last days.",
+                        "properties": {
+                            "days": {
+                                "type": "integer"
+                            },
+                            "adjustments": {
+                                "type": "integer"
+                            },
+                            "pieces": {
+                                "type": "integer"
+                            },
+                            "value_paise": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "days",
+                            "adjustments",
+                            "pieces",
+                            "value_paise"
+                        ]
+                    },
+                    "is_yours": {
+                        "type": "boolean",
+                        "description": "You made it, so only a super admin may also decide about it."
+                    }
+                },
+                "required": [
+                    "adjustment",
+                    "on_hand_after",
+                    "same_reason",
+                    "is_yours"
+                ],
+                "title": "StockAdjustmentDetailResource"
+            },
+            "StockAdjustmentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "AD-000214"
+                    },
+                    "stock_item": {
+                        "description": "As it is now.",
+                        "$ref": "#/components/schemas/StockItemResource"
+                    },
+                    "reason": {
+                        "description": "damaged | expired | missing | found | correction\n| |\n|---|\n| `damaged` <br/>  |\n| `expired` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `correction` <br/> A typing mistake. The only one that goes both ways and needs a note. |",
+                        "$ref": "#/components/schemas/AdjustmentReason"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "description": "Below 0 = taken out."
+                    },
+                    "value_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "All pieces, never below 0, with the value of that day. Null = nobody knew it."
+                    },
+                    "value_basis": {
+                        "anyOf": [
+                            {
+                                "description": "cost | mrp\n| |\n|---|\n| `cost` <br/>  |\n| `mrp` <br/> The buying cost is not known. |",
+                                "$ref": "#/components/schemas/ValueBasis"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "description": "saved | waiting for an approval | rejected | reversed\n| |\n|---|\n| `saved` <br/> The stock is changed. |\n| `waiting` <br/> Somebody else has to approve it. Pieces to take out are reserved until then. |\n| `rejected` <br/>  |\n| `reversed` <br/> Was saved, and a second movement took it back. |",
+                        "$ref": "#/components/schemas/AdjustmentStatus"
+                    },
+                    "created_by_id": {
+                        "type": "string"
+                    },
+                    "created_by_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "decided_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who approved or rejected it. Null for a small one."
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decision_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why it was rejected."
+                    },
+                    "reversed_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reversed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "stock_item",
+                    "reason",
+                    "quantity",
+                    "value_paise",
+                    "value_basis",
+                    "note",
+                    "status",
+                    "created_by_id",
+                    "created_by_name",
+                    "created_at",
+                    "decided_by_name",
+                    "decided_at",
+                    "decision_note",
+                    "reversed_by_name",
+                    "reversed_at"
+                ],
+                "title": "StockAdjustmentResource"
+            },
+            "StockCountLineResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "pack_size": {
+                        "anyOf": [
+                            {
+                                "description": "Null = removed from the catalog.",
+                                "$ref": "#/components/schemas/StockPackSizeResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "counted": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null = not counted. 0 = none there."
+                    },
+                    "counted_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "counted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "expected": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "On hand when it was counted. Null while the count is running, like the next three."
+                    },
+                    "difference": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Below 0 = missing."
+                    },
+                    "difference_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Below 0 = missing. Null also when nobody knows the value."
+                    },
+                    "is_large": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "At least half of the pieces or \u20b9500."
+                    },
+                    "is_blocked": {
+                        "type": "boolean",
+                        "description": "More pieces are reserved now than would be left, so the count can't be approved with this line."
+                    },
+                    "reserved": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Reserved now. Only while the count waits for the review."
+                    },
+                    "recount": {
+                        "type": "boolean",
+                        "description": "It was left out of the approval and is counted again."
+                    }
+                },
+                "required": [
+                    "id",
+                    "pack_size",
+                    "counted",
+                    "counted_by_name",
+                    "counted_at",
+                    "expected",
+                    "difference",
+                    "difference_paise",
+                    "is_large",
+                    "is_blocked",
+                    "reserved",
+                    "recount"
+                ],
+                "title": "StockCountLineResource"
+            },
+            "StockCountResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "SC-000015"
+                    },
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
+                        ]
+                    },
+                    "scope": {
+                        "description": "store | categories | products\n| |\n|---|\n| `store` <br/> Everything the store keeps. |\n| `categories` <br/>  |\n| `products` <br/>  |",
+                        "$ref": "#/components/schemas/CountScope"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "\"Whole store\" or \"Dairy, Snacks\""
+                    },
+                    "status": {
+                        "description": "counting | to_review | finished | rejected | cancelled\n| |\n|---|\n| `counting` <br/>  |\n| `to_review` <br/>  |\n| `finished` <br/> The stock is changed, or there was no difference. |\n| `rejected` <br/>  |\n| `cancelled` <br/>  |",
+                        "$ref": "#/components/schemas/CountStatus"
+                    },
+                    "products": {
+                        "type": "integer"
+                    },
+                    "counted": {
+                        "type": "integer"
+                    },
+                    "differences": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Null while it is counted: whoever counts must not see it. without_value: products left out of the amounts.",
+                        "properties": {
+                            "products": {
+                                "type": "integer"
+                            },
+                            "missing_pieces": {
+                                "type": "integer"
+                            },
+                            "extra_pieces": {
+                                "type": "integer"
+                            },
+                            "missing_paise": {
+                                "type": "integer"
+                            },
+                            "extra_paise": {
+                                "type": "integer"
+                            },
+                            "without_value": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "products",
+                            "missing_pieces",
+                            "extra_pieces",
+                            "missing_paise",
+                            "extra_paise",
+                            "without_value"
+                        ]
+                    },
+                    "is_quiet": {
+                        "type": "boolean",
+                        "description": "Nobody counted anything for two days."
+                    },
+                    "counted_by_you": {
+                        "type": "boolean",
+                        "description": "You counted here, so only a super admin may also decide about it."
+                    },
+                    "again_of": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "This count checks some products of that one again.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "counted_again_in": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Some products of this count are counted again there.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "created_by_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "last_counted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When the counting was finished."
+                    },
+                    "decided_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who approved, rejected or cancelled it. Null when there was no difference to approve."
+                    },
+                    "decided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decision_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why it was rejected."
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "store",
+                    "scope",
+                    "title",
+                    "status",
+                    "products",
+                    "counted",
+                    "differences",
+                    "is_quiet",
+                    "counted_by_you",
+                    "again_of",
+                    "counted_again_in",
+                    "created_by_name",
+                    "created_at",
+                    "last_counted_at",
+                    "submitted_at",
+                    "decided_by_name",
+                    "decided_at",
+                    "decision_note"
+                ],
+                "title": "StockCountResource"
+            },
+            "StockCountSizeResource": {
+                "type": "object",
+                "properties": {
+                    "products": {
+                        "type": "integer"
+                    },
+                    "minutes": {
+                        "type": "integer",
+                        "description": "About, for one person."
+                    },
+                    "overlap": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "An open count that has some of these products. This one can't start before it is decided.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "started_by_name": {
+                                "type": "string"
+                            },
+                            "products": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "started_by_name",
+                            "products"
+                        ]
+                    },
+                    "open_counts": {
+                        "type": "integer",
+                        "description": "Counting or waiting for the review, in this store."
+                    },
+                    "max_open_counts": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "products",
+                    "minutes",
+                    "overlap",
+                    "open_counts",
+                    "max_open_counts"
+                ],
+                "title": "StockCountSizeResource"
+            },
+            "StockFilter": {
+                "type": "string",
+                "description": "Tabs and shortcuts of the stock list.\n| |\n|---|\n| `low` <br/>  |\n| `out` <br/>  |\n| `no_level` <br/> Without a reorder level. |",
+                "enum": [
+                    "low",
+                    "out",
+                    "no_level"
+                ],
+                "title": "StockFilter"
+            },
+            "StockItemDetailResource": {
+                "type": "object",
+                "properties": {
+                    "stock_item": {
+                        "$ref": "#/components/schemas/StockItemResource"
+                    },
+                    "piece_value_paise": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Buying cost of a piece with GST, else the MRP. Null = nobody knows, then every adjustment needs an approval."
+                    },
+                    "value_basis": {
+                        "anyOf": [
+                            {
+                                "description": "cost | mrp\n| |\n|---|\n| `cost` <br/>  |\n| `mrp` <br/> The buying cost is not known. |",
+                                "$ref": "#/components/schemas/ValueBasis"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "approval_above_paise": {
+                        "type": "integer",
+                        "description": "An adjustment worth more than this waits for somebody else."
+                    }
+                },
+                "required": [
+                    "stock_item",
+                    "piece_value_paise",
+                    "value_basis",
+                    "approval_above_paise"
+                ],
+                "title": "StockItemDetailResource"
+            },
+            "StockItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
+                        ]
+                    },
+                    "pack_size": {
+                        "anyOf": [
+                            {
+                                "description": "Null = removed from the catalog.",
+                                "$ref": "#/components/schemas/StockPackSizeResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "on_hand": {
+                        "type": "integer",
+                        "description": "Pieces in the store."
+                    },
+                    "reserved": {
+                        "type": "integer",
+                        "description": "Of these, promised to orders or waiting for the approval of an adjustment."
+                    },
+                    "available": {
+                        "type": "integer",
+                        "description": "On hand without the reserved ones: this is sold."
+                    },
+                    "reorder_level": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null = no warning."
+                    },
+                    "level_version": {
+                        "type": "integer",
+                        "description": "Send it back when you change the level."
+                    },
+                    "status": {
+                        "description": "in_stock | low | out",
+                        "$ref": "#/components/schemas/StockStatus"
+                    },
+                    "kept": {
+                        "type": "boolean",
+                        "description": "False = the store does not keep it any more."
+                    },
+                    "stock_changed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Last change of on_hand or reserved."
+                    }
+                },
+                "required": [
+                    "id",
+                    "store",
+                    "pack_size",
+                    "on_hand",
+                    "reserved",
+                    "available",
+                    "reorder_level",
+                    "level_version",
+                    "status",
+                    "kept",
+                    "stock_changed_at"
+                ],
+                "title": "StockItemResource"
+            },
+            "StockMovementResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
+                        ]
+                    },
+                    "stock_item_id": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"Toned milk, 500 ml\". Null = removed from the catalog."
+                    },
+                    "sku": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "description": "receive | sale | return | damage | expiry | missing | found | adjust | count | reversal\n| |\n|---|\n| `receive` <br/> Goods from a supplier (KAN-501). |\n| `sale` <br/> Packed for an order (KAN-503). |\n| `return` <br/> Came back from a customer and can be sold again. |\n| `damage` <br/>  |\n| `expiry` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `adjust` <br/> A typing mistake put right. |\n| `count` <br/> The difference of a stock count. |\n| `reversal` <br/> Takes an adjustment back. |",
+                        "$ref": "#/components/schemas/MovementType"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "description": "Below 0 = went out."
+                    },
+                    "balance_after": {
+                        "type": "integer",
+                        "description": "On hand after it."
+                    },
+                    "reference": {
+                        "type": "object",
+                        "description": "What it belongs to: adjustment or count, later order and goods receipt.",
+                        "properties": {
+                            "type": {
+                                "type": "string"
+                            },
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "type",
+                            "id",
+                            "number"
+                        ]
+                    },
+                    "actor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "actor_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null = the system."
+                    },
+                    "approved_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "created_at",
+                    "store",
+                    "stock_item_id",
+                    "product_id",
+                    "pack_size_id",
+                    "product",
+                    "sku",
+                    "type",
+                    "quantity",
+                    "balance_after",
+                    "reference",
+                    "actor_id",
+                    "actor_name",
+                    "approved_by_name",
+                    "note"
+                ],
+                "title": "StockMovementResource"
+            },
+            "StockPackSizeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "brand": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "brand"
+                        ]
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "\"500 ml\""
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "What else tells it apart, e.g. \"Kesar\"."
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "barcode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": "False = hidden in the catalog, so customers don't see it."
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "thumb": {
+                                "type": "string"
+                            },
+                            "card": {
+                                "type": "string"
+                            },
+                            "full": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "thumb",
+                            "card",
+                            "full"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "product",
+                    "label",
+                    "detail",
+                    "sku",
+                    "barcode",
+                    "active",
+                    "image"
+                ],
+                "title": "StockPackSizeResource"
+            },
+            "StockStatus": {
+                "type": "string",
+                "enum": [
+                    "in_stock",
+                    "low",
+                    "out"
+                ],
+                "title": "StockStatus"
             },
             "StoreCloseReason": {
                 "type": "string",
@@ -24871,6 +28718,15 @@
                     "coupons"
                 ],
                 "title": "UsageReportResource"
+            },
+            "ValueBasis": {
+                "type": "string",
+                "description": "What the value of a piece comes from.\n| |\n|---|\n| `cost` <br/>  |\n| `mrp` <br/> The buying cost is not known. |",
+                "enum": [
+                    "cost",
+                    "mrp"
+                ],
+                "title": "ValueBasis"
             },
             "VendorApplicationDocumentResource": {
                 "type": "object",

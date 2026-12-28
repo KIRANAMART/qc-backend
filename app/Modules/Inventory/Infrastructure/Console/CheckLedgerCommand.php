@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Inventory\Infrastructure\Console;
+
+use App\Modules\Inventory\Application\Stock\CheckLedger;
+use Illuminate\Console\Command;
+use RuntimeException;
+
+/** php artisan inventory:check-ledger, every night (routes/console.php). It only reports: nobody corrects stock without a movement. */
+final class CheckLedgerCommand extends Command
+{
+    protected $signature = 'inventory:check-ledger';
+
+    protected $description = 'Check that the stock on hand is the sum of all movements';
+
+    public function handle(CheckLedger $check): int
+    {
+        $wrong = $check();
+        if ($wrong === []) {
+            $this->info('The stock on hand is the sum of all movements everywhere.');
+
+            return self::SUCCESS;
+        }
+        foreach (array_slice($wrong, 0, 50) as $row) {
+            $this->error("Stock item {$row['stock_item_id']} (store {$row['store_id']}, pack size {$row['pack_size_id']}): {$row['on_hand']} on hand, {$row['ledger']} in the ledger");
+        }
+        report(new RuntimeException(count($wrong).' stock item(s) differ from their movements. First: '.json_encode($wrong[0])));
+
+        return self::FAILURE;
+    }
+}
