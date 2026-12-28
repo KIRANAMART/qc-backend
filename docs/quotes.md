@@ -29,6 +29,29 @@ The arithmetic is only in `Domain\Quotes\BillCalculator`. An empty bill has no f
 
 **MRP:** loose items have none. After a higher MRP the old one is shown as long as old packs may be on the shelf, so a saving is never too high. The product cards of the catalog show the new one until they use the prices of this module (KAN-448).
 
+## Worked example (KAN-452)
+
+A store with these own fees: delivery ₹25, ₹17 from ₹600, free from ₹700; small cart ₹20 below ₹150; handling ₹7. The coupon gives 12% off, at most ₹100.
+
+| Line | By hand | Amount |
+|---|---|---|
+| 3 x 1 kg, ₹89.50 each (MRP ₹100) | 3 x 89.50 | ₹268.50 |
+| 1 x 5 kg, ₹399 (MRP ₹450) | | ₹399.00 |
+| **Item total** | 268.50 + 399 | **₹667.50** |
+| Coupon | 12% of 667.50 = 80.10, rounded down to whole rupees | - ₹80.00 |
+| Delivery fee | 667.50 is from ₹600 and below ₹700. After the coupon it would be 587.50 and ₹25, but the coupon does not count here | ₹17.00 |
+| Small cart fee | not below ₹150 | none |
+| Handling fee | | ₹7.00 |
+| **To pay** | 667.50 - 80 + 17 + 7 | **₹611.50** |
+| You save | (300 + 450 - 667.50) + 80 | ₹162.50 |
+| Missing for free delivery | 700 - 667.50 | ₹32.50 |
+
+One 1 kg pack alone: 89.50 + 25 delivery + 20 small cart + 7 handling = **₹141.50**.
+
+Then staff raise the 1 kg pack to ₹94.50. The item total is 682.50, the coupon 81 (12% = 81.90), to pay 682.50 - 81 + 17 + 7 = **₹625.50**. The customer must say yes, because it was ₹611.50. A checkout that started before still pays ₹611.50, for 10 minutes.
+
+`WorkedExampleTest` and the dev test `customer-prices` of qc-admin-web check these numbers.
+
 ## What changed
 
 Send the prices the customer saw last (`seen_price_paise` per item, and `seen_fees` = the `fees` of the last answer). The same cart is worked out once more with them and compared. So a fee that rose because the customer took something out is no change, and one that rose because an item got cheaper is.
@@ -73,4 +96,4 @@ Use only the contracts (`ModuleBoundariesTest` checks it):
 - **Checkout (KAN-85):** `HoldsPrices::hold()` at the start.
 - **Orders (KAN-86):** `HoldsPrices::find()` with the id. Check that the address still belongs to the same `storeId` and `cityId`, check the stock, copy all amounts to the order, and call `ReserveCoupon` last. If its `discountPaise` differs from the bill, or it refuses, the customer decides again. `feesGstPercent` is for the invoice.
 
-Tests: `tests/Unit/Pricing/{BillCalculator,CompareBills,PriorPrice}Test.php`, `tests/Feature/Pricing/{QuoteCart,HeldQuote,ShopPrices,QuoteSpeed}Test.php`. Helpers: `tests/Support/quotes.php`.
+Tests: `tests/Unit/Pricing/{BillCalculator,CompareBills,PriorPrice}Test.php`, `tests/Feature/Pricing/{QuoteCart,HeldQuote,ShopPrices,QuoteSpeed,WorkedExample}Test.php`. Helpers: `tests/Support/quotes.php`.
