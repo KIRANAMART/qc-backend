@@ -73,7 +73,7 @@ Limits (`config/catalog.php`, `vendors`): 5,000 listings and 50 waiting requests
 ## For other modules (`Contracts/Listings`)
 
 - **Pricing (KAN-441, done, [pricing.md](pricing.md)):** binds `FindsListingPrices`, and calls `MarksListingsReady::priceSet()` in the transaction that saves the first price. `FindsListings` has the MRP and the price rule of the brand.
-- **Inventory (KAN-84):** bind `FindsListingStock`, and call `stockCounted()` with the first count, 0 too.
+- **Inventory (KAN-502, [vendor-stock.md](vendor-stock.md)):** binds `FindsListingStock`, and calls `stockCounted()` with the first count, 0 too.
 - **Orders (KAN-86):** bind `CountsOpenListingOrders`.
 - **Cart and checkout (KAN-85):** ask `FindsOffers` again at checkout.
 - Until they do, nobody has a price or stock, so every listing is `to_finish` and customers see no vendor offers.

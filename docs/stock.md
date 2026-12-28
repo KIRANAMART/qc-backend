@@ -1,6 +1,6 @@
 # Stock (KAN-500, with KAN-528 to KAN-530)
 
-The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Suppliers, purchase orders, goods receipts and batches (KAN-501) are in [purchasing.md](purchasing.md). Not here: stock of vendors (KAN-502), orders (KAN-503).
+The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Suppliers, purchase orders, goods receipts and batches (KAN-501) are in [purchasing.md](purchasing.md). Stock of vendors (KAN-502) uses the same ledger: [vendor-stock.md](vendor-stock.md). Not here: orders (KAN-503).
 
 ## The numbers
 
@@ -18,7 +18,7 @@ The stock of our own stores: levels, the ledger, adjustments, stock counts and l
 - Every piece belongs to a batch, and a movement has one batch: pieces out of two batches are two movements. Without a batch in the call, `ChangeStock` takes what ends first ([purchasing.md](purchasing.md)).
 - The shop reads the stock through `Catalog\Contracts\StoreGoods\FindsStoreStock`. Its lists are cleared at once when something is sold out or back.
 - `kept` = the store has this product in its range. "Stop keeping" needs 0 on hand; goods that come in switch it on again.
-- A row with a `vendor_id` belongs to a vendor (KAN-502). Everything here uses `StockItem::ours()`.
+- A row with a `vendor_id` belongs to a vendor ([vendor-stock.md](vendor-stock.md)); with a `location_id` instead of a `store_id` it is on the vendor's own shelf. Everything here uses `StockItem::ours()`.
 
 ## When stock goes down (**not confirmed**)
 

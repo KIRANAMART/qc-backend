@@ -62,4 +62,9 @@ final class FindVendorShops implements FindsVendorShops
     {
         return array_values(VendorLocation::query()->where('vendor_id', $vendorId)->orderBy('id')->pluck('id')->all());
     }
+
+    public function locationNames(string $vendorId): array
+    {
+        return VendorLocation::query()->where('vendor_id', $vendorId)->orderBy('name')->pluck('name', 'id')->all();
+    }
 }

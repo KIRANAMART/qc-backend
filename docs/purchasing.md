@@ -1,6 +1,6 @@
 # Suppliers, purchase orders, goods receipts and batches (KAN-501, with KAN-531 to KAN-533)
 
-How goods come into our own stores. Code: `app/Modules/Inventory`. Stock itself: [stock.md](stock.md). Not here: goods of vendors (KAN-502), and who receives them in our stores (open).
+How goods come into our own stores. Code: `app/Modules/Inventory`. Stock itself: [stock.md](stock.md). Not here: goods of vendors ([vendor-stock.md](vendor-stock.md)), and who receives them in our stores (open).
 
 Rules marked "(not confirmed)" are defaults of the wireframes (KAN-497). Each is one number in `config/inventory.php` or one class.
 

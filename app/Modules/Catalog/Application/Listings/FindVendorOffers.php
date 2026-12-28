@@ -55,7 +55,9 @@ final class FindVendorOffers
             $shop = $shops[$row->vendor_id] ?? null;
             $location = $row->location_id === null ? null : $locations[$row->location_id];
             $category = $tree->find($row->category_id);
-            if ($shop === null || ! $shop->active || $shop->usesOwnLocations !== ($location !== null) || ! isset($prices[$row->id])
+            // In our stores a vendor's goods are only for sale where they are, like our own.
+            $elsewhere = $location === null && ! isset($stock[$row->id]);
+            if ($elsewhere || $shop === null || ! $shop->active || $shop->usesOwnLocations !== ($location !== null) || ! isset($prices[$row->id])
                 || $category === null || ! $shop->maySellNow($tree->groupOf($category))) {
                 continue;
             }

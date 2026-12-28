@@ -24,4 +24,7 @@ interface FindsVendorShops
 
     /** @return list<string> ids of the locations the vendor has now, also closed ones */
     public function locationIds(string $vendorId): array;
+
+    /** @return array<string, string> location id => name, A to Z, also closed ones; a name is there once (KAN-502) */
+    public function locationNames(string $vendorId): array;
 }

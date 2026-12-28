@@ -39,5 +39,8 @@ Schedule::command('pricing:clean-up')->hourlyAt(35)->onOneServer()->withoutOverl
 // Batches past their last day to sell go off sale (KAN-501).
 Schedule::command('inventory:block-expired')->dailyAt('00:05')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
 
+// Old stock files of vendors, and those a dead worker left behind (KAN-502).
+Schedule::command('inventory:clean-up-files')->hourlyAt(50)->onOneServer()->withoutOverlapping();
+
 // The stock on hand must be the sum of all movements and of all batches (KAN-500). It only reports.
 Schedule::command('inventory:check-ledger')->dailyAt('04:15')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();

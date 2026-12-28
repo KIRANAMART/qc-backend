@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventory;
 
+use App\Modules\Catalog\Contracts\Listings\FindsListingStock;
+use App\Modules\Catalog\Contracts\Listings\FollowsListings;
 use App\Modules\Catalog\Contracts\PackSizes\FollowsPackSizes;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
 use App\Modules\Inventory\Application\Batches\PlanPicking;
@@ -12,6 +14,8 @@ use App\Modules\Inventory\Application\PurchaseOrders\DrawsPurchaseOrders;
 use App\Modules\Inventory\Application\PurchaseOrders\EmailsPurchaseOrders;
 use App\Modules\Inventory\Application\PurchaseOrders\FindPiecesOnOrder;
 use App\Modules\Inventory\Application\Stock\FindStoreStock;
+use App\Modules\Inventory\Application\VendorStock\FindListingStock;
+use App\Modules\Inventory\Application\VendorStock\FollowListings;
 use App\Modules\Inventory\Contracts\Batches\PlansPicking;
 use App\Modules\Inventory\Domain\Models\GoodsReceipt;
 use App\Modules\Inventory\Domain\Models\PurchaseOrder;
@@ -22,6 +26,7 @@ use App\Modules\Inventory\Domain\Models\StockItem;
 use App\Modules\Inventory\Domain\Models\StockMovement;
 use App\Modules\Inventory\Infrastructure\Console\BlockExpiredCommand;
 use App\Modules\Inventory\Infrastructure\Console\CheckLedgerCommand;
+use App\Modules\Inventory\Infrastructure\Console\CleanUpStockFilesCommand;
 use App\Modules\Inventory\Infrastructure\Jobs\FollowShelfLife;
 use App\Modules\Inventory\Infrastructure\Notifications\EmailPurchaseOrders;
 use App\Modules\Inventory\Infrastructure\Pdf\PurchaseOrderPdf;
@@ -30,7 +35,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Stock of our own stores: levels, the ledger, adjustments, counts and low stock (KAN-500, docs/stock.md), suppliers, purchase
- * orders, goods receipts and batches (KAN-501, docs/purchasing.md).
+ * orders, goods receipts and batches (KAN-501, docs/purchasing.md). Stock of vendors with their CSV files (KAN-502, docs/vendor-stock.md).
  */
 final class InventoryServiceProvider extends ModuleServiceProvider
 {
@@ -38,12 +43,14 @@ final class InventoryServiceProvider extends ModuleServiceProvider
     {
         // Instead of the stand-in of the catalog.
         $this->app->bind(FindsStoreStock::class, FindStoreStock::class);
+        $this->app->bind(FindsListingStock::class, FindListingStock::class);
         $this->app->bind(FindsPiecesOnOrder::class, FindPiecesOnOrder::class);
         $this->app->bind(DrawsPurchaseOrders::class, PurchaseOrderPdf::class);
         $this->app->bind(EmailsPurchaseOrders::class, EmailPurchaseOrders::class);
         // For orders (KAN-503).
         $this->app->bind(PlansPicking::class, PlanPicking::class);
         $this->app->tag([FollowShelfLife::class], FollowsPackSizes::class);
+        $this->app->tag([FollowListings::class], FollowsListings::class);
     }
 
     public function boot(): void
@@ -73,7 +80,13 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         Route::pattern('stock_batch', $id);
         Route::bind('stock_batch', fn (string $value): StockBatch => StockBatch::query()->whereIn('stock_item_id', StockItem::ours()->select('id'))->findOrFail(strtolower($value)));
 
-        $this->commands([CheckLedgerCommand::class, BlockExpiredCommand::class]);
+        // Whose vendor it is, is looked at in Application\VendorStock and Application\StockFiles\OwnStockFiles.
+        Route::pattern('listing', $id);
+        Route::pattern('addition', $id);
+        // SF-000012
+        Route::pattern('stock_file', "{$id}|[Ss][Ff]-[0-9]{1,9}");
+
+        $this->commands([CheckLedgerCommand::class, CleanUpStockFilesCommand::class, BlockExpiredCommand::class]);
     }
 
     protected function moduleName(): string

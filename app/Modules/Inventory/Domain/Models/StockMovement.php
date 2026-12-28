@@ -16,7 +16,8 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property int $seq the order things happened in
  * @property string $stock_item_id
- * @property string $store_id
+ * @property string|null $store_id null = at a vendor's own location
+ * @property string|null $location_id
  * @property string $city_id
  * @property string|null $vendor_id
  * @property string $pack_size_id
@@ -55,7 +56,7 @@ final class StockMovement extends Model implements BelongsToCityOrStore
         return $this->city_id;
     }
 
-    public function staffScopeStoreId(): string
+    public function staffScopeStoreId(): ?string
     {
         return $this->store_id;
     }

@@ -3328,6 +3328,1859 @@
                 }
             }
         },
+        "/inventory/stock": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock.index",
+                "description": "One row per pack size and location that you sell, A to Z, 20 per page (max 100). When your stock is in our dark stores it is\none row per pack size, with the numbers of all stores together and per store. meta.status_counts has the numbers for the\ntabs and for the button \"Low stock\", for the chosen location and never for the search. Needs permission inventory.view.",
+                "summary": "List my stock",
+                "tags": [
+                    "My stock",
+                    "ListVendorStock"
+                ],
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "description": "One of your locations. Default: all.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "For stock in our dark stores: only this store. Default: all together.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "low: at or below its level. out: nothing to sell, also when marked as sold out. no_level: without a low stock level.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "low",
+                                "out",
+                                "not_counted",
+                                "no_level",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Words from the brand, name or size, or the start of a barcode.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "listing_id",
+                        "in": "query",
+                        "description": "Only this product.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorStockResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorStockResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer"
+                                                        },
+                                                        "low": {
+                                                            "type": "integer"
+                                                        },
+                                                        "out": {
+                                                            "type": "integer"
+                                                        },
+                                                        "not_counted": {
+                                                            "type": "integer"
+                                                        },
+                                                        "low_stock": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "low",
+                                                        "out",
+                                                        "not_counted",
+                                                        "low_stock"
+                                                    ]
+                                                },
+                                                "without_level": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts",
+                                                "without_level"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vendor.v1.inventory.stock.store",
+                "description": "Up to 100 products at once. Always 200: failed names the ones that were not saved, with STOCK_CHANGED (an order was packed or\nsomebody else typed meanwhile), STOCK_BELOW_RESERVED, LISTING_STOPPED, LISTING_NOT_FOUND, or STOCK_NEEDS_CONFIRMATION for\nmore than 500 pieces on top without confirm_unusual. The first number puts a product with a price on sale; a number never\ntakes the sold out mark away. 409 STOCK_COUNTED_BY_US when your stock is in our dark stores. Needs permission inventory.manage.",
+                "summary": "Save what is on my shelf",
+                "tags": [
+                    "My stock",
+                    "SaveVendorCounts"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveVendorCountsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ChangedVendorStockResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChangedVendorStockResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{listing}/reserved": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock.reserved",
+                "description": "The open orders behind the column \"In orders\", oldest first. Needs permission inventory.view.",
+                "summary": "Show who holds my pieces",
+                "tags": [
+                    "My stock",
+                    "ListVendorReserved"
+                ],
+                "parameters": [
+                    {
+                        "name": "listing",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `VendorReservedResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorReservedResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{listing}/history": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock.history",
+                "description": "Every change of the number, newest first, 20 at a time (max 100) with a cursor. The sold out switch is not in it: it changes no\nnumber. Needs permission inventory.view.",
+                "summary": "Show the stock history of my product",
+                "tags": [
+                    "My stock",
+                    "ListVendorMovements"
+                ],
+                "parameters": [
+                    {
+                        "name": "listing",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "For stock in our dark stores: only this store.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "From meta.next_cursor.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorMovementResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorMovementResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/low-stock": {
+            "get": {
+                "operationId": "vendor.v1.inventory.low-stock.index",
+                "description": "Products at or below their level, with nothing left, or marked as sold out: nothing to sell first, then the closest to\nempty. Left out: never counted, paused and stopped ones. meta.without_level says how many products have no level yet. Needs\npermission inventory.view.",
+                "summary": "List my low stock",
+                "tags": [
+                    "My stock",
+                    "ListVendorLowStock"
+                ],
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "description": "One of your locations. Default: all.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "store_id",
+                        "in": "query",
+                        "description": "For stock in our dark stores: only this store. Default: all together.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "out: nothing to sell. low: some are left. Default: both.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "out",
+                                "low",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `VendorStockResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VendorStockResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                },
+                                                "status_counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "all": {
+                                                            "type": "integer"
+                                                        },
+                                                        "out": {
+                                                            "type": "integer"
+                                                        },
+                                                        "low": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "all",
+                                                        "out",
+                                                        "low"
+                                                    ]
+                                                },
+                                                "without_level": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total",
+                                                "status_counts",
+                                                "without_level"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/levels": {
+            "put": {
+                "operationId": "vendor.v1.inventory.stock.levels",
+                "description": "Up to 100 at once, all or nothing: 404 LISTING_NOT_FOUND, 409 LISTING_STOPPED. Also when your stock is in our dark stores, then\nthe level is for all stores together. Needs permission inventory.manage.",
+                "summary": "Set low stock levels",
+                "tags": [
+                    "My stock",
+                    "SaveListingLevels"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveListingLevelsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "saved": {
+                                                    "type": "integer",
+                                                    "description": "Products with the new level, at all locations."
+                                                }
+                                            },
+                                            "required": [
+                                                "saved"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{listing}/mark-sold-out": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock.mark-sold-out",
+                "description": "Customers see \"Out of stock\" at once. The number stays, and so do orders that are placed. Only \"Sell it again\" takes the mark\naway. 409: STOCK_NOT_COUNTED, LISTING_STOPPED, STOCK_COUNTED_BY_US. Needs permission inventory.manage.",
+                "summary": "Mark my product as sold out",
+                "tags": [
+                    "My stock",
+                    "MarkSoldOut"
+                ],
+                "parameters": [
+                    {
+                        "name": "listing",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{listing}/sell-again": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock.sell-again",
+                "description": "Takes the sold out mark away. With 0 pieces to sell it stays out of stock. 409: STOCK_NOT_COUNTED, LISTING_STOPPED,\nSTOCK_COUNTED_BY_US. Needs permission inventory.manage.",
+                "summary": "Sell my product again",
+                "tags": [
+                    "My stock",
+                    "SellAgain"
+                ],
+                "parameters": [
+                    {
+                        "name": "listing",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/{listing}/add": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock.add",
+                "description": "On top of the number of this moment. 409: LISTING_STOPPED, STOCK_COUNTED_BY_US, STOCK_TOO_LARGE above 99,999 pieces,\nIDEMPOTENCY_KEY_REUSED. Needs permission inventory.manage.",
+                "summary": "Add new goods",
+                "tags": [
+                    "My stock",
+                    "AddVendorGoods"
+                ],
+                "parameters": [
+                    {
+                        "name": "listing",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddVendorGoodsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`VendorGoodsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorGoodsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/additions/{addition}/undo": {
+            "post": {
+                "operationId": "vendor.v1.inventory.additions.undo",
+                "description": "Within 15 minutes. A second line in the history takes the pieces out, and the sold out mark comes back when it was there. 409:\nGOODS_IN_ORDERS when customers bought some already, GOODS_UNDO_TOO_LATE when it is too long ago or somebody typed a number\nsince. Needs permission inventory.manage.",
+                "summary": "Take new goods back",
+                "tags": [
+                    "My stock",
+                    "UndoVendorGoods"
+                ],
+                "parameters": [
+                    {
+                        "name": "addition",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VendorGoodsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VendorGoodsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/download": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock.download",
+                "description": "A CSV with the products of one location, to change and send back. Products we took off sale are not in it. Up to 5,000 rows,\nelse 409 STOCK_FILE_TOO_LARGE; ask for download-size first. Needs permission inventory.view.",
+                "summary": "Download my stock",
+                "tags": [
+                    "My stock files",
+                    "DownloadVendorStock"
+                ],
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "required": true,
+                        "description": "One of your locations.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "only",
+                        "in": "query",
+                        "description": "low: at or below the level, or nothing to sell. not_counted: without a number. Default: all.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "low",
+                                "not_counted",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=utf-8": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock/download-size": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock.download-size",
+                "description": "The number of products with the same choices as the download. Needs permission inventory.view.",
+                "summary": "Show how large a download is",
+                "tags": [
+                    "My stock files",
+                    "ShowStockDownloadSize"
+                ],
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "required": true,
+                        "description": "One of your locations.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Also everything below it.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "only",
+                        "in": "query",
+                        "description": "low: at or below the level, or nothing to sell. not_counted: without a number. Default: all.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "low",
+                                "not_counted",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rows": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "rows"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock-files.index",
+                "description": "Of everybody in your shop in the last 90 days, newest first. Needs permission inventory.view.",
+                "summary": "List my stock files",
+                "tags": [
+                    "My stock files",
+                    "ListStockFiles"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockFileResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vendor.v1.inventory.stock-files.store",
+                "description": "Gives a link to send the CSV file to; then call check. Columns: sku (or barcode), stock (empty = no change), stock_now (the\nnumber at download), sold_out (yes or no), low_at ([none] = no warning), location. Up to 5,000 rows and 10 MB. 409\nSTOCK_COUNTED_BY_US when your stock is in our dark stores. Needs permission inventory.manage.",
+                "summary": "Upload a stock file",
+                "tags": [
+                    "My stock files",
+                    "StartStockUpload"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartStockUploadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockUploadResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockUploadResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock-files.show",
+                "description": "By id or number (SF-000012): its result, or how far it is. Needs permission inventory.view.",
+                "summary": "Show a stock file",
+                "tags": [
+                    "My stock files",
+                    "ShowStockFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/rows": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock-files.rows",
+                "description": "What each row does or did, and what is wrong with the ones that are left out. Kept for 30 days. Needs permission inventory.view.",
+                "summary": "List the rows of a stock file",
+                "tags": [
+                    "My stock files",
+                    "ListStockFileRows"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "show",
+                        "in": "query",
+                        "description": "problems: left out. look_again: changed since the download, or more than 500 on top. changes: everything that is or will be saved.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "problems",
+                                "look_again",
+                                "changes"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Default: 20.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `StockFileRowResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockFileRowResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/file": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock-files.file",
+                "description": "A link to the file as it was sent. 404 FILE_NOT_AVAILABLE after 30 days. Needs permission inventory.view.",
+                "summary": "Get the file itself",
+                "tags": [
+                    "My stock files",
+                    "OpenStockFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockFileLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/error-file": {
+            "get": {
+                "operationId": "vendor.v1.inventory.stock-files.error-file",
+                "description": "A link to a CSV with the rows that were left out, their line and what to correct, ready to send again. 404 FILE_NOT_AVAILABLE\nwithout problems or after 30 days. Needs permission inventory.view.",
+                "summary": "Get the rows with a problem",
+                "tags": [
+                    "My stock files",
+                    "OpenStockErrors"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockFileLinkResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileLinkResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/check": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock-files.check",
+                "description": "After the upload, or again when the check is too old. Nothing is saved yet. A file we can't use, or one for another location,\ngives 400 at once; the rows are checked in the background, so ask for the file until its status is checked. 409\nSTOCK_FILE_WRONG_STATUS when it started already. Needs permission inventory.manage.",
+                "summary": "Check a stock file",
+                "tags": [
+                    "My stock files",
+                    "CheckStockFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/start": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock-files.start",
+                "description": "Or the rest, after it failed half way. Runs in the background, one file of your shop after the other; rows with a problem, and\nnumbers that changed after the check, are left out. 409: STOCK_FILE_CHECK_TOO_OLD after an hour, STOCK_FILE_NOTHING_TO_DO,\nSTOCK_FILE_NEEDS_CONFIRMATION without confirm_look_again, STOCK_FILE_WRONG_STATUS. Needs permission inventory.manage.",
+                "summary": "Save the checked stock",
+                "tags": [
+                    "My stock files",
+                    "StartStockFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartStockFileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-files/{stock_file}/cancel": {
+            "post": {
+                "operationId": "vendor.v1.inventory.stock-files.cancel",
+                "description": "Before it is saved, else 409 STOCK_FILE_WRONG_STATUS. It can be checked again later. Needs permission inventory.manage.",
+                "summary": "Cancel a stock file",
+                "tags": [
+                    "My stock files",
+                    "CancelStockFile"
+                ],
+                "parameters": [
+                    {
+                        "name": "stock_file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockFileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockFileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/access/staff": {
             "get": {
                 "operationId": "vendor.v1.access.staff.index",
@@ -4420,6 +6273,31 @@
                 ],
                 "title": "AddListingsRequest"
             },
+            "AddVendorGoodsRequest": {
+                "type": "object",
+                "properties": {
+                    "pieces": {
+                        "type": "integer",
+                        "description": "Added to what is there at this moment.",
+                        "minimum": 1,
+                        "maximum": 99999
+                    },
+                    "sell_again": {
+                        "type": "boolean",
+                        "description": "true = also take the sold out mark away."
+                    },
+                    "idempotency_key": {
+                        "type": "string",
+                        "description": "A new one for each delivery. Sent twice, the goods are added once.",
+                        "maxLength": 64
+                    }
+                },
+                "required": [
+                    "pieces",
+                    "idempotency_key"
+                ],
+                "title": "AddVendorGoodsRequest"
+            },
             "AddressProofType": {
                 "type": "string",
                 "description": "Accepted proofs of the shop address. Aadhaar is left out on purpose.\n",
@@ -4820,6 +6698,60 @@
                     "failed"
                 ],
                 "title": "ChangedListingsResource"
+            },
+            "ChangedVendorStockResource": {
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "array",
+                        "description": "Listing ids that have the number now.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "failed": {
+                        "type": "array",
+                        "description": "These stay as they were. on_hand and reserved are the numbers of now.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                },
+                                "on_hand": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "reserved": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "code",
+                                "message",
+                                "on_hand",
+                                "reserved"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "done",
+                    "failed"
+                ],
+                "title": "ChangedVendorStockResource"
             },
             "CheckedProductResource": {
                 "type": "object",
@@ -5736,6 +7668,23 @@
                     "message"
                 ],
                 "title": "MessageResource"
+            },
+            "MovementType": {
+                "type": "string",
+                "description": "Why pieces came in or went out, in the ledger.\n| |\n|---|\n| `receive` <br/> Goods from a supplier (KAN-501). |\n| `sale` <br/> Packed for an order (KAN-503). |\n| `return` <br/> Came back from a customer and can be sold again. |\n| `damage` <br/>  |\n| `expiry` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `adjust` <br/> A typing mistake put right. |\n| `count` <br/> The difference of a stock count. |\n| `reversal` <br/> Takes an adjustment back. |",
+                "enum": [
+                    "receive",
+                    "sale",
+                    "return",
+                    "damage",
+                    "expiry",
+                    "missing",
+                    "found",
+                    "adjust",
+                    "count",
+                    "reversal"
+                ],
+                "title": "MovementType"
             },
             "MrpRequestStatus": {
                 "type": "string",
@@ -7974,6 +9923,44 @@
                 ],
                 "title": "SaveDocumentsRequest"
             },
+            "SaveListingLevelsRequest": {
+                "type": "object",
+                "properties": {
+                    "levels": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "low_at": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "description": "You see the product on the low stock list when this many or fewer can be sold. Null = no warning.",
+                                    "minimum": 0,
+                                    "maximum": 9999
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "low_at"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "all_locations": {
+                        "type": "boolean",
+                        "description": "true = the same product at all your locations."
+                    }
+                },
+                "required": [
+                    "levels"
+                ],
+                "title": "SaveListingLevelsRequest"
+            },
             "SaveOwnerRequest": {
                 "type": "object",
                 "description": "The mobile is the one confirmed with a code, so it is not in here.",
@@ -8003,6 +9990,50 @@
                     "complete"
                 ],
                 "title": "SaveOwnerRequest"
+            },
+            "SaveVendorCountsRequest": {
+                "type": "object",
+                "properties": {
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "listing_id": {
+                                    "type": "string"
+                                },
+                                "on_hand": {
+                                    "type": "integer",
+                                    "description": "All pieces on the shelf now, also those promised to orders that are not packed yet. 0 is a count too.",
+                                    "minimum": 0,
+                                    "maximum": 99999
+                                },
+                                "seen_on_hand": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "description": "on_hand as you loaded it, null when the product had no number.",
+                                    "minimum": 0
+                                }
+                            },
+                            "required": [
+                                "listing_id",
+                                "on_hand",
+                                "seen_on_hand"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "confirm_unusual": {
+                        "type": "boolean",
+                        "description": "true = yes, more than 500 pieces on top are right."
+                    }
+                },
+                "required": [
+                    "counts"
+                ],
+                "title": "SaveVendorCountsRequest"
             },
             "SaveVendorPricesRequest": {
                 "type": "object",
@@ -8395,6 +10426,411 @@
                 ],
                 "title": "StartRequestPhotoRequest"
             },
+            "StartStockFileRequest": {
+                "type": "object",
+                "properties": {
+                    "confirm_look_again": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "StartStockFileRequest"
+            },
+            "StartStockUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "location_id": {
+                        "type": "string",
+                        "description": "One of your locations. The whole file is for it."
+                    },
+                    "file_name": {
+                        "type": "string",
+                        "description": "A CSV file.",
+                        "pattern": "\\.csv$",
+                        "maxLength": 150
+                    },
+                    "size_bytes": {
+                        "type": "integer",
+                        "description": "Up to 10 MB (10485760 bytes).",
+                        "minimum": 1,
+                        "maximum": 10485760
+                    }
+                },
+                "required": [
+                    "location_id",
+                    "file_name",
+                    "size_bytes"
+                ],
+                "title": "StartStockUploadRequest"
+            },
+            "StockFileLinkResource": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "url",
+                    "file_name",
+                    "expires_at"
+                ],
+                "title": "StockFileLinkResource"
+            },
+            "StockFileResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "SF-000012"
+                    },
+                    "location": {
+                        "type": "object",
+                        "description": "The name as it was then.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "file_name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "checking and saving: ask again after a few seconds. checked: waits for start. failed: when started_at is there, start saves the rest.\n| |\n|---|\n| `uploading` <br/>  |\n| `checking` <br/>  |\n| `checked` <br/>  |\n| `saving` <br/> Also while it waits for another file of the vendor. |\n| `saved` <br/>  |\n| `failed` <br/>  |\n| `cancelled` <br/>  |",
+                        "$ref": "#/components/schemas/StockFileStatus"
+                    },
+                    "waits_for": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Another file of your shop that is saved first.",
+                        "properties": {
+                            "number": {
+                                "type": "string"
+                            },
+                            "created_by_name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "created_by_name"
+                        ]
+                    },
+                    "rows": {
+                        "type": "integer",
+                        "description": "In the file, without the first one."
+                    },
+                    "counts": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "change: rows not saved yet. out_after: changed ones with nothing to sell afterwards.",
+                        "properties": {
+                            "change": {
+                                "type": "integer"
+                            },
+                            "up": {
+                                "type": "integer"
+                            },
+                            "down": {
+                                "type": "integer"
+                            },
+                            "first": {
+                                "type": "integer"
+                            },
+                            "sold_out": {
+                                "type": "integer"
+                            },
+                            "sell_again": {
+                                "type": "integer"
+                            },
+                            "levels": {
+                                "type": "integer"
+                            },
+                            "unchanged": {
+                                "type": "integer"
+                            },
+                            "left_out": {
+                                "type": "integer"
+                            },
+                            "look_again": {
+                                "type": "integer"
+                            },
+                            "out_after": {
+                                "type": "integer"
+                            },
+                            "saved": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "change",
+                            "up",
+                            "down",
+                            "first",
+                            "sold_out",
+                            "sell_again",
+                            "levels",
+                            "unchanged",
+                            "left_out",
+                            "look_again",
+                            "out_after",
+                            "saved"
+                        ]
+                    },
+                    "problem": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why it failed."
+                    },
+                    "has_file": {
+                        "type": "boolean"
+                    },
+                    "has_error_file": {
+                        "type": "boolean"
+                    },
+                    "created_by_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "checked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "started_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "location",
+                    "file_name",
+                    "status",
+                    "waits_for",
+                    "rows",
+                    "counts",
+                    "problem",
+                    "has_file",
+                    "has_error_file",
+                    "created_by_name",
+                    "created_at",
+                    "checked_at",
+                    "started_at",
+                    "finished_at"
+                ],
+                "title": "StockFileResource"
+            },
+            "StockFileRowResource": {
+                "type": "object",
+                "properties": {
+                    "line": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string",
+                        "description": "SKU or barcode, as written in the file."
+                    },
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null when you don't sell it at this location."
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StockFileRowStatus"
+                    },
+                    "written": {
+                        "type": "string",
+                        "description": "As written in the file."
+                    },
+                    "old_on_hand": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "When the file was checked. Null = never counted."
+                    },
+                    "new_on_hand": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Null = the number stays."
+                    },
+                    "sold_out": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "true: marked as sold out. false: on sale again. Null = no change."
+                    },
+                    "low_at": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The new low stock level; to is null for no warning. Null = no change.",
+                        "properties": {
+                            "to": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "to"
+                        ]
+                    },
+                    "look_again": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "moved: the number changed since the download. large: more than 500 on top.",
+                        "enum": [
+                            "moved",
+                            "large",
+                            null
+                        ]
+                    },
+                    "problem_column": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "problem": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "line",
+                    "sku",
+                    "product",
+                    "status",
+                    "written",
+                    "old_on_hand",
+                    "new_on_hand",
+                    "sold_out",
+                    "low_at",
+                    "look_again",
+                    "problem_column",
+                    "problem"
+                ],
+                "title": "StockFileRowResource"
+            },
+            "StockFileRowStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `left_out` <br/> Has a problem, so it is not saved. |\n| `unchanged` <br/>  |\n| `checked` <br/> Fine, waits to be saved. |\n| `saved` <br/>  |",
+                "enum": [
+                    "left_out",
+                    "unchanged",
+                    "checked",
+                    "saved"
+                ],
+                "title": "StockFileRowStatus"
+            },
+            "StockFileStatus": {
+                "type": "string",
+                "description": "uploading, checking, checked, saving, saved. A failed one can go on when it was started; cancelled = ended before anything was saved.\n| |\n|---|\n| `uploading` <br/>  |\n| `checking` <br/>  |\n| `checked` <br/>  |\n| `saving` <br/> Also while it waits for another file of the vendor. |\n| `saved` <br/>  |\n| `failed` <br/>  |\n| `cancelled` <br/>  |",
+                "enum": [
+                    "uploading",
+                    "checking",
+                    "checked",
+                    "saving",
+                    "saved",
+                    "failed",
+                    "cancelled"
+                ],
+                "title": "StockFileStatus"
+            },
+            "StockUploadResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Of the stock file."
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "SF-000012"
+                    },
+                    "method": {
+                        "type": "string",
+                        "const": "PUT"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Send the file itself as the body, without our access token."
+                    },
+                    "headers": {
+                        "type": "object",
+                        "properties": {
+                            "Content-Type": {
+                                "type": "string",
+                                "const": "text/csv"
+                            }
+                        },
+                        "required": [
+                            "Content-Type"
+                        ]
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "description": "5 minutes from now."
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "method",
+                    "url",
+                    "headers",
+                    "expires_at"
+                ],
+                "title": "StockUploadResource"
+            },
             "SubmitApplicationRequest": {
                 "type": "object",
                 "properties": {
@@ -8698,6 +11134,44 @@
                 ],
                 "title": "VendorApplicationStatus"
             },
+            "VendorGoodsResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "For Undo."
+                    },
+                    "listing_id": {
+                        "type": "string"
+                    },
+                    "pieces": {
+                        "type": "integer"
+                    },
+                    "sold_again": {
+                        "type": "boolean",
+                        "description": "It was marked as sold out and is on sale again."
+                    },
+                    "undone": {
+                        "type": "boolean"
+                    },
+                    "added_by_name": {
+                        "type": "string"
+                    },
+                    "added_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "listing_id",
+                    "pieces",
+                    "sold_again",
+                    "undone",
+                    "added_by_name",
+                    "added_at"
+                ],
+                "title": "VendorGoodsResource"
+            },
             "VendorLocationStatus": {
                 "type": "string",
                 "description": "Worked out from the row, never stored (VendorLocation::status).\n| |\n|---|\n| `setup` <br/> Hours, radius or delivery time are missing. |\n| `open` <br/> Switched on. It takes orders only inside its hours. |\n| `closed` <br/> Switched off by the vendor, or never switched on. |",
@@ -8707,6 +11181,81 @@
                     "closed"
                 ],
                 "title": "VendorLocationStatus"
+            },
+            "VendorMovementResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "description": "sale: packed for an order. return: came back. receive: new goods. adjust: the number was changed. The others only in our dark stores.\n| |\n|---|\n| `receive` <br/> Goods from a supplier (KAN-501). |\n| `sale` <br/> Packed for an order (KAN-503). |\n| `return` <br/> Came back from a customer and can be sold again. |\n| `damage` <br/>  |\n| `expiry` <br/>  |\n| `missing` <br/> Stolen or lost. |\n| `found` <br/>  |\n| `adjust` <br/> A typing mistake put right. |\n| `count` <br/> The difference of a stock count. |\n| `reversal` <br/> Takes an adjustment back. |",
+                        "$ref": "#/components/schemas/MovementType"
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "new_goods with pieces below 0 = taken back. store: by our staff.",
+                        "enum": [
+                            "by_hand",
+                            "file",
+                            "new_goods",
+                            "taken_off",
+                            "order",
+                            "store"
+                        ]
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Of the order or the file, like SF-000012."
+                    },
+                    "file_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pieces": {
+                        "type": "integer",
+                        "description": "Below 0 = went out."
+                    },
+                    "on_hand_after": {
+                        "type": "integer",
+                        "description": "On the shelf after it, in this store."
+                    },
+                    "store_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "One of our dark stores."
+                    },
+                    "by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Somebody of your shop. Null = KiranaMart."
+                    }
+                },
+                "required": [
+                    "id",
+                    "at",
+                    "type",
+                    "source",
+                    "number",
+                    "file_name",
+                    "pieces",
+                    "on_hand_after",
+                    "store_name",
+                    "by_name"
+                ],
+                "title": "VendorMovementResource"
             },
             "VendorPriceResource": {
                 "type": "object",
@@ -8926,6 +11475,35 @@
                 ],
                 "title": "VendorProfileResource"
             },
+            "VendorReservedResource": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "adjustment",
+                            "expired_batch"
+                        ]
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "Number of the order."
+                    },
+                    "pieces": {
+                        "type": "integer"
+                    },
+                    "since": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "number",
+                    "pieces",
+                    "since"
+                ],
+                "title": "VendorReservedResource"
+            },
             "VendorRole": {
                 "type": "string",
                 "description": "Fixed vendor portal roles (IAM-W6). Vendors can't make their own roles.   owner    one per vendor, made at vendor onboarding; manages staff, profile and locations. Owner change goes through support.   manager  orders, products and inventory; sees the staff list, profile and locations, and switches a location on or off.   packer   pick and pack only; no Staff, Profile or Locations page, lands on Orders.\n",
@@ -9016,6 +11594,221 @@
                     "updated_at"
                 ],
                 "title": "VendorStaffResource"
+            },
+            "VendorStockResource": {
+                "type": "object",
+                "properties": {
+                    "listing_id": {
+                        "type": "string"
+                    },
+                    "location_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null when your stock is in our dark stores. Names: GET /vendor/v1/partners/locations."
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "\"500 ml\""
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "thumb": {
+                                "type": "string"
+                            },
+                            "card": {
+                                "type": "string"
+                            },
+                            "full": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "thumb",
+                            "card",
+                            "full"
+                        ]
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "barcode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "description": "The first that fits. stopped: we took it off sale, the number can't be changed. not_counted: not on sale before its first number.\n| |\n|---|\n| `stopped` <br/> We took it off sale. The vendor can look, not change. |\n| `not_counted` <br/>  |\n| `paused` <br/> By the vendor, under Products. |\n| `sold_out` <br/> Marked by the vendor, whatever the number says. |\n| `out` <br/>  |\n| `low` <br/>  |\n| `in_stock` <br/>  |",
+                        "$ref": "#/components/schemas/VendorStockStatus"
+                    },
+                    "stopped_because": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "product",
+                            "pack_size",
+                            "brand",
+                            "category",
+                            "product_group",
+                            "drug_licence",
+                            null
+                        ]
+                    },
+                    "paused": {
+                        "type": "boolean",
+                        "description": "By you, under Products."
+                    },
+                    "has_price": {
+                        "type": "boolean",
+                        "description": "Without a price it does not go on sale either."
+                    },
+                    "on_hand": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "All pieces on the shelf. Null = never counted."
+                    },
+                    "reserved": {
+                        "type": "integer",
+                        "description": "Of these, promised to orders that are not packed yet."
+                    },
+                    "to_sell": {
+                        "type": "integer",
+                        "description": "Customers can buy so many. 0 while it is marked as sold out."
+                    },
+                    "sold_out": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Your sold out switch. Null = it is on sale.",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "by_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "by_name"
+                        ]
+                    },
+                    "low_at": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Low stock level. Null = no warning."
+                    },
+                    "stores": {
+                        "type": "array",
+                        "description": "Only for stock in our dark stores, A to Z.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "on_hand": {
+                                    "type": "integer"
+                                },
+                                "reserved": {
+                                    "type": "integer"
+                                },
+                                "to_sell": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "on_hand",
+                                "reserved",
+                                "to_sell"
+                            ]
+                        }
+                    },
+                    "changed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The last time the number changed."
+                    }
+                },
+                "required": [
+                    "listing_id",
+                    "location_id",
+                    "product_id",
+                    "product",
+                    "brand",
+                    "label",
+                    "detail",
+                    "image",
+                    "sku",
+                    "barcode",
+                    "status",
+                    "stopped_because",
+                    "paused",
+                    "has_price",
+                    "on_hand",
+                    "reserved",
+                    "to_sell",
+                    "sold_out",
+                    "low_at",
+                    "stores",
+                    "changed_at"
+                ],
+                "title": "VendorStockResource"
+            },
+            "VendorStockStatus": {
+                "type": "string",
+                "description": "What a vendor sees next to a product: the first one that fits.\n| |\n|---|\n| `stopped` <br/> We took it off sale. The vendor can look, not change. |\n| `not_counted` <br/>  |\n| `paused` <br/> By the vendor, under Products. |\n| `sold_out` <br/> Marked by the vendor, whatever the number says. |\n| `out` <br/>  |\n| `low` <br/>  |\n| `in_stock` <br/>  |",
+                "enum": [
+                    "stopped",
+                    "not_counted",
+                    "paused",
+                    "sold_out",
+                    "out",
+                    "low",
+                    "in_stock"
+                ],
+                "title": "VendorStockStatus"
             },
             "VendorTokensResource": {
                 "type": "object",

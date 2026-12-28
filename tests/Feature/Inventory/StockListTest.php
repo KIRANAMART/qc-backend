@@ -78,6 +78,7 @@ it('shows nothing of stores outside the scope', function (): void {
 });
 
 it('lists what the store keeps, with counts for the tabs', function (): void {
+    $this->freezeSecond();
     $store = priceStore();
     [$atta, $bread, $curd, $dal] = [packOf(name: 'Atta'), packOf(name: 'Bread'), packOf(name: 'Curd'), packOf(name: 'Dal')];
     stockWith($store, $atta, 20, 5);

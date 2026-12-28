@@ -24,7 +24,8 @@ final class CheckLedgerCommand extends Command
             return self::SUCCESS;
         }
         foreach (array_slice($wrong, 0, 50) as $row) {
-            $this->error("Stock item {$row['stock_item_id']} (store {$row['store_id']}, pack size {$row['pack_size_id']}): {$row['on_hand']} on hand, {$row['ledger']} in the ledger, {$row['batches']} in batches");
+            $place = $row['store_id'] === null ? "location of a vendor {$row['location_id']}" : "store {$row['store_id']}";
+            $this->error("Stock item {$row['stock_item_id']} ({$place}, pack size {$row['pack_size_id']}): {$row['on_hand']} on hand, {$row['ledger']} in the ledger, {$row['batches']} in batches");
         }
         report(new RuntimeException(count($wrong).' stock item(s) differ from their movements. First: '.json_encode($wrong[0])));
 

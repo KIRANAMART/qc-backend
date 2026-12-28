@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Contracts\Listings;
 
 /**
- * How many pieces of a vendor listing can be sold now. The Inventory module binds the real one (KAN-84); until then
+ * How many pieces of a vendor listing can be sold now. The Inventory module binds the real one (KAN-502), else
  * nothing was counted (NoListingStockYet). Whoever saves the first count also calls MarksListingsReady::stockCounted().
  */
 interface FindsListingStock

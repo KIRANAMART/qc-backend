@@ -79,6 +79,32 @@ return [
         'soon_days' => 7,
     ],
 
+    // What vendors type for their own locations (docs/vendor-stock.md). Not confirmed yet (KAN-498).
+    'vendor_stock' => [
+        // Of one product at one location.
+        'max_pieces' => 99_999,
+        // More than this on top of the old number: "is this right?"
+        'large_increase' => 500,
+        // Saved together.
+        'max_at_once' => 100,
+        'max_level' => 9999,
+        // New goods can be taken back with one button for so long.
+        'undo_minutes' => 15,
+        'files' => [
+            // Must be the disk of the catalog files; api and worker must see the same files.
+            'disk' => env('CATALOG_MEDIA_DISK', 'local'),
+            'max_rows' => 5000,
+            'max_bytes' => 10 * 1024 * 1024,
+            // Shelves change fast, so a check is not good for long.
+            'check_hours' => 1,
+            // One run of the job works so long and then lets others go first.
+            'work_seconds' => 40,
+            'link_minutes' => 5,
+            'keep_file_days' => 30,
+            'keep_list_days' => 90,
+        ],
+    ],
+
     // On the purchase order. Empty until the company is registered.
     'company' => [
         'legal_name' => env('COMPANY_LEGAL_NAME') ?: env('APP_NAME', 'KiranaMart'),

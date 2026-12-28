@@ -33,4 +33,11 @@ interface FindsListings
 
     /** @return list<string> ids of what the vendor sells the way it delivers now, A to Z and then in the order of the sizes */
     public function search(VendorShop $shop, ListingSearch $search): array;
+
+    /**
+     * The same listings in the same order, with whether they can be sold (KAN-502).
+     *
+     * @return array<string, ListingState> listing id => listing
+     */
+    public function states(VendorShop $shop, ListingSearch $search): array;
 }

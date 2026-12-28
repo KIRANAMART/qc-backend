@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property int $seq
  * @property string $stock_item_id
- * @property string $store_id
+ * @property string|null $store_id null = at a vendor's own location
  * @property string $city_id
  * @property string $pack_size_id
  * @property string $product_id
@@ -75,7 +75,7 @@ final class StockBatch extends Model implements BelongsToCityOrStore
         return $this->city_id;
     }
 
-    public function staffScopeStoreId(): string
+    public function staffScopeStoreId(): ?string
     {
         return $this->store_id;
     }
