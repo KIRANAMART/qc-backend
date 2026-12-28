@@ -17874,19 +17874,25 @@
                         "description": "Null = the default, for every category without its own limit."
                     },
                     "category_name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "max_discount_percent": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "changed_by_name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "changed_at": {
                         "type": "string"
                     },
                     "version": {
-                        "type": "string"
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -18210,14 +18216,20 @@
                         "description": "\"500 ml\""
                     },
                     "detail": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "description": "What else tells it apart, e.g. \"Kesar\"."
                     },
                     "sku": {
                         "type": "string"
                     },
                     "barcode": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "mrp_paise": {
                         "type": [
@@ -18227,17 +18239,24 @@
                         "description": "For loose items the highest price allowed."
                     },
                     "loose": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "price_rule": {
                         "type": "string",
-                        "description": "up_to_mrp | mrp_only | max_discount"
+                        "enum": [
+                            "up_to_mrp",
+                            "mrp_only",
+                            "max_discount"
+                        ]
                     },
                     "max_discount_percent": {
-                        "type": "string"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "active": {
-                        "type": "string",
+                        "type": "boolean",
                         "description": "False = hidden in the catalog."
                     },
                     "image": {

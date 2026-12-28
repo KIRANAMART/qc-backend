@@ -41,7 +41,7 @@ The main store is `STORES_MAIN_STORE` (a store code). Empty or unknown = the old
 
 ## Cache and speed
 
-`LoadRange` keeps the list of what is sold in a main category for 60 seconds (`CATALOG_RANGE_SECONDS`), per store, delivering vendor shops and open state. Orders, filters and counts use it, so they can be a minute old. Prices and stock on the cards are always read fresh. Nothing clears it.
+`LoadRange` keeps the list of what is sold in a main category for 60 seconds (`CATALOG_RANGE_SECONDS`), per store, delivering vendor shops and open state. Orders, filters and counts use it, so stock in them can be a minute old. Prices and stock on the cards are always read fresh. A changed price clears the lists of its store, vendor shop or city at once (`Contracts\StoreGoods\ClearsShopLists`, KAN-449); Inventory can do the same for stock (KAN-84).
 
 `ShopSpeedTest` checks a category page under 200 ms with 2,000 products of 2 sizes and 5 vendor shops.
 

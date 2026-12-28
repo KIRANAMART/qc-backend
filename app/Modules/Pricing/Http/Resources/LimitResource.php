@@ -24,10 +24,14 @@ final class LimitResource extends JsonResource
             'id' => $limit->id,
             /** @var string|null Null = the default, for every category without its own limit. */
             'category_id' => $limit->category_id,
+            /** @var string|null */
             'category_name' => $this->resource['category'],
+            /** @var int */
             'max_discount_percent' => $limit->max_discount_percent,
+            /** @var string|null */
             'changed_by_name' => $limit->updated_by_name,
             'changed_at' => $limit->updated_at->toIso8601String(),
+            /** @var int */
             'version' => $limit->version,
         ];
     }

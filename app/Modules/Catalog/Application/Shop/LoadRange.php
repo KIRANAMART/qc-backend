@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Everything sold at a place in one main category, sold out products too. Kept for a minute per store and delivering
- * vendor shops, so everybody in the same area shares it. Nothing clears it: price, stock and hidden products are at most
- * that old. The cards themselves are always read fresh (DescribeShopProducts).
+ * vendor shops, so everybody in the same area shares it. A changed price clears it (ShopListRounds); stock and hidden
+ * products are at most that old. The cards themselves are always read fresh (DescribeShopProducts).
  */
 final class LoadRange
 {
@@ -28,6 +28,7 @@ final class LoadRange
     public function __construct(
         private readonly FindsOffers $offers,
         private readonly PackSizesOnSale $onSale,
+        private readonly ShopListRounds $rounds,
         private readonly Repository $cache,
         private readonly int $seconds,
     ) {}
@@ -35,7 +36,7 @@ final class LoadRange
     /** @return list<RangeItem> newest product first */
     public function __invoke(Serviceability $place, CategoryTree $tree, Category $main): array
     {
-        return self::items($this->cache->remember(self::key($place, $main), $this->seconds,
+        return self::items($this->cache->remember($this->key($place, $main), $this->seconds,
             fn (): array => array_map(fn (RangeItem $item): array => $item->toArray(), $this->load($place, $tree->visibleIds($main)))));
     }
 
@@ -47,7 +48,7 @@ final class LoadRange
      */
     public function only(Serviceability $place, CategoryTree $tree, Category $main, array $products): array
     {
-        $kept = $this->cache->get(self::key($place, $main));
+        $kept = $this->cache->get($this->key($place, $main));
         if (! is_array($kept) && count($products) <= self::FEW) {
             return $this->load($place, $tree->visibleIds($main), array_keys($products));
         }
@@ -64,9 +65,9 @@ final class LoadRange
         return array_map(fn (array $row): RangeItem => new RangeItem(...$row), $rows);
     }
 
-    private static function key(Serviceability $place, Category $main): string
+    private function key(Serviceability $place, Category $main): string
     {
-        return "catalog.shop.range.v1.{$main->id}.".self::placeKey($place);
+        return "catalog.shop.range.v1.{$main->id}.".self::placeKey($place).".{$this->rounds->at($place)}";
     }
 
     /**

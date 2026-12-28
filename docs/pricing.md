@@ -14,7 +14,7 @@ Selling prices of our own stores and of vendors. Code: `app/Modules/Pricing`. Al
 
 No price = not on sale there. The shop reads prices through `Catalog\Contracts\StoreGoods\FindsStorePrices` and `Listings\FindsListingPrices`, which this module binds.
 
-**Every change** writes a history line and the outbox event `pricing.price_changed.v1` in the same transaction as the price. An event has up to 100 changes (`Contracts\Events\PriceChanged`). `pricing.price_history` is append-only: a database trigger refuses updates and deletes. The database also refuses a price above the MRP it was saved with.
+**Every change** writes a history line and the outbox event `pricing.price_changed.v1` in the same transaction as the price. An event has up to 100 changes (`Contracts\Events\PriceChanged`). After the commit the same code clears the shop lists through `Catalog\Contracts\StoreGoods\ClearsShopLists`, so customers see a new price at once; that does not wait for the outbox, which has no consumer yet. `pricing.price_history` is append-only: a database trigger refuses updates and deletes. The database also refuses a price above the MRP it was saved with.
 
 ## Which price a store has
 

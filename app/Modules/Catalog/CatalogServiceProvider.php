@@ -24,6 +24,7 @@ use App\Modules\Catalog\Application\Search\ListPopularWords;
 use App\Modules\Catalog\Application\Search\LoadSynonyms;
 use App\Modules\Catalog\Application\Shared\NameCatalogMasters;
 use App\Modules\Catalog\Application\Shop\LoadRange;
+use App\Modules\Catalog\Application\Shop\ShopListRounds;
 use App\Modules\Catalog\Application\StoreGoods\NoStorePricesYet;
 use App\Modules\Catalog\Application\StoreGoods\NoStoreStockYet;
 use App\Modules\Catalog\Application\VendorRequests\KeepPackPhotos;
@@ -37,6 +38,7 @@ use App\Modules\Catalog\Contracts\Masters\NamesCatalogMasters;
 use App\Modules\Catalog\Contracts\PackSizes\ChangesMrp;
 use App\Modules\Catalog\Contracts\PackSizes\FindsPackSizes;
 use App\Modules\Catalog\Contracts\Photos\KeepsPackPhotos;
+use App\Modules\Catalog\Contracts\StoreGoods\ClearsShopLists;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStorePrices;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
 use App\Modules\Catalog\Domain\Enums\FileJobKind;
@@ -81,6 +83,8 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         // What we sell ourselves (KAN-372). Inventory and Pricing bind the real two.
         $this->app->bindIf(FindsStoreStock::class, NoStoreStockYet::class);
         $this->app->bindIf(FindsStorePrices::class, NoStorePricesYet::class);
+        // Prices changed: customers see them at once (KAN-449).
+        $this->app->bind(ClearsShopLists::class, ShopListRounds::class);
         $this->app->tag([RemoveListingsOfLocation::class], CleansUpRemovedLocation::class);
         $this->app->when(CustomerCategoryCache::class)->needs('$seconds')->giveConfig('catalog.category_cache_seconds');
         $this->app->when(LoadRange::class)->needs('$seconds')->giveConfig('catalog.shop.range_seconds');

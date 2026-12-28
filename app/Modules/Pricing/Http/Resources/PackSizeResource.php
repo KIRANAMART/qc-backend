@@ -26,17 +26,20 @@ final class PackSizeResource extends JsonResource
             'product' => ['id' => $packSize->productId, 'number' => $packSize->productNumber, 'name' => $packSize->productName, 'brand' => $packSize->brandName],
             // "500 ml"
             'label' => $packSize->sizeLabel,
-            // What else tells it apart, e.g. "Kesar".
+            /** @var string|null What else tells it apart, e.g. "Kesar". */
             'detail' => $packSize->detail,
             'sku' => $packSize->sku,
+            /** @var string|null */
             'barcode' => $packSize->barcode,
             /** @var int|null For loose items the highest price allowed. */
             'mrp_paise' => $packSize->mrpPaise,
+            /** @var bool */
             'loose' => $packSize->loose,
-            // up_to_mrp | mrp_only | max_discount
+            /** @var 'up_to_mrp'|'mrp_only'|'max_discount' */
             'price_rule' => $packSize->priceRule,
+            /** @var int|null */
             'max_discount_percent' => $packSize->maxDiscountPercent,
-            // False = hidden in the catalog.
+            /** @var bool False = hidden in the catalog. */
             'active' => $packSize->active,
             /** @var array{thumb: string, card: string, full: string}|null */
             'image' => $picture,

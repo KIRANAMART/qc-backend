@@ -23,7 +23,7 @@ return [
         'keep_file_days' => 30,
         'keep_list_days' => 90,
         // The page in the admin web, for the email when a file is done.
-        'page_url' => env('PRICING_FILES_URL', 'http://localhost:3000/dashboard/pricing/price-lists/import'),
+        'page_url' => env('PRICING_FILES_URL', 'http://localhost:3000/dashboard/pricing/import'),
     ],
 
     // Fees, commission and cash on delivery (KAN-442). The amounts are in the database; staff change them.

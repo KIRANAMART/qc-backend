@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing\Application\History;
 
+use App\Modules\Catalog\Contracts\StoreGoods\ClearsShopLists;
 use App\Modules\Pricing\Application\Shared\Author;
 use App\Modules\Pricing\Contracts\Events\PriceChanged;
 use App\Modules\Pricing\Domain\Models\PriceChange;
 use App\Support\Outbox\RecordOutboxEvent;
 
-/** The history lines and the events of changed prices. Call it inside the transaction of the change. */
+/** The history lines and the events of changed prices, and the shop lists that must show them. Call it inside the transaction of the change. */
 final class RecordPriceChanges
 {
     private const CHUNK = 500;
 
-    public function __construct(private readonly RecordOutboxEvent $outbox) {}
+    public function __construct(
+        private readonly RecordOutboxEvent $outbox,
+        private readonly ClearsShopLists $lists,
+    ) {}
 
     /**
      * @param  list<array{store_id: string|null, listing_id: string|null, vendor_id: string|null, location_id: string|null, city_id: string|null, product_id: string, pack_size_id: string, old_price_paise: int|null, new_price_paise: int, mrp_paise: int, rule_id: string|null, rule_name: string|null, note: string|null}>  $changes
@@ -44,5 +48,15 @@ final class RecordPriceChanges
                 'old_price_paise' => $line['old_price_paise'], 'new_price_paise' => $line['new_price_paise'], 'mrp_paise' => $line['mrp_paise'], 'source' => $line['source'],
             ], $some)));
         }
+        $this->clearLists($moved);
+    }
+
+    /** @param  list<array<string, mixed>>  $moved */
+    private function clearLists(array $moved): void
+    {
+        $ids = fn (string $column, array $lines): array => array_values(array_unique(array_filter(array_column($lines, $column))));
+        // Without a store and a shop: a vendor that keeps its goods in our stores, with one price for the city.
+        $inOurStores = array_filter($moved, fn (array $line): bool => $line['store_id'] === null && $line['location_id'] === null);
+        $this->lists->clearAfterCommit($ids('store_id', $moved), $ids('location_id', $moved), $ids('city_id', $inOurStores));
     }
 }

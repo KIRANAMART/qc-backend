@@ -14,8 +14,8 @@ return [
 
     // Customer pages (KAN-372).
     'shop' => [
-        // How long the list of what is sold at a place is kept. Prices and stock in lists are at most this old; the
-        // cards themselves are read fresh.
+        // How long the list of what is sold at a place is kept. Stock in lists is at most this old; a new
+        // price clears the list, and the cards themselves are read fresh.
         'range_seconds' => (int) env('CATALOG_RANGE_SECONDS', 60),
     ],
 
