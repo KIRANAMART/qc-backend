@@ -6,6 +6,7 @@ namespace App\Modules\Inventory\Application\Shared;
 
 use App\Http\Api\ProblemException;
 use App\Modules\Inventory\Domain\Models\StockAdjustment;
+use App\Modules\Inventory\Domain\Models\StockBatch;
 use App\Modules\Inventory\Domain\Models\StockCount;
 use App\Modules\Inventory\Domain\Models\StockItem;
 
@@ -23,6 +24,16 @@ final class StockException extends ProblemException
         $reserved = $item->reserved > 0 ? " The other {$item->reserved} are reserved." : '';
 
         return new self(409, 'STOCK_NOT_AVAILABLE', "Only {$item->available()} can be taken out.{$reserved}", extensions: self::numbers($item));
+    }
+
+    public static function notInBatch(StockBatch $batch): self
+    {
+        return new self(409, 'BATCH_NOT_ENOUGH', "Only {$batch->pieces} pieces of this batch are left.", extensions: ['pieces' => $batch->pieces]);
+    }
+
+    public static function batchChangedByOthers(): self
+    {
+        return new self(409, 'BATCH_VERSION_CONFLICT', 'Somebody else changed this batch a moment ago. Nothing was saved. Load it again.');
     }
 
     public static function changedMeanwhile(StockItem $item): self

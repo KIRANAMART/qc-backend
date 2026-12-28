@@ -1,20 +1,21 @@
 # Stock (KAN-500, with KAN-528 to KAN-530)
 
-The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Not here: goods receipts and purchase orders (KAN-501), stock of vendors (KAN-502), orders (KAN-503).
+The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Suppliers, purchase orders, goods receipts and batches (KAN-501) are in [purchasing.md](purchasing.md). Not here: stock of vendors (KAN-502), orders (KAN-503).
 
 ## The numbers
 
 | Number | Meaning |
 |---|---|
 | `on_hand` | pieces in the store, always the sum of the movements |
-| `reserved` | of these, promised: an adjustment that waits for approval, later orders |
+| `reserved` | of these, promised: an adjustment that waits for approval, a batch past its last day to sell, later orders |
 | `available` | `on_hand - reserved`; only this is sold and shown to customers |
 
 - **Only `ChangeStock` writes them**, in one transaction with the movement and the event `inventory.stock_changed.v1` (the ticket's "stock.changed"). Lock the items first with `LockStock`; it always locks in the order of the ids, so two changes never wait for each other.
 - Nothing goes below 0, and never below what is reserved: row lock, then a check in the code (409 `STOCK_NOT_AVAILABLE`), then a check of the database.
 - `stock_movements` is append-only (trigger). A mistake gets a second movement.
-- `inventory:check-ledger` runs every night and reports a difference between stock and ledger. It never corrects one.
+- `inventory:check-ledger` runs every night and reports a difference between stock, ledger and batches. It never corrects one.
 - One event has up to 100 changes. Without `movement_id` only `reserved` changed. `was_available` 0 and `available` above 0 = back in stock.
+- Every piece belongs to a batch, and a movement has one batch: pieces out of two batches are two movements. Without a batch in the call, `ChangeStock` takes what ends first ([purchasing.md](purchasing.md)).
 - The shop reads the stock through `Catalog\Contracts\StoreGoods\FindsStoreStock`. Its lists are cleared at once when something is sold out or back.
 - `kept` = the store has this product in its range. "Stop keeping" needs 0 on hand; goods that come in switch it on again.
 - A row with a `vendor_id` belongs to a vendor (KAN-502). Everything here uses `StockItem::ours()`.
@@ -34,6 +35,7 @@ If stock should go down when the order is confirmed, KAN-503 calls `move($item, 
 ## Adjustments
 
 - `damaged`, `expired`, `missing` take out, `found` adds, `correction` (a typing mistake) does both and needs a note.
+- `batch_id` = pieces of this batch, for example expired ones (409 `BATCH_NOT_ENOUGH`). Empty = what ends first.
 - Value = buying cost of the store, else MRP, kept with the adjustment. **Above ₹2,000** (`INVENTORY_APPROVAL_ABOVE_PAISE`, not confirmed), or when nobody knows the value, it waits for somebody else. What it takes out is reserved meanwhile.
 - Nobody decides about their own one, except a super admin (audit action `adjustment.approved_own`).
 - `seen_on_hand` = the number on the screen; when it changed, 409 `STOCK_CHANGED` with the new one. `idempotency_key` = the same key again gives the same adjustment.
@@ -48,7 +50,7 @@ If stock should go down when the order is confirmed, KAN-503 calls `move($item, 
 
 ## Low stock
 
-At or below `reorder_level`, or nothing left to sell. Only active products that the store keeps. Suggested order = twice the level, minus available, minus on order. What is on order comes from `FindsPiecesOnOrder`: KAN-501 binds the real one, until then it is 0.
+At or below `reorder_level`, or nothing left to sell. Only active products that the store keeps. Suggested order = twice the level, minus available, minus on order. What is on order comes from the purchase orders that were sent.
 
 ## Endpoints, `/admin/v1/inventory`
 

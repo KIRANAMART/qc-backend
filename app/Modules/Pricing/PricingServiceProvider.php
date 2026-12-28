@@ -16,6 +16,7 @@ use App\Modules\Pricing\Application\Prices\FindBuyingCosts;
 use App\Modules\Pricing\Application\Prices\FindStorePrices;
 use App\Modules\Pricing\Application\Prices\FollowNewStores;
 use App\Modules\Pricing\Application\Prices\FollowPackSizes;
+use App\Modules\Pricing\Application\Prices\TakeInGoods;
 use App\Modules\Pricing\Application\Quotes\KeepQuotes;
 use App\Modules\Pricing\Application\Quotes\WorkOutQuote;
 use App\Modules\Pricing\Application\VendorPrices\FindListingPrices;
@@ -23,6 +24,7 @@ use App\Modules\Pricing\Application\VendorPrices\FollowListings;
 use App\Modules\Pricing\Contracts\Cod\FindsCashOnDelivery;
 use App\Modules\Pricing\Contracts\Commission\FindsCommissionRates;
 use App\Modules\Pricing\Contracts\Costs\FindsBuyingCosts;
+use App\Modules\Pricing\Contracts\Costs\TakesInGoods;
 use App\Modules\Pricing\Contracts\Coupons\ReleaseCoupon;
 use App\Modules\Pricing\Contracts\Coupons\ReserveCoupon;
 use App\Modules\Pricing\Contracts\Quotes\HoldsPrices;
@@ -45,6 +47,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->app->bind(FindsListingPrices::class, FindListingPrices::class);
         // For the value of stock (KAN-500).
         $this->app->bind(FindsBuyingCosts::class, FindBuyingCosts::class);
+        $this->app->bind(TakesInGoods::class, TakeInGoods::class);
         // For Orders and checkout (KAN-442).
         $this->app->bind(FindsCommissionRates::class, FindCommissionRates::class);
         $this->app->bind(FindsCashOnDelivery::class, FindCashOnDelivery::class);

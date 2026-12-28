@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property int $number
  * @property string $stock_item_id
+ * @property string|null $batch_id null = the batch that is sold first
  * @property string $store_id
  * @property string $city_id
  * @property string $pack_size_id

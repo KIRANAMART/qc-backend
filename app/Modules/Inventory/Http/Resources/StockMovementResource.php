@@ -39,8 +39,11 @@ final class StockMovementResource extends JsonResource
             'quantity' => $movement->quantity,
             // On hand after it.
             'balance_after' => $movement->balance_after,
-            /** @var array{type: string, id: string, number: string} What it belongs to: adjustment or count, later order and goods receipt. */
+            /** @var array{type: string, id: string, number: string} What it belongs to: adjustment, count or receipt, later order. */
             'reference' => ['type' => $movement->ref_type, 'id' => $movement->ref_id, 'number' => $movement->ref_number],
+            // The batch the pieces belong to. Null for movements before KAN-501, and without a number when nobody knows it.
+            'batch_id' => $movement->batch_id,
+            'batch_number' => $movement->batch_number,
             'actor_id' => $movement->actor_id,
             // Null = the system.
             'actor_name' => $movement->actor_name,

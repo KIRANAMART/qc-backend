@@ -16,6 +16,7 @@ use App\Modules\Catalog\Application\Listings\RemoveListingsOfLocation;
 use App\Modules\Catalog\Application\Media\EditsPictures;
 use App\Modules\Catalog\Application\PackSizes\ChangeMrp;
 use App\Modules\Catalog\Application\PackSizes\FindPackSizes;
+use App\Modules\Catalog\Application\PackSizes\FindSupplyFacts;
 use App\Modules\Catalog\Application\Products\CountProducts;
 use App\Modules\Catalog\Application\Products\CountsProducts;
 use App\Modules\Catalog\Application\Search\BlockedWords;
@@ -37,6 +38,7 @@ use App\Modules\Catalog\Contracts\Listings\MarksListingsReady;
 use App\Modules\Catalog\Contracts\Masters\NamesCatalogMasters;
 use App\Modules\Catalog\Contracts\PackSizes\ChangesMrp;
 use App\Modules\Catalog\Contracts\PackSizes\FindsPackSizes;
+use App\Modules\Catalog\Contracts\PackSizes\FindsSupplyFacts;
 use App\Modules\Catalog\Contracts\Photos\KeepsPackPhotos;
 use App\Modules\Catalog\Contracts\StoreGoods\ClearsShopLists;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStorePrices;
@@ -70,6 +72,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(ReadsProductForm::class, ProductFormReader::class);
         // Pack sizes for Pricing and Inventory (KAN-441).
         $this->app->bind(FindsPackSizes::class, FindPackSizes::class);
+        $this->app->bind(FindsSupplyFacts::class, FindSupplyFacts::class);
         $this->app->bind(ChangesMrp::class, ChangeMrp::class);
         $this->app->bind(NamesCatalogMasters::class, NameCatalogMasters::class);
         $this->app->bind(KeepsPackPhotos::class, KeepPackPhotos::class);

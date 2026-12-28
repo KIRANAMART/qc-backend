@@ -19,10 +19,10 @@ final class ReservedPiecesResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            // adjustment = it waits for an approval. Orders come later.
+            /** @var 'adjustment'|'expired_batch' adjustment = it waits for an approval | expired_batch = past its last day to sell. Orders come later. */
             'kind' => $this->resource->kind,
             'id' => $this->resource->refId,
-            // AD-000214
+            // AD-000214, or the number of the batch.
             'number' => $this->resource->refNumber,
             'pieces' => $this->resource->pieces,
             'since' => $this->resource->since->toIso8601String(),

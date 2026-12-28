@@ -4,27 +4,46 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventory;
 
+use App\Modules\Catalog\Contracts\PackSizes\FollowsPackSizes;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
+use App\Modules\Inventory\Application\Batches\PlanPicking;
 use App\Modules\Inventory\Application\LowStock\FindsPiecesOnOrder;
-use App\Modules\Inventory\Application\LowStock\NothingOnOrderYet;
+use App\Modules\Inventory\Application\PurchaseOrders\DrawsPurchaseOrders;
+use App\Modules\Inventory\Application\PurchaseOrders\EmailsPurchaseOrders;
+use App\Modules\Inventory\Application\PurchaseOrders\FindPiecesOnOrder;
 use App\Modules\Inventory\Application\Stock\FindStoreStock;
+use App\Modules\Inventory\Contracts\Batches\PlansPicking;
+use App\Modules\Inventory\Domain\Models\GoodsReceipt;
+use App\Modules\Inventory\Domain\Models\PurchaseOrder;
 use App\Modules\Inventory\Domain\Models\StockAdjustment;
+use App\Modules\Inventory\Domain\Models\StockBatch;
 use App\Modules\Inventory\Domain\Models\StockCount;
 use App\Modules\Inventory\Domain\Models\StockItem;
 use App\Modules\Inventory\Domain\Models\StockMovement;
+use App\Modules\Inventory\Infrastructure\Console\BlockExpiredCommand;
 use App\Modules\Inventory\Infrastructure\Console\CheckLedgerCommand;
+use App\Modules\Inventory\Infrastructure\Jobs\FollowShelfLife;
+use App\Modules\Inventory\Infrastructure\Notifications\EmailPurchaseOrders;
+use App\Modules\Inventory\Infrastructure\Pdf\PurchaseOrderPdf;
 use App\Support\Modules\ModuleServiceProvider;
 use Illuminate\Support\Facades\Route;
 
-/** Stock of our own stores: levels, the ledger, adjustments, counts and low stock (KAN-500, docs/stock.md). */
+/**
+ * Stock of our own stores: levels, the ledger, adjustments, counts and low stock (KAN-500, docs/stock.md), suppliers, purchase
+ * orders, goods receipts and batches (KAN-501, docs/purchasing.md).
+ */
 final class InventoryServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
         // Instead of the stand-in of the catalog.
         $this->app->bind(FindsStoreStock::class, FindStoreStock::class);
-        // Until purchase orders exist (KAN-501).
-        $this->app->bind(FindsPiecesOnOrder::class, NothingOnOrderYet::class);
+        $this->app->bind(FindsPiecesOnOrder::class, FindPiecesOnOrder::class);
+        $this->app->bind(DrawsPurchaseOrders::class, PurchaseOrderPdf::class);
+        $this->app->bind(EmailsPurchaseOrders::class, EmailPurchaseOrders::class);
+        // For orders (KAN-503).
+        $this->app->bind(PlansPicking::class, PlanPicking::class);
+        $this->app->tag([FollowShelfLife::class], FollowsPackSizes::class);
     }
 
     public function boot(): void
@@ -43,7 +62,18 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         Route::pattern('stock_count', "{$id}|[Ss][Cc]-[0-9]{1,9}");
         Route::bind('stock_count', fn (string $value): StockCount => StockCount::query()->where(self::idOrNumber($value))->firstOrFail());
 
-        $this->commands([CheckLedgerCommand::class]);
+        // PO-000046, GR-000037
+        Route::pattern('purchase_order', "{$id}|[Pp][Oo]-[0-9]{1,9}");
+        Route::bind('purchase_order', fn (string $value): PurchaseOrder => PurchaseOrder::query()->where(self::idOrNumber($value))->firstOrFail());
+        Route::pattern('goods_receipt', "{$id}|[Gg][Rr]-[0-9]{1,9}");
+        Route::bind('goods_receipt', fn (string $value): GoodsReceipt => GoodsReceipt::query()->where(self::idOrNumber($value))->firstOrFail());
+        Route::pattern('receipt_line', $id);
+        // Whose cities are looked at in Application\Suppliers\SuppliersInScope: a supplier can have several.
+        Route::pattern('supplier', $id);
+        Route::pattern('stock_batch', $id);
+        Route::bind('stock_batch', fn (string $value): StockBatch => StockBatch::query()->whereIn('stock_item_id', StockItem::ours()->select('id'))->findOrFail(strtolower($value)));
+
+        $this->commands([CheckLedgerCommand::class, BlockExpiredCommand::class]);
     }
 
     protected function moduleName(): string

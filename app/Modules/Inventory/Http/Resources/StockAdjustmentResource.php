@@ -29,6 +29,8 @@ final class StockAdjustmentResource extends JsonResource
             'number' => $adjustment->displayNumber(),
             // As it is now.
             'stock_item' => new StockItemResource($this->resource->stock),
+            // Null = pieces went out of the batches that end first.
+            'batch_id' => $adjustment->batch_id,
             /** @var AdjustmentReason damaged | expired | missing | found | correction */
             'reason' => $adjustment->reason,
             // Below 0 = taken out.

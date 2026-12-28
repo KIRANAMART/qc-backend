@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
- * The only place that changes on_hand and reserved. In one transaction with whatever caused it: the stock item, a line in the
- * ledger for each change of on_hand, and the event stock_changed. Lock the items first with LockStock.
+ * The only place that changes on_hand and reserved. In one transaction with whatever caused it: the stock item, its batches, a
+ * line in the ledger for each batch whose pieces changed, and the event stock_changed. Lock the items first with LockStock.
  *
  * It does not decide when goods of an order leave the shelf: the caller picks reserve(), free() or move() (docs/stock.md).
  */
@@ -35,39 +35,50 @@ final class ChangeStock
         }
         $now = now();
         $movements = $events = $stores = [];
+        $batches = new ItemBatches($changes);
         foreach ($changes as $change) {
             $item = $change->item;
-            $before = $item->available();
+            $available = $item->available();
             [$onHand, $reserved] = [$item->on_hand + $change->onHand, $item->reserved + $change->reserved];
             if ($reserved < 0 || ($change->onHand !== 0) !== ($change->source !== null)) {
                 throw new LogicException('Freed more than was reserved, or a movement without a source.');
             }
-            if ($onHand < 0 || $reserved > $onHand) {
-                throw StockException::notAvailable($item);
-            }
             if ($change->onHand === 0 && $change->reserved === 0) {
                 continue;
             }
+            $parts = $change->onHand === 0 ? [] : $batches->split($change);
+            // Out of a batch that is too old, the pieces that nobody could buy any more go first. They were reserved too.
+            $unblocked = $change->batchId === null || $change->onHand >= 0 ? 0 : max(0, min($parts[0][0]->blocked, -$change->onHand + $change->reserved));
+            if ($onHand < 0 || $reserved - $unblocked > $onHand) {
+                throw StockException::notAvailable($item);
+            }
 
             // Goods that come in bring a product back that the store had stopped keeping.
-            $item->fill(['on_hand' => $onHand, 'reserved' => $reserved, 'kept' => $item->kept || $change->onHand > 0, 'stock_changed_at' => $now])->save();
+            $before = $item->on_hand;
+            $item->fill(['on_hand' => $onHand, 'reserved' => $reserved - $unblocked, 'kept' => $item->kept || $change->onHand > 0, 'stock_changed_at' => $now])->save();
             $place = ['store_id' => $item->store_id, 'vendor_id' => $item->vendor_id, 'product_id' => $item->product_id, 'pack_size_id' => $item->pack_size_id];
-            $id = null;
-            if ($change->source !== null) {
+            $numbers = ['on_hand' => $onHand, 'reserved' => $item->reserved, 'available' => $item->available(), 'was_available' => $available];
+            if ($change->blocked !== 0) {
+                $batches->block($change);
+            }
+            if ($change->source === null) {
+                $events[] = [...$place, 'movement_id' => null, 'movement_type' => null, 'quantity' => 0, ...$numbers];
+            }
+            // One line in the ledger for each batch. The event has the numbers after all of them.
+            foreach ($parts as [$batch, $pieces]) {
+                $batch->fill(['pieces' => $batch->pieces + $pieces, 'blocked' => $batch->blocked - $unblocked])->save();
                 $id = (new StockMovement)->newUniqueId();
                 $movements[] = [
                     ...$place, 'id' => $id, 'stock_item_id' => $item->id, 'city_id' => $item->city_id, 'type' => $change->source->type->value,
-                    'quantity' => $change->onHand, 'balance_after' => $onHand, 'ref_type' => $change->source->refType, 'ref_id' => $change->source->refId,
+                    'quantity' => $pieces, 'balance_after' => $before += $pieces, 'batch_id' => $batch->id, 'batch_number' => $batch->batch_number,
+                    'ref_type' => $change->source->refType, 'ref_id' => $change->source->refId,
                     'ref_number' => $change->source->refNumber, 'actor_id' => $change->source->actorId, 'actor_name' => $change->source->actorName,
                     'approved_by_name' => $change->source->approvedByName, 'note' => $change->source->note, 'created_at' => $now,
                 ];
+                $events[] = [...$place, 'movement_id' => $id, 'movement_type' => $change->source->type->value, 'quantity' => $pieces, ...$numbers];
             }
-            $events[] = [
-                ...$place, 'movement_id' => $id, 'movement_type' => $change->source?->type->value, 'quantity' => $change->onHand,
-                'on_hand' => $onHand, 'reserved' => $reserved, 'available' => $item->available(), 'was_available' => $before,
-            ];
             // The shop keeps its lists for a minute. Only sold out and back in stock can't wait for that.
-            if (($before > 0) !== ($item->available() > 0)) {
+            if (($available > 0) !== ($item->available() > 0)) {
                 $stores[$item->store_id] = $item->store_id;
             }
         }

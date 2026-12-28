@@ -16,6 +16,8 @@ final class CreateAdjustmentRequest extends InventoryRequest
     {
         return [
             'stock_item_id' => ['required', 'ulid'],
+            // Of this stock item (KAN-501). Default: pieces go out of the batches that end first, and come into the one without a date.
+            'batch_id' => ['sometimes', 'nullable', 'ulid'],
             // damaged, expired and missing take pieces out, found adds them. correction = a typing mistake, both ways.
             'reason' => ['required', Rule::enum(AdjustmentReason::class)],
             // Pieces, always above 0.
@@ -44,6 +46,6 @@ final class CreateAdjustmentRequest extends InventoryRequest
         $pieces = (int) $this->validated('quantity');
 
         return new NewAdjustment((string) $this->id('stock_item_id'), $reason, $adds ? $pieces : -$pieces, $this->text('note'),
-            (int) $this->validated('seen_on_hand'), (string) $this->validated('idempotency_key'));
+            (int) $this->validated('seen_on_hand'), (string) $this->validated('idempotency_key'), $this->id('batch_id'));
     }
 }

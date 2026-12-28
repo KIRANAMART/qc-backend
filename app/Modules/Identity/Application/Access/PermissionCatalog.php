@@ -51,6 +51,7 @@ final class PermissionCatalog
             'overview' => 'Stock Overview', 'inward' => 'Stock Inward (GRN)', 'batches' => 'Batches and Expiry',
             'adjustments' => 'Stock Adjustment', 'ledger' => 'Movement Ledger', 'alerts' => 'Low Stock Alerts',
             'transfers' => 'Stock Transfer', 'audits' => 'Cycle Count and Audit', 'purchase-orders' => 'Purchase Orders',
+            'suppliers' => 'Suppliers',
         ]],
         'stores' => ['title' => 'Stores', 'actions' => ['view', 'create', 'edit', 'delete'], 'entries' => [
             'cities' => 'Cities', 'list' => 'Dark Stores', 'area' => 'Service Area', 'timings' => 'Store Timings',

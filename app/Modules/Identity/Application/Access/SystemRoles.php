@@ -54,7 +54,7 @@ final class SystemRoles
                 'patterns' => ['dashboard.overview.view', 'dashboard.live-orders.view', 'dashboard.store-health.view',
                     'orders.list.*', 'orders.detail.*', 'orders.status-update.*', 'orders.missing-items.*',
                     'orders.returns.*', 'inventory.*', 'stores.list.view', 'stores.timings.*', 'stores.staff.*', 'reports.orders.*',
-                    'reports.inventory.*', '!*.approve'],
+                    'reports.inventory.*', '!inventory.suppliers.create', '!inventory.suppliers.edit', '!inventory.suppliers.delete', '!*.approve'],
             ],
             'support' => [
                 'name' => 'Support',

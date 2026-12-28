@@ -21,7 +21,7 @@ final class CreateAdjustmentController
      * Worth up to the limit it is saved at once. Above it (see approval_above_paise of the stock item) it has the status
      * waiting until somebody else decides, and what it takes out can't be sold meanwhile. 409: STOCK_CHANGED when on_hand is
      * not seen_on_hand any more, STOCK_NOT_AVAILABLE when it takes out more than is available (both with the new numbers),
-     * IDEMPOTENCY_KEY_REUSED. Needs permission inventory.adjustments.create.
+     * BATCH_NOT_ENOUGH, IDEMPOTENCY_KEY_REUSED. Needs permission inventory.adjustments.create.
      *
      * @status 201
      */

@@ -38,4 +38,50 @@ return [
         'product_days' => 30,
         'product_max_days' => 366,
     ],
+
+    // Suppliers, purchase orders and goods receipts (docs/purchasing.md). None of the numbers is confirmed yet (KAN-497).
+    'suppliers' => [
+        'payment_days' => [0, 7, 15, 30, 45],
+        'max_lead_days' => 30,
+        // "Licence ends soon"
+        'licence_soon_days' => 30,
+        // Bought, delivered and late deliveries on the page of a supplier.
+        'numbers_days' => 90,
+    ],
+
+    'purchase_orders' => [
+        // With GST. Above it, somebody with the permission to approve has to send it.
+        'approval_above_paise' => (int) env('INVENTORY_PO_APPROVAL_ABOVE_PAISE', 2_500_000),
+        'max_lines' => 200,
+        'max_pieces' => 9999,
+        'max_days_ahead' => 60,
+        'max_days' => 90,
+        // "Price is unusual" next to the last one.
+        'unusual_price_percent' => 10,
+    ],
+
+    'receipts' => [
+        // More than ordered may be kept up to this part of the order, rounded up.
+        'extra_percent' => 10,
+        // A best before date may be this much later than today plus the shelf life.
+        'date_slack_days' => 31,
+        // For goods whose shelf life the catalog does not know.
+        'max_days_ahead' => 3650,
+        'max_batches_per_line' => 10,
+        'max_days' => 90,
+    ],
+
+    'batches' => [
+        // The last day to sell is this part of the shelf life before the best before date, at most so many days.
+        'shelf_life_percent' => 30,
+        'max_days_before_expiry' => 45,
+        // "Ends soon", first choice of the screen.
+        'soon_days' => 7,
+    ],
+
+    // On the purchase order. Empty until the company is registered.
+    'company' => [
+        'legal_name' => env('COMPANY_LEGAL_NAME') ?: env('APP_NAME', 'KiranaMart'),
+        'gstin' => env('COMPANY_GSTIN') ?: null,
+    ],
 ];

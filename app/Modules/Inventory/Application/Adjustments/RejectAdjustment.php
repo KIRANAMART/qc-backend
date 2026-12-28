@@ -6,6 +6,7 @@ namespace App\Modules\Inventory\Application\Adjustments;
 
 use App\Modules\Identity\Contracts\CurrentStaffMember;
 use App\Modules\Identity\Contracts\RecordAudit;
+use App\Modules\Inventory\Application\Batches\BlockOverdue;
 use App\Modules\Inventory\Application\Stock\ChangeStock;
 use App\Modules\Inventory\Application\Stock\LockStock;
 use App\Modules\Inventory\Application\Stock\StockChange;
@@ -20,6 +21,7 @@ final class RejectAdjustment
         private readonly LockAdjustment $adjustments,
         private readonly LockStock $lock,
         private readonly ChangeStock $change,
+        private readonly BlockOverdue $blockOverdue,
         private readonly CurrentStaffMember $staff,
         private readonly RecordAudit $audit,
     ) {}
@@ -29,11 +31,15 @@ final class RejectAdjustment
         return DB::transaction(function () use ($id, $reason): StockAdjustment {
             $adjustment = $this->adjustments->toDecide($id);
             if ($adjustment->heldPieces() > 0) {
-                ($this->change)([StockChange::free($this->lock->one($adjustment->stock_item_id), $adjustment->heldPieces())]);
+                $item = $this->lock->one($adjustment->stock_item_id);
+                ($this->change)([StockChange::free($item, $adjustment->heldPieces())]);
             }
             $adjustment->update([
                 'status' => AdjustmentStatus::Rejected, 'decided_by_id' => $this->staff->id(), 'decided_by_name' => $this->staff->name(), 'decided_at' => now(), 'decision_note' => $reason,
             ]);
+            if (isset($item)) {
+                ($this->blockOverdue)([$item]);
+            }
             $this->audit->record('inventory', 'adjustment.rejected', 'stock_adjustment', $adjustment->id,
                 ['status' => AdjustmentStatus::Waiting->value], ['status' => AdjustmentStatus::Rejected->value, 'number' => $adjustment->displayNumber()], $reason, cityId: $adjustment->city_id, storeId: $adjustment->store_id);
 

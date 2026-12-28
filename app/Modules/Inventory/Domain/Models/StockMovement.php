@@ -31,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $actor_name
  * @property string|null $approved_by_name
  * @property string|null $note
+ * @property string|null $batch_id null = older than batches
+ * @property string|null $batch_number
  * @property Carbon $created_at
  */
 final class StockMovement extends Model implements BelongsToCityOrStore
