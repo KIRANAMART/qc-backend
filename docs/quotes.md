@@ -81,7 +81,7 @@ Send the prices the customer saw last (`seen_price_paise` per item, and `seen_fe
 | Method and path | What |
 |---|---|
 | `GET /prices?pack_size_ids[]=` | prices of up to 100 pack sizes; place as on the shop pages |
-| `POST /quotes` | the bill; 100 items, 99 of each. Always 200 |
+| `POST /quotes` | the bill; 100 items, 10 of each (`SHOP_MAX_PER_ORDER`, [availability.md](availability.md)). Always 200 |
 | `GET /quotes/{id}` | a bill that is kept, or 409 `PRICE_QUOTE_EXPIRED` |
 
 The place comes in the header `X-Delivery-Location`; without it the prices and fees of the main store count and nothing can be ordered. A wrong coupon code counts for the limit of 10 in 10 minutes (429 `COUPON_TOO_MANY_TRIES`), so take an unknown code out of the cart.

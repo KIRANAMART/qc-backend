@@ -8,7 +8,7 @@ use App\Modules\Inventory\Application\Stock\ListReservedPieces;
 use App\Modules\Inventory\Application\Stock\ReservedPieces;
 use App\Modules\Inventory\Domain\Models\StockItem;
 
-/** GET /vendor/v1/inventory/stock/{listing}/reserved: which orders hold the pieces. The orders come with KAN-503, through ListReservedPieces. */
+/** GET /vendor/v1/inventory/stock/{listing}/reserved: which orders hold the pieces. */
 final class ListVendorReserved
 {
     public function __construct(

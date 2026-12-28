@@ -60,6 +60,9 @@ return [
         // Upload links for photos of product requests, per vendor user: route middleware throttle:catalog.request-photos
         'vendor_request_photos_per_hour' => (int) env('RATE_LIMIT_VENDOR_REQUEST_PHOTOS_PER_HOUR', 200),
 
+        // "Notify me" when a product is back, on and off: throttle:inventory.stock-alerts
+        'stock_alerts_per_minute' => (int) env('RATE_LIMIT_STOCK_ALERTS_PER_MINUTE', 20),
+
         // Search suggestions while typing, next to the limit of all other customer calls: throttle:catalog.suggestions
         'suggestions_per_minute' => (int) env('RATE_LIMIT_SUGGESTIONS_PER_MINUTE', 60),
     ],

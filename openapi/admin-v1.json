@@ -28000,8 +28000,10 @@
                 "properties": {
                     "kind": {
                         "type": "string",
-                        "description": "adjustment = it waits for an approval | expired_batch = past its last day to sell. Orders come later.",
+                        "description": "order = confirmed, not packed | payment = the customer is paying | adjustment = it waits for an approval | expired_batch = past its last day to sell.",
                         "enum": [
+                            "order",
+                            "payment",
                             "adjustment",
                             "expired_batch"
                         ]
@@ -28011,7 +28013,7 @@
                     },
                     "number": {
                         "type": "string",
-                        "description": "AD-000214, or the number of the batch."
+                        "description": "Of the order, AD-000214, or the number of the batch."
                     },
                     "pieces": {
                         "type": "integer"

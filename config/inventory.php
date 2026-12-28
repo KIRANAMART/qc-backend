@@ -105,6 +105,34 @@ return [
         ],
     ],
 
+    // What customers see and can order (docs/availability.md). None of the numbers is confirmed yet (KAN-499).
+    'shop' => [
+        // "Only 5 left" from here down. Above it customers get no number.
+        'few_from' => 5,
+        // Of one pack size from one seller, for all products. The bill has the same limit (config/pricing.php).
+        'max_per_order' => (int) env('SHOP_MAX_PER_ORDER', 10),
+        // For one question.
+        'max_sizes' => 100,
+    ],
+
+    'orders' => [
+        // So long the pieces are kept while the customer pays. Doc 08 says 10.
+        'hold_minutes' => (int) env('INVENTORY_HOLD_MINUTES', 15),
+    ],
+
+    // "Notify me" when a product is back.
+    'alerts' => [
+        'max_open' => 30,
+        'days' => 30,
+        // After a restock we look again before anybody gets a message, so a typing mistake sends nothing.
+        'wait_minutes' => 10,
+        // In India.
+        'from_hour' => 9,
+        'until_hour' => 21,
+        // Finished ones, in the list of the customer.
+        'keep_days' => 7,
+    ],
+
     // On the purchase order. Empty until the company is registered.
     'company' => [
         'legal_name' => env('COMPANY_LEGAL_NAME') ?: env('APP_NAME', 'KiranaMart'),

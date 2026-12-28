@@ -12,4 +12,7 @@ interface CurrentCustomer
 
     /** +91XXXXXXXXXX, confirmed by OTP. Null for guests and for accounts without a confirmed mobile. */
     public function verifiedPhone(): ?string;
+
+    /** Null for guests and for accounts without a confirmed email (KAN-503). */
+    public function verifiedEmail(): ?string;
 }

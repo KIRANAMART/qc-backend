@@ -8,15 +8,25 @@ use App\Modules\Catalog\Contracts\Listings\FindsListingStock;
 use App\Modules\Catalog\Contracts\Listings\FollowsListings;
 use App\Modules\Catalog\Contracts\PackSizes\FollowsPackSizes;
 use App\Modules\Catalog\Contracts\StoreGoods\FindsStoreStock;
+use App\Modules\Inventory\Application\Availability\CheckLines;
 use App\Modules\Inventory\Application\Batches\PlanPicking;
 use App\Modules\Inventory\Application\LowStock\FindsPiecesOnOrder;
 use App\Modules\Inventory\Application\PurchaseOrders\DrawsPurchaseOrders;
 use App\Modules\Inventory\Application\PurchaseOrders\EmailsPurchaseOrders;
 use App\Modules\Inventory\Application\PurchaseOrders\FindPiecesOnOrder;
+use App\Modules\Inventory\Application\Reservations\CommitReservation;
+use App\Modules\Inventory\Application\Reservations\PackReservation;
+use App\Modules\Inventory\Application\Reservations\ReleaseReservation;
+use App\Modules\Inventory\Application\Reservations\ReserveForOrder;
 use App\Modules\Inventory\Application\Stock\FindStoreStock;
 use App\Modules\Inventory\Application\VendorStock\FindListingStock;
 use App\Modules\Inventory\Application\VendorStock\FollowListings;
 use App\Modules\Inventory\Contracts\Batches\PlansPicking;
+use App\Modules\Inventory\Contracts\Stock\CheckAvailability;
+use App\Modules\Inventory\Contracts\Stock\CommitStock;
+use App\Modules\Inventory\Contracts\Stock\PackStock;
+use App\Modules\Inventory\Contracts\Stock\ReleaseStock;
+use App\Modules\Inventory\Contracts\Stock\ReserveStock;
 use App\Modules\Inventory\Domain\Models\GoodsReceipt;
 use App\Modules\Inventory\Domain\Models\PurchaseOrder;
 use App\Modules\Inventory\Domain\Models\StockAdjustment;
@@ -26,7 +36,10 @@ use App\Modules\Inventory\Domain\Models\StockItem;
 use App\Modules\Inventory\Domain\Models\StockMovement;
 use App\Modules\Inventory\Infrastructure\Console\BlockExpiredCommand;
 use App\Modules\Inventory\Infrastructure\Console\CheckLedgerCommand;
+use App\Modules\Inventory\Infrastructure\Console\CleanUpAlertsCommand;
 use App\Modules\Inventory\Infrastructure\Console\CleanUpStockFilesCommand;
+use App\Modules\Inventory\Infrastructure\Console\ReleaseUnpaidCommand;
+use App\Modules\Inventory\Infrastructure\Console\SendStockAlertsCommand;
 use App\Modules\Inventory\Infrastructure\Jobs\FollowShelfLife;
 use App\Modules\Inventory\Infrastructure\Notifications\EmailPurchaseOrders;
 use App\Modules\Inventory\Infrastructure\Pdf\PurchaseOrderPdf;
@@ -36,6 +49,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Stock of our own stores: levels, the ledger, adjustments, counts and low stock (KAN-500, docs/stock.md), suppliers, purchase
  * orders, goods receipts and batches (KAN-501, docs/purchasing.md). Stock of vendors with their CSV files (KAN-502, docs/vendor-stock.md).
+ * Pieces for orders, stock in the shop and "Notify me" (KAN-503, docs/availability.md).
  */
 final class InventoryServiceProvider extends ModuleServiceProvider
 {
@@ -47,7 +61,12 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->app->bind(FindsPiecesOnOrder::class, FindPiecesOnOrder::class);
         $this->app->bind(DrawsPurchaseOrders::class, PurchaseOrderPdf::class);
         $this->app->bind(EmailsPurchaseOrders::class, EmailPurchaseOrders::class);
-        // For orders (KAN-503).
+        // For the cart and orders (docs/availability.md).
+        $this->app->bind(CheckAvailability::class, CheckLines::class);
+        $this->app->bind(ReserveStock::class, ReserveForOrder::class);
+        $this->app->bind(CommitStock::class, CommitReservation::class);
+        $this->app->bind(ReleaseStock::class, ReleaseReservation::class);
+        $this->app->bind(PackStock::class, PackReservation::class);
         $this->app->bind(PlansPicking::class, PlanPicking::class);
         $this->app->tag([FollowShelfLife::class], FollowsPackSizes::class);
         $this->app->tag([FollowListings::class], FollowsListings::class);
@@ -83,10 +102,13 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         // Whose vendor it is, is looked at in Application\VendorStock and Application\StockFiles\OwnStockFiles.
         Route::pattern('listing', $id);
         Route::pattern('addition', $id);
+        // Whose it is, is looked at in Application\Alerts\TurnOffAlert.
+        Route::pattern('stock_alert', $id);
         // SF-000012
         Route::pattern('stock_file', "{$id}|[Ss][Ff]-[0-9]{1,9}");
 
-        $this->commands([CheckLedgerCommand::class, CleanUpStockFilesCommand::class, BlockExpiredCommand::class]);
+        $this->commands([CheckLedgerCommand::class, CleanUpStockFilesCommand::class, BlockExpiredCommand::class,
+            ReleaseUnpaidCommand::class, SendStockAlertsCommand::class, CleanUpAlertsCommand::class]);
     }
 
     protected function moduleName(): string

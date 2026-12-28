@@ -41,7 +41,7 @@ draft -> sent -> partly_received -> closed
 ## Batches
 
 - A batch = pieces of one product in one store with the same number, date, MRP and cost. `stock_items.on_hand` = sum of its batches; `inventory:check-ledger` checks it.
-- **First expired, first out**: `StockBatch::firstOut()` is the only order. Pieces without a date go last. `Contracts\Batches\PlansPicking` tells the packer which batches to take (KAN-86, KAN-503).
+- **First expired, first out**: `StockBatch::firstOut()` is the only order. Pieces without a date go last. `Contracts\Batches\PlansPicking` tells the packer which batches to take (KAN-86).
 - **Last day to sell** (`SellUntil`, not confirmed) = best before minus 30% of the shelf life, at most 45 days. When the catalog corrects the shelf life, a job moves it.
 - After that day the pieces are `blocked`: still on hand, not for sale. `inventory:block-expired` does it at 00:05 Indian time, and every change of a date does it at once. Pieces that are promised to orders are not taken away. Staff take blocked pieces off the shelf with an adjustment `expired` and the `batch_id`.
 - Stock from before batches, and pieces found in a count, are in one batch without number and date per product (tab `no_date`). `PATCH batches/{id}` gives dates, also to a part of the pieces: that part becomes a batch of its own. No movement, but an audit entry with the reason.

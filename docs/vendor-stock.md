@@ -42,7 +42,7 @@ View needs `inventory.view`, changes need `inventory.manage`; owners and manager
 | `POST /stock/{listing}/mark-sold-out`, `/sell-again` | the switch. Twice changes nothing |
 | `POST /stock/{listing}/add` | new goods on top, once per `idempotency_key`; `sell_again` also takes the sold out mark away |
 | `POST /additions/{id}/undo` | takes new goods back, for 15 minutes |
-| `GET /stock/{listing}/reserved` | which orders hold the pieces; empty until KAN-503 |
+| `GET /stock/{listing}/reserved` | which orders hold the pieces |
 | `GET /stock/{listing}/history` | the ledger of one product, newest first |
 | `GET /low-stock` | low, out and sold out products, the emptiest first |
 | `GET /stock/download`, `/download-size` | the stock of one location as CSV |
@@ -99,5 +99,5 @@ Files are on the disk of the catalog files (`CATALOG_MEDIA_DISK`); the job runs 
 ## For other modules
 
 - **Shop, cart:** `Catalog\Contracts\Listings\FindsListingStock` is bound here. In our stores a vendor's product is only offered where its goods are.
-- **Orders (KAN-503):** reserve, free and pack with `ChangeStock` like our own goods; lock the item by `listing_id` (own location) or `listing_id` + `store_id`. Add the orders to `ListReservedPieces`, and the vendor sees them too.
+- **Orders:** the contracts of [availability.md](availability.md) take goods of vendors like our own, by `listing_id` (own location) or `listing_id` + `store_id`.
 - **Event** `inventory.stock_changed.v1`: `store_id` is `null` for own locations, then `location_id` is there; `listing_id` for all goods of vendors.

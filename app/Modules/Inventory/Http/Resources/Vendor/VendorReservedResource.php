@@ -19,6 +19,7 @@ final class VendorReservedResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            /** @var 'order'|'payment'|'adjustment'|'expired_batch' order = confirmed, not packed | payment = the customer is paying. */
             'kind' => $this->resource->kind,
             // Number of the order.
             'number' => $this->resource->refNumber,

@@ -39,6 +39,13 @@ Schedule::command('pricing:clean-up')->hourlyAt(35)->onOneServer()->withoutOverl
 // Batches past their last day to sell go off sale (KAN-501).
 Schedule::command('inventory:block-expired')->dailyAt('00:05')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
 
+// Orders nobody paid in time give their pieces back, 15 minutes after they were placed (KAN-537).
+Schedule::command('inventory:release-unpaid')->everyMinute()->onOneServer()->withoutOverlapping(10);
+
+// "Notify me": who asked for a product that is back in stock (KAN-538).
+Schedule::command('inventory:send-stock-alerts')->everyMinute()->onOneServer()->withoutOverlapping(10);
+Schedule::command('inventory:clean-up-alerts')->dailyAt('03:30')->timezone('Asia/Kolkata')->onOneServer()->withoutOverlapping();
+
 // Old stock files of vendors, and those a dead worker left behind (KAN-502).
 Schedule::command('inventory:clean-up-files')->hourlyAt(50)->onOneServer()->withoutOverlapping();
 

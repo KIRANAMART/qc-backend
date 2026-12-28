@@ -1054,6 +1054,227 @@
                 }
             }
         },
+        "/inventory/availability": {
+            "get": {
+                "operationId": "customer.v1.inventory.availability.index",
+                "description": "For product cards, the size sheet and the seller sheet: \"Only 3 left\", the most per order and \"Notify me\", for every seller. At\nmost 100 pack sizes. What nobody sells there is left out. The place is the one of the shop pages. Works without login; with\nlogin it also says which messages are on.",
+                "summary": "List the stock of pack sizes",
+                "tags": [
+                    "Availability",
+                    "ListAvailability"
+                ],
+                "parameters": [
+                    {
+                        "name": "pack_size_ids[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "description": "Latitude,longitude of the delivery address. Without it: products and prices of the main store.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `SizeAvailabilityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SizeAvailabilityResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/inventory/stock-alerts": {
+            "get": {
+                "operationId": "customer.v1.inventory.stock-alerts.index",
+                "description": "Waiting ones first, the newest first. Finished ones stay 7 days.",
+                "summary": "List my back in stock messages",
+                "tags": [
+                    "Availability",
+                    "ListStockAlerts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `StockAlertResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockAlertResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "customer.v1.inventory.stock-alerts.store",
+                "description": "\"Notify me\" for one pack size that is sold out at this address. One SMS, or one email without a confirmed mobile number. Ends\nafter 30 days. Always 200, also when it was on already. 409: IN_STOCK with the sellers that have it, ALERT_LIMIT_REACHED (30\nopen ones), ALERT_NOT_POSSIBLE with a reason (no_location, no_store, store_closed, not_sold_here), ALERT_NEEDS_CONTACT. At most\n20 changes per minute.",
+                "summary": "Tell me when it is back",
+                "tags": [
+                    "Availability",
+                    "TurnOnStockAlert"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Delivery-Location",
+                        "in": "header",
+                        "required": true,
+                        "description": "Latitude,longitude of the delivery address. Needed here.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "12.978400,77.640800"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TurnOnAlertRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockAlertResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockAlertResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventory/stock-alerts/{stockAlert}": {
+            "delete": {
+                "operationId": "customer.v1.inventory.stock-alerts.destroy",
+                "description": "Also takes a finished one off the list. Always 204, also when it is gone already. Undo = turn it on again.",
+                "summary": "Turn a back in stock message off",
+                "tags": [
+                    "Availability",
+                    "TurnOffStockAlert"
+                ],
+                "parameters": [
+                    {
+                        "name": "stockAlert",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/catalog/home": {
             "get": {
                 "operationId": "customer.v1.catalog.home.show",
@@ -2357,6 +2578,15 @@
                     "other"
                 ],
                 "title": "AddressLabel"
+            },
+            "AlertChannel": {
+                "type": "string",
+                "description": "| |\n|---|\n| `sms` <br/>  |\n| `email` <br/> Only for customers without a confirmed mobile number. |",
+                "enum": [
+                    "sms",
+                    "email"
+                ],
+                "title": "AlertChannel"
             },
             "BillResource": {
                 "type": "object",
@@ -3878,7 +4108,7 @@
                                 "quantity": {
                                     "type": "integer",
                                     "minimum": 1,
-                                    "maximum": 99
+                                    "maximum": 10
                                 },
                                 "seen_price_paise": {
                                     "type": [
@@ -4825,6 +5055,44 @@
                 ],
                 "title": "SellerResource"
             },
+            "SellerStockResource": {
+                "type": "object",
+                "properties": {
+                    "listing_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For the cart. Null = our own store sells it."
+                    },
+                    "open_now": {
+                        "type": "boolean",
+                        "description": "False = the seller is closed now. That is not out of stock."
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/ShownState"
+                    },
+                    "left": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "For \"Only 3 left\". Null when there are more or none."
+                    },
+                    "most": {
+                        "type": "integer",
+                        "description": "The most that one order can have: the stock or the limit per order, whatever is lower."
+                    }
+                },
+                "required": [
+                    "listing_id",
+                    "open_now",
+                    "state",
+                    "left",
+                    "most"
+                ],
+                "title": "SellerStockResource"
+            },
             "ServiceRequestResource": {
                 "type": "object",
                 "properties": {
@@ -5400,6 +5668,166 @@
                 ],
                 "title": "ShopSort"
             },
+            "ShownState": {
+                "type": "string",
+                "description": "How a customer sees the stock of one seller.\n| |\n|---|\n| `in_stock` <br/>  |\n| `few_left` <br/> \"Only 3 left\" |\n| `sold_out` <br/>  |",
+                "enum": [
+                    "in_stock",
+                    "few_left",
+                    "sold_out"
+                ],
+                "title": "ShownState"
+            },
+            "SizeAvailabilityResource": {
+                "type": "object",
+                "properties": {
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "sold_out": {
+                        "type": "boolean",
+                        "description": "No seller has it."
+                    },
+                    "can_notify": {
+                        "type": "boolean",
+                        "description": "Show \"Notify me\". False without an address, and while our store is closed."
+                    },
+                    "stock_alert_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The signed-in customer waits for it already: the id to turn it off."
+                    },
+                    "sellers": {
+                        "type": "array",
+                        "description": "The seller you get without choosing comes first.",
+                        "items": {
+                            "$ref": "#/components/schemas/SellerStockResource"
+                        }
+                    }
+                },
+                "required": [
+                    "pack_size_id",
+                    "sold_out",
+                    "can_notify",
+                    "stock_alert_id",
+                    "sellers"
+                ],
+                "title": "SizeAvailabilityResource"
+            },
+            "StockAlertResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "ended = it did not come back in time.",
+                        "enum": [
+                            "waiting",
+                            "sent",
+                            "ended"
+                        ]
+                    },
+                    "channel": {
+                        "description": "Email only for customers without a confirmed mobile number.\n| |\n|---|\n| `sms` <br/>  |\n| `email` <br/> Only for customers without a confirmed mobile number. |",
+                        "$ref": "#/components/schemas/AlertChannel"
+                    },
+                    "place_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"Home\""
+                    },
+                    "store_id": {
+                        "type": "string",
+                        "description": "The store that serves the address the customer asked for."
+                    },
+                    "asked_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    },
+                    "sent_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "product_number": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "detail": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "image": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "thumb": {
+                                        "type": "string"
+                                    },
+                                    "card": {
+                                        "type": "string"
+                                    },
+                                    "full": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "thumb",
+                                    "card",
+                                    "full"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "product_number",
+                            "name",
+                            "label",
+                            "detail",
+                            "image"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "channel",
+                    "place_name",
+                    "store_id",
+                    "asked_at",
+                    "ends_at",
+                    "sent_at",
+                    "pack_size_id",
+                    "product"
+                ],
+                "title": "StockAlertResource"
+            },
             "SuggestedProductResource": {
                 "type": "object",
                 "properties": {
@@ -5582,6 +6010,27 @@
                     "token"
                 ],
                 "title": "TokenRequest"
+            },
+            "TurnOnAlertRequest": {
+                "type": "object",
+                "properties": {
+                    "pack_size_id": {
+                        "type": "string"
+                    },
+                    "place_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "What the customer calls the address, \"Home\". Letters and numbers only, because it can come back in an SMS.",
+                        "pattern": "^[\\pL\\pM\\pN '-]+$",
+                        "maxLength": 40
+                    }
+                },
+                "required": [
+                    "pack_size_id"
+                ],
+                "title": "TurnOnAlertRequest"
             },
             "UpdateProfileRequest": {
                 "type": "object",

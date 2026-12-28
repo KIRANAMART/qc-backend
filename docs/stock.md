@@ -1,13 +1,13 @@
 # Stock (KAN-500, with KAN-528 to KAN-530)
 
-The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Suppliers, purchase orders, goods receipts and batches (KAN-501) are in [purchasing.md](purchasing.md). Stock of vendors (KAN-502) uses the same ledger: [vendor-stock.md](vendor-stock.md). Not here: orders (KAN-503).
+The stock of our own stores: levels, the ledger, adjustments, stock counts and low stock. Code: `app/Modules/Inventory`. One piece = one pack of a pack size. Suppliers, purchase orders, goods receipts and batches (KAN-501) are in [purchasing.md](purchasing.md). Stock of vendors (KAN-502) uses the same ledger: [vendor-stock.md](vendor-stock.md). Orders, the shop and "Notify me" (KAN-503): [availability.md](availability.md).
 
 ## The numbers
 
 | Number | Meaning |
 |---|---|
 | `on_hand` | pieces in the store, always the sum of the movements |
-| `reserved` | of these, promised: an adjustment that waits for approval, a batch past its last day to sell, later orders |
+| `reserved` | of these, promised: an adjustment that waits for approval, a batch past its last day to sell, orders |
 | `available` | `on_hand - reserved`; only this is sold and shown to customers |
 
 - **Only `ChangeStock` writes them**, in one transaction with the movement and the event `inventory.stock_changed.v1` (the ticket's "stock.changed"). Lock the items first with `LockStock`; it always locks in the order of the ids, so two changes never wait for each other.
@@ -22,15 +22,16 @@ The stock of our own stores: levels, the ledger, adjustments, stock counts and l
 
 ## When stock goes down (**not confirmed**)
 
-Now: an order reserves pieces when it is confirmed, and they leave the stock **when they are packed**. KAN-503 calls:
+Now: an order reserves pieces when it is placed, and they leave the stock **when they are packed**. Orders use the contracts of [availability.md](availability.md), which end in these calls:
 
 | Moment | Call |
 |---|---|
-| order confirmed | `StockChange::reserve($item, 2)` |
+| order placed | `StockChange::reserve($item, 2)` |
+| confirmed | nothing changes, the pieces stay reserved |
 | packed | `StockChange::move($item, -2, $source, freed: 2)` |
-| cancelled before packing | `StockChange::free($item, 2)` |
+| not paid in time, or cancelled before packing | `StockChange::free($item, 2)` |
 
-If stock should go down when the order is confirmed, KAN-503 calls `move($item, -2, $source)` there and nothing at packing. In this module only `ExpectedOnShelf` changes: pieces that are confirmed and not packed are still on the shelf, so a count has to expect them. Tables, ledger and endpoints stay.
+If stock should go down when the order is confirmed, only `CommitReservation`, `PackReservation` and `ExpectedOnShelf` change: [how](availability.md#if-stock-should-go-down-at-confirmation-). Tables, ledger and endpoints stay.
 
 ## Adjustments
 

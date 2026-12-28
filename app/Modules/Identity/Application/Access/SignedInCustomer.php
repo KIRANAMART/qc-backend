@@ -26,4 +26,11 @@ final class SignedInCustomer implements CurrentCustomer
 
         return $user instanceof Customer && $user->phone_verified_at !== null ? $user->phone : null;
     }
+
+    public function verifiedEmail(): ?string
+    {
+        $user = $this->auth->guard('customer')->user();
+
+        return $user instanceof Customer && $user->email_verified_at !== null ? $user->email : null;
+    }
 }

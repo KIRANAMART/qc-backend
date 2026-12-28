@@ -11480,7 +11480,10 @@
                 "properties": {
                     "kind": {
                         "type": "string",
+                        "description": "order = confirmed, not packed | payment = the customer is paying.",
                         "enum": [
+                            "order",
+                            "payment",
                             "adjustment",
                             "expired_batch"
                         ]

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 /** Who holds reserved pieces of a stock item. */
 final readonly class ReservedPieces
 {
-    /** @param  'adjustment'|'expired_batch'  $kind  orders and payments come with KAN-503 */
+    /** @param  'order'|'payment'|'adjustment'|'expired_batch'  $kind  payment = the customer is paying the order */
     public function __construct(
         public string $kind,
         public string $refId,

@@ -54,7 +54,8 @@ return [
         'keep_minutes' => 10,
         // For one question, not a rule for the cart.
         'max_items' => 100,
-        'max_quantity' => 99,
+        // The most of one pack size in one order, the same setting as in config/inventory.php.
+        'max_quantity' => (int) env('SHOP_MAX_PER_ORDER', 10),
         'max_prices' => 100,
     ],
 
